@@ -383,6 +383,13 @@ public class Thu14_TangAp
         PhienTangAp.He[0].Cua.RemoveAt(1);
         PhienTangAp.DatQuet("a.dwg", new List<HeTa>(new HeTa[] { Quet("1", "4", Q1("1,1"), Q2()) }));
         k.Dung("TA-Q dòng đã xoá được thêm lại, hệ hết trên bản vẽ bị bỏ, đều báo", PhienTangAp.He.Count == 2 && PhienTangAp.He[0].Cua.Count == 3 && LuuY().Contains("D2: dòng đã xoá được thêm lại") && LuuY().Contains("đã bỏ hệ Thang 2"), LuuY());
+        // tang_ap gọi cho cửa sổ nhỏ hơn: hệ ngoài cửa sổ có số gõ tay thì giữ, không có thì bỏ như cũ
+        h = PhienTangAp.He[0]; string khoa = h.Khoa; PhienTangAp.DatQuet("a.dwg", new List<HeTa>(new HeTa[] { Quet("2", "3,6", Q1("0,9")) }), new string[] { khoa });
+        k.Dung("TA-Q hệ ngoài cửa sổ có số gõ: giữ nguyên, có báo", PhienTangAp.He.Contains(h) && Hk.Chu(h.Ts, "TA_DP") == "40" && h.Cua[0].Rong == "1" && LuuY().Contains("ở ngoài cửa sổ"), LuuY());
+        PhienTangAp.DatQuet("a.dwg", new List<HeTa>(new HeTa[] { Quet("1", "4", Q1("1,1"), Q2()) }), new string[] { PhienTangAp.He.Find(x => x.Khoa != khoa && x.Khoa != "").Khoa });
+        k.Dung("  hệ ngoài cửa sổ không có số gõ: bỏ", PhienTangAp.He.Count == 2 && PhienTangAp.He.Exists(x => x.Khoa == khoa), LuuY());
+        HeTa thieu = Quet("1", "4", Q2()); thieu.Cua[0].Khoa = "khác";
+        k.Dung("TA-Q dòng cửa đã gõ nằm ngoài cửa sổ: nêu tên hệ để dừng", PhienTangAp.MatCua(new List<HeTa> { thieu }, (a, b) => true).Count == 1 && PhienTangAp.MatCua(new List<HeTa> { thieu }, (a, b) => false).Count == 0, "");
         PhienTangAp.DatQuet("b.dwg", new List<HeTa>(new HeTa[] { Quet("1", "3,6", Q1("0,9")) }));
         k.Dung("TA-Q bản vẽ khác: bỏ hết số cũ, có báo", PhienTangAp.He.Count == 1 && PhienTangAp.He[0].Cua[0].Rong == "0,9" && Hk.Chu(PhienTangAp.He[0].Ts, "TA_DP") == "30" && LuuY().Contains("Đã bỏ số liệu gõ tay của a.dwg"), LuuY());
         Xoa();

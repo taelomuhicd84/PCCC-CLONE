@@ -33,7 +33,8 @@ namespace TKPCCC.TinhToan.TangAp
             new KieuDem("g", "Khoang đệm vào sảnh thông tầng, khu bán hàng từ hầm", true, "ei_van_khac", "ei_ong_trong"),
             new KieuDem("j", "Khoang đệm ngăn gara với phòng khác", false, "ei_van_n", "ei_ong_n"),
             new KieuDem("k", "Khoang đệm gara với đường dốc kín", false, "ei_van_n", "ei_ong_n"),
-            new KieuDem("l", "Khoang đệm tiền sảnh từ buồng thang N2", true, "ei_van_n", "ei_ong_n")
+            new KieuDem("l", "Khoang đệm tiền sảnh từ buồng thang N2", true, "ei_van_n", "ei_ong_n"),
+            new KieuDem("b, h", "Khoang đệm chung thang máy chữa cháy và buồng thang N2, N3", true, "ei_van_ccc", "ei_ong_ccc") // D.11 đoạn sau điểm c đòi 1,3 m/s trên lối vào thang; van, ống theo loại cao hơn (D.13 b, d)
         };
 
         static string V(double x) { return SoVn.VietGon(x, 3); }

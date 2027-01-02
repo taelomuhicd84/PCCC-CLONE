@@ -17,7 +17,7 @@ namespace TKPCCC.TinhToan.TangAp
     /// Miệng + trục đứng của một buồng. Xa: từ mặt trong tường tới mặt gần của trục; A: cạnh trục dọc tường, B: cạnh vuông góc tường.
     public class ChoTa
     {
-        public KheTa Khe; public double Xa, A, B, Gia; public int Ben = -1;  // Ben: phòng chứa trục; -1 = ngoài mọi phòng
+        public KheTa Khe; public double Xa, A, B, Gia; public bool Dam; public int Ben = -1;  // Ben: phòng chứa trục; -1 = ngoài mọi phòng; Dam: trục đã chốt mà ở tầng này đè tường, cột, cửa hoặc lấn lối đi
         public string Kieu = "";                                        // "hop": hộp kỹ thuật; "trong": góc của chính buồng; "chot": đúng chỗ đã chốt; "ngoai": sát tường phía ngoài nhà; "phong": trong phòng bên
         public double Ngang;                                            // trục lệch so với miệng, dọc tường
         public double[] Tam() { return Khe.Ra(Xa + B / 2, Ngang); }
@@ -28,7 +28,7 @@ namespace TKPCCC.TinhToan.TangAp
     {
         public const double BUOC = 0.1, DAY_MAX = 0.45, HO_TUONG = 0.15, XA_HUT = 3, LOI_DI = 1.2; // bước dò dọc tường; tường dày hơn là cột, hai lớp; ranh phòng cách mặt tường tới HO_TUONG vẫn là tựa tường; lam gần miệng hút hơn XA_HUT thì khí bù bị hút thẳng ra (đề xuất)
         public const int CAO_MIENG = 1200; public const double DAN_MAX = 3;  // mm; nét dẫn nhãn dài nhất, m
-        const double GIA_TRONG = 2, HO_VAN = 0.35, SAT = 0.05, XA_HOP = 6, MEP = 0.1;   // trục lùi khỏi tường để đủ chỗ vẽ MFD; trục không van thì sát tường; hộp kỹ thuật xa hơn thì thôi; miệng cách đầu tường
+        const double GIA_TRONG = 2, HO_VAN = 0.35, SAT = 0.05, XA_HOP = 6, MEP = 0.05;   // trục lùi khỏi tường để đủ chỗ vẽ MFD; trục không van thì sát tường; hộp kỹ thuật xa hơn thì thôi; miệng cách đầu tường
 
         /// Các chỗ rộng "rong" trên tường đặc quanh buồng: cả hai đầu và giữa đều có tường phía sau, không chạm cửa.
         public static List<KheTa> Khe(MatBangMp mb, List<double[]> bien, double rong)
@@ -44,7 +44,7 @@ namespace TKPCCC.TinhToan.TangAp
             {
                 double[] a = bien[i], b = bien[(i + 1) % bien.Count];
                 double dx = b[0] - a[0], dy = b[1] - a[1], dai = Math.Sqrt(dx * dx + dy * dy);
-                if (dai < rong + 2 * MEP) continue;
+                if (dai < rong + 2 * MEP - 0.01) continue;
                 double ux = dx / dai, uy = dy / dai;
                 int n = Math.Max(1, (int)Math.Floor((dai - rong - 2 * MEP) / (dai < 3 ? BUOC / 2 : BUOC)) + 1);
                 for (int k = 0; k < n; k++)
@@ -52,6 +52,7 @@ namespace TKPCCC.TinhToan.TangAp
                     double t = n == 1 ? dai / 2 : rong / 2 + MEP + k * (dai - rong - 2 * MEP) / (n - 1);
                     KheTa s = new KheTa { X = a[0] + ux * t, Y = a[1] + uy * t, Nx = uy * chieu, Ny = -ux * chieu, Bien = Math.Min(lom(i) ? t : 99, lom(i + 1) ? dai - t : 99) };
                     bool dac = true;
+                    for (int l = 0; l < DAY_MAX / 0.02 && mb.Vach.TrongTuong(s.X - 0.02 * s.Nx, s.Y - 0.02 * s.Ny, LoaiVach.Tuong); l++) { s.X -= 0.02 * s.Nx; s.Y -= 0.02 * s.Ny; } // ranh vùng vẽ theo mặt ngoài tường: lùi về mặt trong
                     foreach (double ng in new double[] { 0, -rong / 2, rong / 2, -rong / 4, rong / 4 })
                     {
                         double d = Day(mb, s, ng);
@@ -95,12 +96,14 @@ namespace TKPCCC.TinhToan.TangAp
                     foreach (KheTa s in Khe(mb, bien, x == 0 ? a : b))
                     {
                         ChoTa c = TuaTuong(s, 0.02, 0, x == 0 ? a : b, x == 0 ? b : a, van);
+                        if (c.A < nhanh - 1e-6) continue;
                         c.Gia = them(c.Khe) + GIA_TRONG + 0.5 * Math.Min(s.Bien - c.A / 2, 3);
-                        if (double.IsNaN(c.Gia) || tot != null && c.Gia >= tot.Gia - 1e-9 || VuongTrong(c, rong, ban) || !Thoat(mb, c.Khe, mieng) || !LoiDi(mb, trong, c.Khe, -0.1, c.Xa + c.B, 0, Math.Max(c.A, rong))) continue;
+                        if (double.IsNaN(c.Gia) || tot != null && c.Gia >= tot.Gia - 1e-9 || VuongTrong(c, rong, ban) || !Thoat(mb, bien, c.Khe, mieng) || !LoiDi(mb, trong, c.Khe, -0.1, c.Xa + c.B, 0, Math.Max(c.A, rong))) continue;
                         tot = c;
                     }
             foreach (KheTa s in Khe(mb, bien, coDinh != null ? Math.Min(rong, Math.Max(coDinh[4], 0.3)) : rong))
             {
+                if (!Thoat(mb, bien, s, mieng)) continue;
                 double gia0 = them(s) + 0.1 * Math.Min(s.Bien, 3);      // gần góc phòng cho gọn
                 if (coDinh != null)
                 {
@@ -108,6 +111,7 @@ namespace TKPCCC.TinhToan.TangAp
                     for (int x = 0; x < (biet ? 1 : 2); x++)
                     {
                         double ca = !biet ? x == 0 ? a : b : doc ? coDinh[4] : coDinh[5], cb = !biet ? x == 0 ? b : a : doc ? coDinh[5] : coDinh[4];
+                        if (ca < nhanh - 1e-6) continue;        // nhánh không rộng hơn mặt trục
                         ChoTa c = new ChoTa { Khe = s, A = ca, B = cb, Xa = d - cb / 2, Ngang = ng, Kieu = "chot" }; c.Gia = gia0 + Math.Abs(d);
                         if (d < 0)                                      // trục nằm trong chính buồng
                         {
@@ -117,6 +121,11 @@ namespace TKPCCC.TinhToan.TangAp
                             if (tot != null && c.Gia >= tot.Gia || !LoiDi(mb, trong, c.Khe, -0.1, c.Xa + c.B, 0, Math.Max(c.A, rong))) continue;
                         }
                         else if (double.IsNaN(gia0) || c.Xa < s.Day - 0.02 || c.Xa > XA_HOP || Math.Abs(ng) > Math.Max(0, ca - nhanh) / 2 + SAT || rong > nhanh + 1e-9 && !DuTuong(mb, s, rong) || !Thong(mb, c, bien, ben)) continue;
+                        else
+                        {
+                            double[] q = c.Tam(); c.Ben = mb.PhongTai(q[0], q[1]);
+                            c.Dam = !hop.Exists(h => q[0] > h[0] && q[0] < h[2] && q[1] > h[1] && q[1] < h[3]) && (Vuong(c, ban) || !Trong(mb, c) || c.Ben >= 0 && loiDi(c.Ben) && !LoiDi(mb, c.Ben, s, c.Xa, c.Xa + c.B, c.Ngang, c.A));
+                        }
                         Chon(ref tot, c);
                     }
                     continue;
@@ -135,7 +144,7 @@ namespace TKPCCC.TinhToan.TangAp
                     {
                         ChoTa c = new ChoTa { Khe = s, A = x == 0 ? a : b, B = x == 0 ? b : a, Kieu = "hop" };
                         double du = (n1 - n0 - c.A) / 2, sau = d1 - d0 - c.B;
-                        if (du < -SAT || sau < -SAT) continue;
+                        if (c.A < nhanh - 1e-6 || du < -SAT || sau < -SAT) continue;
                         c.Ngang = Math.Max((n0 + n1) / 2 - Math.Max(0, du), Math.Min((n0 + n1) / 2 + Math.Max(0, du), 0));
                         c.Xa = Math.Max(s.Day + SAT, d0 + Math.Min(Math.Max(0, sau), van ? HO_VAN : SAT));
                         if (c.Xa + c.B > d1 + SAT) c.Xa = d1 - c.B;
@@ -146,6 +155,7 @@ namespace TKPCCC.TinhToan.TangAp
                 for (int x = 0; x < 2; x++)
                 {
                     ChoTa c = new ChoTa { Khe = s, A = x == 0 ? a : b, B = x == 0 ? b : a, Xa = s.Day + (van ? HO_VAN : SAT) };
+                    if (c.A < nhanh - 1e-6) continue;
                     double[] q = c.Tam(); c.Ben = mb.PhongTai(q[0], q[1]);
                     double gia = c.Ben >= 0 ? ben(c.Ben) : ngoai(s) ? giaNgoai : -1;
                     c.Gia = gia0 + gia + 0.5 * c.B;
@@ -168,10 +178,10 @@ namespace TKPCCC.TinhToan.TangAp
             double n = Math.Max(c.A, rong) / 2; double[] h = Hop(new List<double[]> { c.Khe.Ra(-0.1, -n), c.Khe.Ra(-0.1, n), c.Khe.Ra(c.Xa + c.B, n), c.Khe.Ra(c.Xa + c.B, -n) });
             return ban.Exists(x => De(h, x, 0.05));
         }
-        /// Gió ra khỏi miệng trong 0,7 m đầu không đập vào tường, cột.
-        static bool Thoat(MatBangMp mb, KheTa s, double mieng)
+        /// Gió ra khỏi miệng trong 0,7 m đầu vẫn ở trong buồng, không đập vào tường, cột.
+        static bool Thoat(MatBangMp mb, List<double[]> bien, KheTa s, double mieng)
         {
-            foreach (double d in new double[] { -0.25, -0.45, -0.7 }) foreach (double n in new double[] { -0.5, 0, 0.5 }) { double[] p = s.Ra(d, n * mieng); if (mb.Vach.TrongTuong(p[0], p[1], LoaiVach.TatCa)) return false; }
+            foreach (double d in new double[] { -0.25, -0.45, -0.7 }) foreach (double n in new double[] { -0.5, 0, 0.5 }) { double[] p = s.Ra(d, n * mieng); if (mb.Vach.TrongTuong(p[0], p[1], LoaiVach.TatCa) || n == 0 && !PhongMp.TrongDaGiac(bien, p[0], p[1])) return false; }
             return true;
         }
         static bool DuTuong(MatBangMp mb, KheTa s, double rong) { return Day(mb, s, -rong / 2) > 0 && Day(mb, s, rong / 2) > 0; }
@@ -231,18 +241,25 @@ namespace TKPCCC.TinhToan.TangAp
             return kq;
         }
 
-        /// Miệng co theo mảng tường: hẹp dần tới 300 mm, cao tới CAO_MIENG, giữ diện tích; nhánh không rộng hơn miệng đã co. co: {rộng miệng, cao miệng, rộng nhánh, cao nhánh} của chỗ rẻ nhất.
-        public static ChoTa CoMieng(int rm, int cm, int rn, int cn, Func<double, double, ChoTa> tim, out int[] co)
+        /// Miệng co theo mảng tường: hẹp dần tới 300 mm, cao tới CAO_MIENG, diện tích không dưới dtM, dtN (mm², miệng và nhánh). Nhánh không rộng hơn miệng, không rộng hơn mặt trục (canh: hai cạnh trục, mm); hẹp đi thì cao lên, tới OngTa.CAO_NHANH hoặc cao miệng.
+        /// co: {rộng miệng, cao miệng, rộng nhánh, cao nhánh} của chỗ rẻ nhất. Chưa có cỡ miệng (hệ không quạt) thì null.
+        public static ChoTa CoMieng(int rm, int cm, int rn, int cn, double dtM, double dtN, int[] canh, Func<double, double, ChoTa> tim, out int[] co)
         {
             ChoTa tot = null; co = null; Func<double, int> tron = x => (int)(Math.Ceiling(x / 50 - 1e-9) * 50);
-            for (int w = rm, i = 0; w >= Math.Min(rm, 300); w = w > 300 ? Math.Max(300, w - 100) : 0, i++)
+            if (rm <= 0 || rn <= 0) return null;
+            for (int w = rm, i = 0; w >= Math.Min(rm, 300); w = w > 300 ? Math.Max(300, w - 50) : 0, i++)
             {
-                int n = i == 0 ? rn : Math.Min(rn, w), c = i == 0 ? cm : tron((double)rm * cm / w), e = n == rn ? cn : tron((double)rn * cn / n);
-                if (i > 0 && Math.Max(c, e) > CAO_MIENG) break;
-                ChoTa t = tim(w / 1000.0, n / 1000.0);
-                if (t == null) continue;
-                t.Gia += 0.3 * i;
-                if (tot == null || t.Gia < tot.Gia - 1e-9) { tot = t; co = new int[] { w, c, n, e }; }
+                int c = i == 0 ? cm : tron(dtM / w);
+                if (i > 0 && c > CAO_MIENG) break;
+                foreach (int n in canh.Select(x => Math.Min(rn, Math.Min(w, x))).Distinct())
+                {
+                    int e = n == rn ? cn : tron(dtN / n);
+                    if (n < rn && e > Math.Max(OngTa.CAO_NHANH, c)) continue;
+                    ChoTa t = tim(w / 1000.0, n / 1000.0);
+                    if (t == null) continue;
+                    t.Gia += 0.15 * i;
+                    if (tot == null || t.Gia < tot.Gia - 1e-9) { tot = t; co = new int[] { w, c, n, e }; }
+                }
             }
             return tot;
         }
@@ -270,7 +287,8 @@ namespace TKPCCC.TinhToan.TangAp
                 for (int j = 0; j <= 4; j++)
                 {
                     double[] p = c.Khe.Ra(c.Xa + c.B * (0.02 + 0.24 * i), c.A * (-0.48 + 0.24 * j));
-                    if (mb.PhongTai(p[0], p[1]) != c.Ben || mb.Vach.TrongTuong(p[0], p[1], LoaiVach.TatCa)) return false;
+                    int o = mb.PhongTai(p[0], p[1]);
+                    if (o != c.Ben && !(o < 0 && mb.Phong[c.Ben].ToiRanh(p[0], p[1]) <= 0.25) || mb.Vach.TrongTuong(p[0], p[1], LoaiVach.TatCa)) return false;
                 }
             double[] h = Hop(c.Goc());
             return !mb.Cua.Exists(x => x.Loai != LoaiVach.Kinh && Cach(h, x.X, x.Y) < Math.Max(0.9, x.Rong / 2 + 0.3)); // chừa chỗ cánh mở, lối đi
@@ -296,7 +314,7 @@ namespace TKPCCC.TinhToan.TangAp
         public static List<KheTa> Lam(MatBangMp mb, List<double[]> bien, double rong, int n, Predicate<KheTa> ngoai, List<double[]> hut, List<double[]> xa, double cachXa, List<double[]> ban)
         {
             List<KheTa> kq = new List<KheTa>(), co = Khe(mb, bien, rong).FindAll(s => ngoai(s) && !ban.Exists(x => De(Hop(new List<double[]> { s.Ra(-0.1, -rong / 2), s.Ra(s.Day + 0.8, rong / 2), s.Ra(-0.1, rong / 2), s.Ra(s.Day + 0.8, -rong / 2) }), x, 0)));
-            co.RemoveAll(s => Gan(s, xa) < cachXa || Gan(s, hut) < XA_HUT);
+            co.RemoveAll(s => GanMep(s.X, s.Y, xa, rong / 2) < cachXa || Gan(s, hut) < XA_HUT);
             foreach (KheTa s in co.OrderByDescending(x => Math.Round(Gan(x, hut), 2)).ThenByDescending(x => Math.Round(x.Bien, 1)))
             {
                 if (kq.Exists(x => Math.Sqrt((x.X - s.X) * (x.X - s.X) + (x.Y - s.Y) * (x.Y - s.Y)) < rong + 0.3)) continue;
@@ -308,42 +326,76 @@ namespace TKPCCC.TinhToan.TangAp
         /// Khoảng cách trên mặt bằng tới điểm gần nhất; không có điểm nào thì 1.000 m.
         public static double Gan(KheTa s, List<double[]> ds) { return ds.Select(p => Math.Sqrt((p[0] - s.X) * (p[0] - s.X) + (p[1] - s.Y) * (p[1] - s.Y))).DefaultIfEmpty(1000).Min(); }
 
+        /// Mép tới mép: ds {x, y, nửa bề rộng cửa}; nua: nửa bề rộng cửa đang xét. Không có cửa nào thì 1.000 m.
+        public static double GanMep(double x, double y, List<double[]> ds, double nua) { return ds.Select(p => Math.Sqrt((p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y)) - (p.Length > 2 ? p[2] : 0) - nua).DefaultIfEmpty(1000).Min(); }
+
         public static double[] Hop(List<double[]> p) { return new double[] { p.Min(x => x[0]), p.Min(x => x[1]), p.Max(x => x[0]), p.Max(x => x[1]) }; }
         public static bool De(double[] a, double[] b, double ho) { return a[0] < b[2] + ho && b[0] < a[2] + ho && a[1] < b[3] + ho && b[1] < a[3] + ho; }
         static double Cach(double[] h, double x, double y) { double dx = Math.Max(0, Math.Max(h[0] - x, x - h[2])), dy = Math.Max(0, Math.Max(h[1] - y, y - h[3])); return Math.Sqrt(dx * dx + dy * dy); }
 
-        /// Giữa khối chữ w x h đặt quanh hình {x0, y0, x1, y1}, đè ít nhất; phần tử thứ ba: nét dẫn vào mép phải (1) hay mép trái (-1). can: {x0, y0, x1, y1, giá}; giá 5 là kích thước, từ 10 là chữ: nét dẫn cũng né. trongHinh: đặt ngay trong hình.
-        public static double[] Nhan(double[] hinh, double w, double h, double cao, bool trongHinh, List<double[]> can)
+        /// Các cỡ trục thử lần lượt: đúng cỡ đã tính (dẹt quá 2,5:1 thì bắt đầu từ gần vuông), rồi dẹt dần tới 2,5:1, cạnh ngắn từ 300 mm, không giảm tiết diện.
+        public static List<int[]> Det(int rong, int cao)
+        {
+            List<int[]> kq = new List<int[]>(); bool det = Math.Max(rong, cao) > 2.5 * Math.Min(rong, cao);
+            if (!det) kq.Add(new int[] { rong, cao });
+            for (int n = det ? (int)(Math.Sqrt((double)rong * cao) / 50) * 50 : (Math.Min(rong, cao) - 1) / 50 * 50; n >= 300; n -= 50)
+            {
+                int d = (int)(Math.Ceiling((double)rong * cao / n / 50 - 1e-9) * 50);
+                if (d > 2.5 * n) break;
+                kq.Add(new int[] { d, n });
+            }
+            if (kq.Count == 0) kq.Add(new int[] { rong, cao });
+            return kq;
+        }
+
+        static bool Cat(double[] d, double[] h)                         // đoạn thẳng {x0, y0, x1, y1} chạm hộp
+        {
+            double t0 = 0, t1 = 1;
+            for (int i = 0; i < 2; i++)
+            {
+                double a = d[i], v = d[i + 2] - a;
+                if (Math.Abs(v) < 1e-9) { if (a < h[i] || a > h[i + 2]) return false; continue; }
+                double u = (h[i] - a) / v, w = (h[i + 2] - a) / v; t0 = Math.Max(t0, Math.Min(u, w)); t1 = Math.Min(t1, Math.Max(u, w));
+            }
+            return t0 <= t1;
+        }
+
+        /// Giữa khối chữ w x h đặt quanh hình {x0, y0, x1, y1}, đè ít nhất; phần tử thứ ba: nét dẫn vào mép phải (1) hay mép trái (-1). can: {x0, y0, x1, y1, giá}; giá từ 20 là chữ, kích thước: nét dẫn cũng né.
+        /// net: nét của bản vẽ {x0, y0, x1, y1, giá}; cho: giá riêng của chỗ đặt (trong nhà, ngoài nhà); trongHinh: đặt ngay trong hình.
+        public static double[] Nhan(double[] hinh, double w, double h, double cao, bool trongHinh, List<double[]> can, List<double[]> net, Func<double, double, double> cho)
         {
             double cx = (hinh[0] + hinh[2]) / 2, cy = (hinh[1] + hinh[3]) / 2, hx = (hinh[2] - hinh[0]) / 2, hy = (hinh[3] - hinh[1]) / 2, it = double.MaxValue;
-            List<double[]> cho = new List<double[]>();
+            List<double[]> ds = new List<double[]>();
             if (trongHinh)
-                foreach (double v in new double[] { 0, 0.3, -0.3, 0.6, -0.6, 0.85, -0.85 }) foreach (double u in new double[] { 0, 0.4, -0.4, 0.8, -0.8 }) cho.Add(new double[] { cx + u * Math.Max(0, hx - w / 2), cy + v * Math.Max(0, hy - h / 2), 1 });
+                foreach (double v in new double[] { 0, 0.3, -0.3, 0.6, -0.6, 0.85, -0.85 }) foreach (double u in new double[] { 0, 0.4, -0.4, 0.8, -0.8 }) ds.Add(new double[] { cx + u * Math.Max(0, hx - w / 2), cy + v * Math.Max(0, hy - h / 2), 1 });
             else
-                for (int i = 0; i < 16; i++)
-                {
-                    double r = (1.2 + 1.5 * i) * cao;
-                    foreach (double j in new double[] { 0.9, -0.9, 0, 0.3, -0.3, 0.6, -0.6 }) foreach (int p in new int[] { 1, -1 }) cho.Add(new double[] { cx + j * (hx + w / 2 + r / 2), cy + p * (hy + r + h / 2), 1 });
-                    foreach (int p in new int[] { 1, -1 }) foreach (double j in new double[] { 0, 0.7, -0.7 }) cho.Add(new double[] { cx + p * (hx + r + w / 2), cy + j * (hy + h / 2), 1 });
-                }
-            double[] tot = cho[0]; List<double[]> neDan = can.FindAll(c => (c[4] == 5 || c[4] >= 10) && !(cx > c[0] && cx < c[2] && cy > c[1] && cy < c[3]));
-            for (int k = 0; k < cho.Count; k++)
             {
-                double[] o = { cho[k][0] - w / 2, cho[k][1] - h / 2, cho[k][0] + w / 2, cho[k][1] + h / 2 };
-                double gia = k * 0.01;
-                foreach (double[] c in can) if (De(o, c, 0.03)) gia += c[4];
+                double rx = Math.Max(hx, DAN_MAX) + w / 2, ry = Math.Max(hy, DAN_MAX) + h;
+                for (double y = -ry; y <= ry; y += cao) for (double x = -rx; x <= rx; x += 2 * cao) ds.Add(new double[] { cx + x, cy + y, 1 });
+            }
+            double[] tot = ds[0], vung = { cx - DAN_MAX - hx - w, cy - DAN_MAX - hy - h, cx + DAN_MAX + hx + w, cy + DAN_MAX + hy + h };
+            can = can.FindAll(c => De(c, vung, 0)); net = net.FindAll(c => Cat(c, vung)); List<double[]> neDan = can.FindAll(c => c[4] >= 20 && !(cx > c[0] && cx < c[2] && cy > c[1] && cy < c[3]));
+            foreach (double[] k in ds)
+            {
+                double[] o = { k[0] - w / 2, k[1] - h / 2, k[0] + w / 2, k[1] + h / 2 }; double gia = 0, dai = 0;
                 if (!trongHinh)
                 {
+                    if (De(o, hinh, 0.3 * cao)) continue;
                     double re = double.MaxValue;
                     foreach (int dau in new int[] { -1, 1 })
                     {
-                        double dx = cho[k][0] + dau * w / 2 - cx, dy = o[1] - cy, dai = Math.Sqrt(dx * dx + dy * dy), g = 0.1 * dai + (dai > DAN_MAX ? 30 : 0);
-                        foreach (double[] c in neDan) if (Enumerable.Range(1, 19).Any(t => cx + dx * t / 20 > c[0] && cx + dx * t / 20 < c[2] && cy + dy * t / 20 > c[1] && cy + dy * t / 20 < c[3])) g += 4;
-                        if (g < re) { re = g; cho[k][2] = dau; }
+                        double x1 = k[0] + dau * w / 2; double[] d = { cx, cy, x1, o[1] }; dai = Math.Sqrt((x1 - cx) * (x1 - cx) + (o[1] - cy) * (o[1] - cy));
+                        double g = dai + (dai > DAN_MAX ? 40 : 0) + (Cat(d, new double[] { o[0] + 0.1, o[1] + 0.1, o[2] - 0.1, o[3] - 0.1 }) ? 10 : 0);
+                        foreach (double[] c in neDan) if (Cat(d, c)) g += 6;
+                        if (g < re) { re = g; k[2] = dau; }
                     }
-                    gia += re;
+                    gia = re;
                 }
-                if (gia < it - 1e-9) { it = gia; tot = cho[k]; }
+                else gia = 0.5 * (Math.Abs(k[0] - cx) + Math.Abs(k[1] - cy));
+                foreach (double[] c in can) if (De(o, c, 0.03)) gia += c[4];
+                if (gia >= it) continue;
+                gia += Math.Min(40, net.Sum(c => Cat(c, o) ? c[4] : 0)) + cho(k[0], k[1]);
+                if (gia < it - 1e-9) { it = gia; tot = k; }
             }
             return tot;
         }

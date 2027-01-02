@@ -40,8 +40,8 @@ namespace TKPCCC.TinhToan.TangAp
             double vMax = So(kq, "TA_VO"), vm = So(kq, "TA_VM");
             bool tay = Hk.DocCo(Hk.Chu(kq.He.Ts, "TA_CO"), out kq.Rong, out kq.Cao), tayMieng = Hk.DocCo(Hk.Chu(kq.He.Ts, "TA_MIENG"), out kq.RongMieng, out kq.CaoMieng);
             if (!tay) CotApHk.ChonCo(kq.QQuat, vMax, (int)So(kq, "TA_CAO"), 0, 0, out kq.Rong, out kq.Cao);
-            CotApHk.ChonCo(qTang, vMax, (int)So(kq, "TA_CAONH"), 0, 0, out kq.RongNhanh, out kq.CaoNhanh);
             if (!tayMieng) CotApHk.ChonCo(kq.QMieng, vm, CAO_MIENG, 0, 0, out kq.RongMieng, out kq.CaoMieng);
+            CoNhanh(kq.He, qTang, kq.CaoMieng, Math.Min(kq.RongMieng, Math.Max(kq.Rong, kq.Cao)), out kq.RongNhanh, out kq.CaoNhanh);
             kq.VTruc = CongThucTa.Hien(VanToc(kq.QQuat, kq.Rong, kq.Cao), vMax, false, 2); kq.VMieng = CongThucTa.Hien(VanToc(kq.QMieng, kq.RongMieng, kq.CaoMieng), vm, false, 2);
 
             kq.Dong = DungDong(kq, qTang);
@@ -51,6 +51,15 @@ namespace TKPCCC.TinhToan.TangAp
             kq.HChon = double.IsNaN(hGo) ? Math.Ceiling(kq.HCan / H_BOI - 1e-9) * H_BOI : hGo;
             kq.Kw = kq.QQuat * kq.HChon / (3.6e6 * So(kq, "TA_ETA"));
             Ghi(kq, tay, tayMieng, qTang, du, hGo);
+        }
+
+        public const int DET_NHANH = 3, CAO_NHANH = 600;                // đề xuất: nhánh, MFD tới 3:1; cao được tới CAO_NHANH hoặc cao miệng cấp
+        /// Cỡ nhánh, MFD: cao theo ô Cao ống nhánh lớn nhất; dẹt quá 3:1, hoặc rộng hơn rongMax (mặt trục, miệng) mà ô đó chưa gõ tay thì nâng cao dần.
+        public static void CoNhanh(HeTa he, double q, int caoMieng, int rongMax, out int rong, out int cao)
+        {
+            double v = Hk.So(he.Ts, "TA_VO"); CotApHk.ChonCo(q, v, (int)Hk.So(he.Ts, "TA_CAONH"), 0, 0, out rong, out cao);
+            if (Hk.Tim(he.Ts, "TA_CAONH").Nguon == NguonSo.Nhap) return;
+            for (int h = cao + 50; (rong > DET_NHANH * cao || rong > rongMax) && h <= Math.Max(CAO_NHANH, caoMieng); h += 50) CotApHk.ChonCo(q, v, h, 0, 0, out rong, out cao);
         }
 
         static DongCotAp Them(List<DongCotAp> ds, LoaiDong loai, string ten, string ghi, int soLuong)

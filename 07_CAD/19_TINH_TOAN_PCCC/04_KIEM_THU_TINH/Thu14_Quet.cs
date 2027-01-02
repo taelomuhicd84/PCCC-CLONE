@@ -94,6 +94,9 @@ namespace TKPCCC
             QXoa(); he = QChay(QTang("T1", "MẶT BẰNG TẦNG 1", 1, 0, "KHOANG ĐỆM"), QTang("T2", "MẶT BẰNG TẦNG 2-10", 9, 40, "KHOANG ĐỆM"));
             k.Dung("TA-Q mọi tầng có khoang đệm: giếng không lập hệ (D.10 a)", !he.Exists(h => h.Loai == LoaiHe.GiengThang) && QCo(he, LoaiHe.KhoangDem, "b", "1-10"), QMoTa(he));
 
+            QXoa(); MatBangMp chung = QTang("T1", "MẶT BẰNG TẦNG 1", 1, 0, "KHOANG ĐỆM"); QCua(chung, 0, 1, 3.1, 1.5, 0.9, true, 1); he = QChay(chung);
+            k.Dung("TA-Q khoang đệm vừa trước thang máy vừa vào buồng thang: loại gộp, có 1,3 m/s (D.11), van theo thang máy chữa cháy", QCo(he, LoaiHe.KhoangDem, "b, h", "1") && ThamSoTa.KIEU.First(x => x.Diem == "b, h").V13 && ThamSoTa.KIEU.First(x => x.Diem == "b, h").EiVan == "ei_van_ccc", QMoTa(he));
+
             // một tầng vẽ hai lần trong một cửa sổ
             QXoa(); string bao = "";
             try { QChay(QTang("T1", "MẶT BẰNG TẦNG 1, BẢN A", 1, 0, "SẢNH"), QTang("T1", "MẶT BẰNG TẦNG 1, BẢN B", 1, 40, "SẢNH")); } catch (Exception ex) { bao = ex.Message; }

@@ -60,7 +60,19 @@ namespace TKPCCC.TinhToan.TangAp
 
         /// Kết quả một lần quét CẢ công trình; hệ và cửa phải có Khoa ổn định giữa hai lần quét (Khoa hệ rỗng ⇒ lấy loại + tên).
         /// Cùng Khoa: ô, cột cửa đã gõ tay thắng số quét, có báo khi bản vẽ đổi. Hệ thêm tay, cửa thêm tay còn nguyên. Hệ, cửa hết trên bản vẽ thì bỏ. Bản vẽ khác ⇒ bỏ hết số cũ, có báo.
-        public static void DatQuet(string banVe, List<HeTa> quet)
+        /// Hệ của lần quét mới sẽ mất dòng cửa người dùng đã gõ: dòng đó không có trong quet và nằm ngoài chỗ đang quét (ngoai: khoá hệ, khoá cửa).
+        public static List<string> MatCua(List<HeTa> quet, Func<string, string, bool> ngoai)
+        {
+            List<string> d = new List<string>();
+            foreach (HeTa h in quet)
+            {
+                HeTa x = h.Khoa.Length == 0 ? null : He.Find(delegate(HeTa y) { return y.Khoa == h.Khoa && y.Loai == h.Loai; });
+                if (x != null && x.Cua.Exists(delegate(CuaTa c) { return c.Khoa.Length > 0 && c.Quet != null && string.Join("|", c.O()) != string.Join("|", c.Quet) && !h.Cua.Exists(delegate(CuaTa z) { return z.Khoa == c.Khoa; }) && ngoai(x.Khoa, c.Khoa); })) d.Add(x.Ten());
+            }
+            return d;
+        }
+        /// giu: khoá các hệ nằm ngoài chỗ đang quét; hệ nào trong đó có số người dùng gõ thì giữ nguyên.
+        public static void DatQuet(string banVe, List<HeTa> quet, ICollection<string> giu = null)
         {
             LuuY.Clear(); TenQuet.Clear();
             if (KhacBanVe(banVe))
@@ -88,6 +100,7 @@ namespace TKPCCC.TinhToan.TangAp
             }
             foreach (HeTa x in cu)
                 if (x.Khoa.Length == 0 || LaBu(x)) moi.Add(x);          // hệ bù khí không nằm trên mặt bằng: chỉ người dùng xoá
+                else if (giu != null && giu.Contains(x.Khoa) && SuaTay(x)) { moi.Add(x); LuuY.Add("Hệ " + x.Ten() + " ở ngoài cửa sổ, có số người dùng gõ: giữ nguyên số, không vẽ lại."); }
                 else LuuY.Add("Không có trong vùng quét, đã bỏ hệ " + x.Ten() + (SuaTay(x) ? ", kể cả số đã gõ" : "") + ".");
             He.Clear(); He.AddRange(moi);
             KhoaHe.Clear(); foreach (HeTa h in moi) if (h.Khoa.Length > 0) { KhoaHe.Add(h.Khoa); TenQuet[h.Khoa] = h.Ten(); }

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TKPCCC.TinhToan;
+using TKPCCC.TinhToan.HutKhoi;
 using TKPCCC.TinhToan.MoPhong;
 using TKPCCC.TinhToan.TangAp;
 
@@ -41,7 +42,7 @@ public class Thu14_MatBang
         double[] duoi = { 1.3, 3.85, 1, 0, 0.6, 0.5 }, hd = { 1, 3.6, 1.6, 4.1 }; c = truc(khong, duoi, ngoai, ben, khong);
         k.Dung("TA-M tầng trên dùng đúng trục tầng dưới", c != null && TimChoTa.Hop(c.Goc()).Zip(hd, (a, b) => Math.Abs(a - b)).Max() < 0.001, c == null ? "null" : string.Join(" ", TimChoTa.Hop(c.Goc())));
         c = TimChoTa.Truc(mb, dem, 0.6, 0.6, 0.5, 0.9, true, khong, duoi, ngoai, ben, 13, khong, them, -1, i => false);
-        k.Dung("  nhánh rộng hơn trục vẫn nối được", c != null && Math.Abs(c.Ngang) < 0.06, c == null ? "null" : c.Ngang.ToString());
+        k.Dung("  nhánh rộng hơn mặt trục: không nối", c == null, c == null ? "null" : c.Ngang.ToString());
         c = truc(khong, new double[] { 20.3, 20.25, 1, 0, 0.6, 0.5 }, ngoai, ben, khong);
         k.Dung("  trục tầng dưới không với tới: không tự đặt trục khác", c == null, c == null ? "" : c.Kieu);
         ChoTa c0 = truc(khong, null, ngoai, ben, khong); List<double[]> chan = new List<double[]> { TimChoTa.Hop(c0.Goc()) }; c = truc(khong, null, ngoai, ben, chan);
@@ -65,9 +66,22 @@ public class Thu14_MatBang
         c = trongBuong(hep, null, ngoai, ben);
         k.Dung("  hết chỗ trong nhà mới ra ngoài", c != null && c.Kieu == "ngoai", c == null ? "null" : c.Kieu);
         k.Dung("TA-M góc tường nhô ra không phải góc phòng", TimChoTa.Khe(mb, new List<double[]> { new double[] { 0, 0 }, new double[] { 3, 0 }, new double[] { 3, 3 }, new double[] { 1.5, 3 }, new double[] { 1.5, 5 }, new double[] { 0, 5 } }, 0.3).Where(s => s.Ny > 0.5 && s.Y < 3.5).All(s => Math.Abs(s.Bien - (3 - s.X)) < 0.01), "");
-        int[] cm; c = TimChoTa.CoMieng(850, 500, 700, 400, (w, n) => w <= 0.45 ? new ChoTa { Gia = 1 } : null, out cm); // mảng tường đặc 450 mm
+        int[] cm; c = TimChoTa.CoMieng(850, 500, 700, 400, 850 * 500, 700 * 400, new int[] { 900, 900 }, (w, n) => w <= 0.45 ? new ChoTa { Gia = 1 } : null, out cm); // mảng tường đặc 450 mm
         k.Dung("TA-M miệng co theo mảng tường: hẹp mà cao, không giảm diện tích", c != null && cm[0] <= 450 && cm[0] >= 300 && cm[1] <= 1200 && cm[0] * cm[1] >= 850 * 500 && cm[2] <= cm[0], cm == null ? "null" : string.Join("x", cm));
-        k.Dung("  mảng hẹp dưới 300: bỏ", TimChoTa.CoMieng(850, 500, 700, 400, (w, n) => w < 0.3 ? new ChoTa() : null, out cm) == null, "");
+        k.Dung("  mảng hẹp dưới 300: bỏ", TimChoTa.CoMieng(850, 500, 700, 400, 850 * 500, 700 * 400, new int[] { 900, 900 }, (w, n) => w < 0.3 ? new ChoTa() : null, out cm) == null, "");
+
+        k.Dung("TA-M hệ không có quạt (cỡ miệng 0): không dò, không treo", TimChoTa.CoMieng(0, 0, 0, 0, 0, 0, new int[] { 0, 0 }, (w, n) => null, out cm) == null, "");
+        c = TimChoTa.CoMieng(1350, 1000, 2200, 300, 1350 * 1000, 2200 * 300, new int[] { 1100, 600 }, (w, n) => new ChoTa { Gia = 1 - n }, out cm);
+        k.Dung("TA-M nhánh, MFD không rộng hơn mặt trục, không rộng hơn miệng, giữ diện tích", cm != null && cm[2] <= 1100 && cm[2] <= cm[0] && cm[2] * cm[3] >= 2200 * 300 && cm[3] <= Math.Max(600, cm[1]), cm == null ? "null" : string.Join("x", cm));
+        // ranh vùng vẽ theo mặt ngoài tường
+        KheTa ngoaiMat = TimChoTa.Khe(hep, H(0, 0, 1.8, 5), 0.6).Find(s => s.Nx > 0.5);
+        k.Dung("TA-M ranh vùng ở mặt ngoài tường: miệng lùi về mặt trong", ngoaiMat != null && Math.Abs(ngoaiMat.X - 1.6) < 0.03 && ngoaiMat.Day > 0.1, ngoaiMat == null ? "null" : ngoaiMat.X + " dày " + ngoaiMat.Day);
+        // hốc sâu 0,4 m mở vào buồng: miệng ở đáy hốc phía trên thổi vào tường đối diện của hốc
+        MatBangMp hoc = new MatBangMp(); List<double[]> bh = new List<double[]> { new double[] { 0, 0 }, new double[] { 3, 0 }, new double[] { 3, 0.4 }, new double[] { 0, 0.4 } }; hoc.Phong.Add(new PhongMp { Ten = "HỐC", Bien = bh }); hoc.Phong.Add(new PhongMp { Ten = "KHO", Bien = H(0, 0.6, 3, 4) });
+        hoc.Vach = new CoVach(new List<Vach> { W(0, 0.4, 3, 0.6), W(0, -0.2, 3, 0) });
+        k.Dung("TA-M miệng thổi vào tường cách dưới 0,7 m: không đặt", TimChoTa.Truc(hoc, bh, 0.6, 0.6, 0.5, 0.5, false, khong, null, kin, i => i == 1 ? 3 : -1, 13, khong, s => 0, -1, i => false) == null, "");
+        c = truc(khong, duoi, ngoai, ben, new List<double[]> { new double[] { 1.4, 3.7, 1.5, 3.8 } });
+        k.Dung("TA-M trục đã chốt đè hình, cột ở tầng này: vẫn nối, có báo", c != null && c.Dam && !truc(khong, duoi, ngoai, ben, khong).Dam, c == null ? "null" : c.Dam.ToString());
 
         int phong; KheTa xa = TimChoTa.XaAp(mb, dem, 0.5, ngoai, i => 3, khong, new double[] { 0, 1.5 }, out phong);
         k.Dung("TA-M van xả áp: ra ngoài nhà trước, xa miệng cấp", xa != null && phong == -1 && xa.Ny < -0.5 && xa.X > 2, xa == null ? "null" : xa.X + " " + xa.Y + " phòng " + phong);
@@ -80,15 +94,38 @@ public class Thu14_MatBang
         k.Dung("TA-M lam bù khí ở đầu xa miệng hút", lam != null && lam[0].X < 1, lam == null ? "null" : lam[0].X + " " + lam[0].Y);
         cua.Add(new double[] { 0, 1 }); cua.Add(new double[] { 0, 9 }); lam = TimChoTa.Lam(g, g.Phong[0].Bien, 1, 1, s => true, hut, cua, 5, khong);
         k.Dung("  cửa xả khói ở đầu đó: dời ra từ 5 m (D.13 c)", lam != null && TimChoTa.Gan(lam[0], cua) >= 5, lam == null ? "null" : TimChoTa.Gan(lam[0], cua).ToString());
+        cua.Clear(); cua.Add(new double[] { 0, 5, 1.4 }); lam = TimChoTa.Lam(g, g.Phong[0].Bien, 1.4, 1, s => true, hut, cua, 5, khong);
+        k.Dung("  5 m đo từ mép cửa xả tới mép lam", lam != null && TimChoTa.Gan(lam[0], cua) >= 5 + 1.4 + 0.7 - 1e-9, lam == null ? "null" : TimChoTa.Gan(lam[0], cua).ToString());
         cua.Clear(); lam = TimChoTa.Lam(g, g.Phong[0].Bien, 1, 3, s => true, hut, cua, 5, khong);
         k.Dung("  ba lam không đè nhau", lam != null && lam.Count == 3 && lam.TrueForAll(a => lam.TrueForAll(b => a == b || Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y)) >= 1.29)), "");
         k.Dung("  chỉ còn tường sát miệng hút: không lam", TimChoTa.Lam(g, g.Phong[0].Bien, 1, 1, s => s.Nx > 0.5 && Math.Abs(s.Y - 5) < 1.5, hut, cua, 5, khong) == null, "");
         k.Dung("  không có tường ngoài: không lam", TimChoTa.Lam(g, g.Phong[0].Bien, 1, 1, kin, hut, cua, 5, khong) == null, "");
 
-        double[] hinh = { 0, 0, 1, 1 }; List<double[]> vat = new List<double[]>(); double[] n0 = TimChoTa.Nhan(hinh, 2, 0.5, 0.25, false, vat);
-        vat.Add(new double[] { n0[0] - 1, n0[1] - 0.25, n0[0] + 1, n0[1] + 0.25, 10 }); double[] n1 = TimChoTa.Nhan(hinh, 2, 0.5, 0.25, false, vat);
-        vat.Add(new double[] { -2.5, -2.5, 3.5, 3.5, 3 }); double[] n2 = TimChoTa.Nhan(hinh, 2, 0.5, 0.25, false, vat); // đè tường còn hơn nét dẫn dài
-        k.Dung("TA-M nét dẫn nhãn không quá 3 m", Math.Sqrt(Math.Pow(n2[0] + n2[2] - 0.5, 2) + Math.Pow(n2[1] - 0.25 - 0.5, 2)) <= 3, n2[0] + " " + n2[1]);
-        k.Dung("TA-M nhãn né chữ có sẵn", !TimChoTa.De(new double[] { n1[0] - 1, n1[1] - 0.25, n1[0] + 1, n1[1] + 0.25 }, vat[0], 0), n1[0] + " " + n1[1]);
+        foreach (int[] z in new int[][] { new int[] { 600, 600 }, new int[] { 550, 500 }, new int[] { 250, 200 } })
+        {
+            List<int[]> det = TimChoTa.Det(z[0], z[1]);
+            k.Dung("TA-M trục dẹt dần " + z[0] + "x" + z[1] + ": không giảm tiết diện, tới 2,5:1, cạnh ngắn từ 300", det[0][0] == z[0] && det[0][1] == z[1] && det.Skip(1).All(x => x[0] * x[1] >= z[0] * z[1] && x[0] <= 2.5 * x[1] && x[1] >= 300), string.Join(" ", det.Select(x => x[0] + "x" + x[1])));
+        }
+        k.Dung("  2000x600 quá dẹt: bắt đầu từ gần vuông", TimChoTa.Det(2000, 600)[0][0] <= 1.3 * TimChoTa.Det(2000, 600)[0][1] && TimChoTa.Det(2000, 600).All(x => x[0] * x[1] >= 1200000 && x[0] <= 2.5 * x[1]), "");
+        k.Dung("  600x600 dẹt được tới 900x400", TimChoTa.Det(600, 600).Exists(x => x[0] == 900 && x[1] == 400), "");
+
+        double[] hinh = { 0, 0, 1, 1 }; List<double[]> vat = new List<double[]>(), net = new List<double[]>(); Func<double, double, double> cho = (x, y) => 0;
+        Func<double[], double[]> hopChu = n => new double[] { n[0] - 1, n[1] - 0.25, n[0] + 1, n[1] + 0.25 }; double[] n0 = TimChoTa.Nhan(hinh, 2, 0.5, 0.25, false, vat, net, cho);
+        k.Dung("TA-M nhãn sát hình, không đè hình", !TimChoTa.De(hopChu(n0), hinh, 0) && Math.Abs(n0[0] - 0.5) < 2 && Math.Abs(n0[1] - 0.5) < 1.5, n0[0] + " " + n0[1]);
+        vat.Add(hopChu(n0).Concat(new double[] { 20 }).ToArray()); double[] n1 = TimChoTa.Nhan(hinh, 2, 0.5, 0.25, false, vat, net, cho);
+        k.Dung("TA-M nhãn né chữ có sẵn", !TimChoTa.De(hopChu(n1), vat[0], 0), n1[0] + " " + n1[1]);
+        for (double y = -3.9; y < 1.9; y += 0.2) net.Add(new double[] { -4, y, 5, y + 0.3, 10 }); // nét tường xiên phủ kín phía dưới
+        double[] n2 = TimChoTa.Nhan(hinh, 2, 0.5, 0.25, false, vat, net, cho);
+        k.Dung("TA-M nhãn né nét tường xiên", n2[1] - 0.25 > 1.9, n2[0] + " " + n2[1]);
+        for (double y = 1.9; y < 3.6; y += 0.2) net.Add(new double[] { -4, y, 5, y, 10 });
+        n2 = TimChoTa.Nhan(hinh, 2, 0.5, 0.25, false, vat, net, cho);
+        k.Dung("TA-M nét dẫn nhãn không quá 3 m, thà đè nét", Math.Sqrt(Math.Pow(n2[0] + n2[2] - 0.5, 2) + Math.Pow(n2[1] - 0.25 - 0.5, 2)) <= 3, n2[0] + " " + n2[1]);
+        n2 = TimChoTa.Nhan(hinh, 2, 0.5, 0.25, false, new List<double[]>(), new List<double[]>(), (x, y) => x > 0 ? 25 : 0);
+        k.Dung("TA-M nhãn theo giá chỗ đặt (sân mái trước, ngoài bao sau)", n2[0] <= 0, n2[0] + " " + n2[1]);
+
+        int rn, cn; HeTa bu = new HeTa { Loai = LoaiHe.BuKhi }; bu.Ts = ThamSoTa.Tao(LoaiHe.BuKhi, "THU");
+        OngTa.CoNhanh(bu, 24778, 1000, 9999, out rn, out cn); k.Dung("TA-M nhánh, MFD không dẹt quá 3:1", rn <= 3 * cn && cn <= 1000 && rn * cn * 1e-6 * 3600 * Hk.So(bu.Ts, "TA_VO") >= 24778 - 1, rn + "x" + cn);
+        OngTa.CoNhanh(bu, 24778, 1000, 1100, out rn, out cn); k.Dung("  không rộng hơn mặt trục 1.100", rn <= 1100, rn + "x" + cn);
+        PhienTangAp.Dat(bu, "TA_CAONH", "300", NguonSo.Nhap); OngTa.CoNhanh(bu, 24778, 1000, 9999, out rn, out cn); k.Dung("  ô Cao ống nhánh gõ tay thì giữ", cn == 300, rn + "x" + cn);
     }
 }

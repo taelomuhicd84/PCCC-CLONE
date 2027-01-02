@@ -17,11 +17,52 @@ namespace TKPCCC
 {
     public partial class Lenh
     {
+        /// Mặt bằng mái chỉ có lưới trục, không buồng nào: bộ quét phòng bỏ qua, ở đây vẫn cần để đặt quạt.
+        static void TT_TaThemMai(Database db, double[] h, double m, List<TT_TangTa> ds, List<string> luuY)
+        {
+            bool sot;
+            if (ds.Exists(t => TangTa.ThuTu(TT_TaKhoaTang(t)[0]) >= 997)) return;
+            foreach (TT_TangHk t in TT_HkTachTang(db, h, m))
+            {
+                string ten = TangTa.TrongTen(t.Chu, out sot);
+                if (ten == "" || ds.Exists(x => x.Mb.H.SequenceEqual(t.H))) continue;
+                MatBangMp mb = new MatBangMp { Ten = t.Ten, Chu = t.Chu, SoTang = t.SoTang, GocX = t.H[0] * m, GocY = t.H[1] * m, M = m, H = t.H }; TT_TangTa x0 = new TT_TangTa { Mb = mb, Ten = TT_TaTenTang(mb, luuY), Khop = false };
+                if (TangTa.ThuTu(TT_TaKhoaTang(x0)[0]) >= 997) { ds.Add(x0); luuY.RemoveAll(s => s.EndsWith("Tầng này chưa tính.", StringComparison.Ordinal) && s.StartsWith(t.Ten + ":", StringComparison.Ordinal)); return; }
+            }
+        }
+
+        /// Mặt bằng không trùng phòng nào với tầng dưới: canh theo bóng trục cùng tên.
+        static void TT_TaCanLuoi(List<TT_TangTa> ds, Func<TT_TangTa, TT_VeTa> lay, List<string> luuY)
+        {
+            for (int i = 1; i < ds.Count; i++)
+            {
+                TT_TangTa t = ds[i];
+                if (t.Khop) continue;
+                TT_VeTa v = lay(t), d = null; double[] lech = new double[2];
+                for (int j = i - 1; j >= 0 && d == null; j--)
+                {
+                    d = lay(ds[j]);
+                    for (int u = 0; u < 2; u++)
+                    {
+                        List<KeyValuePair<string, double>> a = u == 0 ? v.TrucX : v.TrucY, b = u == 0 ? d.TrucX : d.TrucY;
+                        List<double> x = a.Where(p => b.Exists(q => q.Key == p.Key)).Select(p => b.First(q => q.Key == p.Key).Value - p.Value).OrderBy(p => p).ToList();
+                        if (x.Count < 2 || x[x.Count - 1] - x[0] > 0.3) { d = null; break; } // trùng tên mà khác nhịp: không phải cùng lưới
+                        lech[u] = x[x.Count / 2];
+                    }
+                    if (d != null) { t.Dx = ds[j].Dx + lech[0]; t.Dy = ds[j].Dy + lech[1]; }
+                }
+                string goi = TangTa.Goi(t.Ten);
+                if (d == null) { if (t.Ph.Count == 0) luuY.Add(goi + ": không có buồng nào, không có lưới trục trùng tên với tầng dưới nên chưa biết trục đứng lên chỗ nào: soát vị trí quạt."); continue; }
+                luuY.RemoveAll(s => s.Contains("không khớp được vị trí với mặt bằng tầng khác") && s.StartsWith(goi.Substring(goi.IndexOf(' ') + 1), StringComparison.CurrentCultureIgnoreCase)); t.Khop = true;
+                luuY.Add(goi + ": không trùng phòng nào với tầng dưới, máy canh theo lưới trục trùng tên.");
+            }
+        }
+
         /// Bốn phía đều gặp tường, lan can: nằm trong đường bao mái. shortcut: mái hình chữ U thì sân giữa hai cánh cũng tính là trong.
         static bool TT_TaTrongBao(TT_VeTa v, double x, double y)
         {
             Point2d p = new Point2d((x + v.Mb.GocX) / v.M, (y + v.Mb.GocY) / v.M); double xa = 200 / v.M;
-            foreach (Vector2d h in new Vector2d[] { new Vector2d(xa, 1e-3 * xa), new Vector2d(-xa, 1e-3 * xa), new Vector2d(1e-3 * xa, xa), new Vector2d(1e-3 * xa, -xa) }) if (!v.Can.Exists(k => TT_TaCatNhau(p, p + h, k[0], k[1]))) return false;
+            foreach (Vector2d h in new Vector2d[] { new Vector2d(xa, 1e-3 * xa), new Vector2d(-xa, 1e-3 * xa), new Vector2d(1e-3 * xa, xa), new Vector2d(1e-3 * xa, -xa) }) if (!v.Can.Exists(k => TT_TaCatNhau(p, p + h, k[0], k[1]))) return v.Duoi != null && TT_TaTrongBao(v.Duoi, x + v.T.Dx - v.Duoi.T.Dx, y + v.T.Dy - v.Duoi.T.Dy);
             return true;
         }
 
@@ -30,13 +71,7 @@ namespace TKPCCC
         {
             TT_TangTa t = v.T; double cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, xa5 = HangSo.So(PhienTangAp.DU_LIEU, "cach_xa");
             v.He = k.Ten(); v.Neo = new double[] { cx, cy };
-            List<double[]> cuaXa = new List<double[]>();                // miệng xả ở tầng này; trục hút khói đi thẳng lên mái thì cửa xả ở ngay trên trục
-            foreach (TT_HutTa x in hut)
-                foreach (double[] p in x.Quat)
-                {
-                    TT_TangTa s = ds.Find(y => TT_HkTrong(y.Mb.H, new Point2d(p[0] / v.M, p[1] / v.M)));
-                    if (s != null && (s == t || !x.OTuong)) cuaXa.Add(new double[] { p[0] - s.Mb.GocX + s.Dx - t.Dx, p[1] - s.Mb.GocY + s.Dy - t.Dy });
-                }
+            List<double[]> cuaXa = TT_TaCuaXa(hut, ds, t);
             double rg = Math.Max(k.Rong, k.Cao) / 2000.0, tot = -1, dk = 2 * Math.Sqrt(k.Rong * k.Cao / Math.PI) / 1000, can = 1.6 + Math.Min(1, dk) + 2 * Math.Max(0.3, 1.5 * Math.Abs(k.Rong / 1000.0 - dk)); double[] h = null; int dau = 0;
             for (int i = 0; i < 4; i++)
             {
@@ -47,8 +82,11 @@ namespace TKPCCC
                     if (!vuong) thoang = d;
                 }
                 if (thoang < mep + can + 1.25) continue;                // cả cửa lấy gió, mũi tên gió vào
-                double dai = mep + can + 0.3; double[] q = { cx + ux * dai, cy + uy * dai }; double g = Math.Min(50, cuaXa.Select(p => Math.Sqrt((p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]))).DefaultIfEmpty(50).Min()) + 0.01 * thoang;
-                if (g > tot) { tot = g; h = q; dau = i; }
+                for (double dai = mep + can + 0.3; dai <= Math.Min(thoang - 0.95, mep + can + 10); dai += 0.5) // ngắn nhất mà cách cửa xả khói đủ xa; không chỗ nào đủ thì xa nhất
+                {
+                    double[] q = { cx + ux * dai, cy + uy * dai }; double xa = TimChoTa.GanMep(q[0], q[1], cuaXa, k.Rong / 2000.0), g = xa < xa5 ? xa : 1000 - dai + 0.01 * thoang;
+                    if (g > tot) { tot = g; h = q; dau = i; }
+                }
             }
             if (h == null) { r["quat"] = "chưa vẽ"; luuY.Add(k.Ten() + ": quanh trục ở " + v.Cho(v.Neo) + ", " + TangTa.Goi(t.Ten) + " không có chỗ trên sân mái, trong đường bao, dài " + SoVn.VietGon(can + 1.25, 1) + " m cho quạt " + SoVn.Viet(k.QQuat, 0) + " m³/h: CHƯA VẼ quạt."); return; }
             TuyenHk ty = new TuyenHk(); double hg = dau < 2 ? (b[2] - b[0]) / 2 : (b[3] - b[1]) / 2, l0 = Math.Sqrt((h[0] - cx) * (h[0] - cx) + (h[1] - cy) * (h[1] - cy)), e0 = hg / l0;
@@ -69,9 +107,10 @@ namespace TKPCCC
             TT_TaNhan(v, khung, new List<string> { "QUẠT TĂNG ÁP", k.Ten().ToUpper(new CultureInfo("vi-VN")), SoVn.Viet(k.QQuat, 0) + " m³/h", SoVn.Viet(k.HChon, 0) + " Pa" }, true, true);
             double[] lg = { h[0] - 0.05, h[1] - 0.05, h[0] + 0.05, h[1] + 0.05 }; TT_TaNhan(v, lg, new List<string> { "LẤY GIÓ: LOUVER + LƯỚI CÔN TRÙNG" }, true, false);
             r["quat"] = TangTa.Goi(t.Ten); r["quat_tai"] = v.Cho(h);
+            if (v.Duoi != null) luuY.Add(k.Ten() + ": " + TangTa.Goi(t.Ten) + " không vẽ tường bao, máy lấy đường bao tầng dưới để đặt quạt ở " + v.Cho(h) + ": soát chỗ đó là sàn mái chịu lực, không phải mái tôn.");
             if (cuaXa.Count > 0)
             {
-                double x = TimChoTa.Gan(gio, cuaXa); TT_TaGhiDo(dsDo, k, "cửa lấy gió cách cửa xả khói", x, xa5, v.Cho(h), "D.9 d, D.13 c");
+                double x = TimChoTa.GanMep(gio.X, gio.Y, cuaXa, k.Rong / 2000.0); TT_TaGhiDo(dsDo, k, "cửa lấy gió cách cửa xả khói", x, xa5, v.Cho(h), "D.9 d, D.13 c");
                 if (x < xa5) luuY.Add(k.Ten() + ": cửa lấy gió ở " + v.Cho(h) + " chỉ cách cửa xả khói " + SoVn.Viet(x, 2) + " m, D.13 c đòi " + xa5 + " m: dời cửa xả khói hoặc kéo ống lấy gió ra xa.");
             }
             else luuY.Add(k.Ten() + ": " + TangTa.Goi(t.Ten) + " chưa vẽ cửa xả khói nên chưa đo được khoảng " + xa5 + " m tới cửa lấy gió ở " + v.Cho(h) + " (D.13 c).");

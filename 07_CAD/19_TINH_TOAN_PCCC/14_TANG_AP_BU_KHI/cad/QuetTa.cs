@@ -526,6 +526,7 @@ namespace TKPCCC
             bool gieng = h[0].Sanh || ben.Exists(b => b.Loai == LoaiHe.GiengThang), ham = h.TrueForAll(p => TangTa.ThuTu(TT_TaKhoaTang(ds[p.T])[0]) < 0);
             string diem = gieng && ham && !h.Exists(p => p.Ccc) && !ben.Exists(b => b.Ccc) ? ben.Exists(b => PhanLoaiHk.Nhom(b.P.Ten) == NhomHk.Gara) ? "e" : "m"
                 : gieng || h.Exists(p => p.Ccc) ? "b" : ben.Exists(b => b.Loai == LoaiHe.BuongThang && chon.Contains(b)) ? "h" : "d";
+            if (diem == "b" && ben.Exists(b => b.Loai == LoaiHe.BuongThang && !b.Ho)) diem = "b, h";
             return Array.FindIndex(ThamSoTa.KIEU, k => k.Diem == diem);
         }
 

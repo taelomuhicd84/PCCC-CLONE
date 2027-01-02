@@ -230,18 +230,22 @@ namespace TKPCCC
         const double TT_MP_SAN_MIN = 1, TT_MP_SAN_RONG = 0.6, TT_MP_THANG_MAX = 40, TT_MP_WC_MAX = 8; // m², m, m², quy ước: mảnh sàn nhỏ hơn, hẹp hơn thì bỏ qua; mặt có bậc lớn hơn THANG_MAX không phải buồng thang; phòng không chữ lớn hơn WC_MAX không coi là buồng vệ sinh
         static readonly Regex TT_MP_KHU = new Regex(@"\b(THANG|WC|VE SINH|TOILET|GIENG|GEN|HOP|TRUC (KY THUAT|KT)|KY THUAT|THONG TANG)\b");
 
+        static readonly Regex TT_MP_GIENG = new Regex(@"\b(THANG|GIENG)\b");
+
         class TT_VgMp { public List<Point2d> D; public double A; public string Ly; public List<ObjectId> Id = new List<ObjectId>(); } // Ly: lý do bộ nhận vùng bỏ, null = vùng được tính
 
         /// Bộ nhận vùng làm cho việc rải đầu báo nên có khi gộp hai phòng qua tường, khoét buồng thang, bỏ hẳn khúc hành lang. Ở đây dựng mặt sàn từ khối cứng + ô cửa rồi so:
         /// vùng đi xuyên tường hay cửa thì tách; mặt chỉ có một vùng nằm trong mà vùng thiếu một phần thì lấy cả mặt; mặt có vế thang là một buồng thang; sàn chưa thuộc vùng nào thì thành vùng mới.
         /// Ghi lại lên layer PCCC_VUNG, PCCC_VUNG_BO để người dùng sửa được và lần quét sau ra y như vậy.
-        static void TT_MpTheoMat(Database db, double[] h, double m, string o, List<string> luuY)
+        /// chiThem: vùng có sẵn là của người dùng, không xoá, không thay; chỉ vẽ thêm buồng thang, giếng thang chưa nằm trong vùng nào.
+        static void TT_MpTheoMat(Database db, double[] h, double m, string o, List<string> luuY, bool chiThem = false)
         {
+            int soCau = luuY.Count;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 NenKhoi nk = DungNenKhoi(db, tr, false, h); TT_MpVachMotNet(nk, h);
                 double tol = 0.002 / m, gan = 0.02 / m;
-                List<TT_VgMp> vung = TT_MpDocVung(db, tr, h, m);
+                List<TT_VgMp> vung = TT_MpDocVung(db, tr, h, m), goc = vung.ToList();
                 HashSet<KhoiRan> bac = TT_MpBac(nk);
                 List<Point2d[]> netBac = TT_MpNetBac(nk, bac);
                 List<List<Point2d>> cau = TT_MpCauThat(nk, bac);
@@ -359,6 +363,21 @@ namespace TKPCCC
                     luuY.Add(o + "ô " + SoVn.VietGon(v.A, 1) + " m² ở " + ToaDoGon(DiemTrongMat(v.D)) + " có tường, cửa cả bốn phía, máy chưa rõ là gì nên chưa tính: giếng thang máy thì ghi chữ THANG MÁY vào ô, là phòng thì đổi ranh sang layer " + LAYER_VUNG + ", rồi chạy lại.");
                 }
 
+                if (chiThem)
+                {
+                    luuY.RemoveRange(soCau, luuY.Count - soCau); xoa.Clear(); tach.Clear(); them.Clear(); trut = 0; List<string> nam = new List<string>();
+                    moi = moi.FindAll(v =>
+                    {
+                        if (v.Ly != "buồng thang" && !ten(v).Exists(s => TT_MP_GIENG.IsMatch(s))) return false;
+                        string cho = SoVn.VietGon(v.A, 1) + " m² ở " + ToaDoGon(DiemTrongMat(v.D));
+                        if (goc.Sum(g => chung(g, v)) <= 0.05 * v.A) { them.Add(cho); return true; }
+                        if (v.Ly == "buồng thang" && goc.Exists(g => g.Ly == null && chung(g, v) >= 0.5 * v.A && g.A > 1.3 * v.A)) nam.Add(cho);
+                        return false;
+                    });
+                    if (them.Count > 0) luuY.Add(o + "vẽ thêm " + them.Count + " buồng thang, giếng thang chưa nằm trong vùng nào: " + string.Join("; ", them.Take(6)) + (them.Count > 6 ? "..." : "") + ". Vùng có sẵn trên layer " + LAYER_VUNG + " giữ nguyên.");
+                    if (nam.Count > 0) luuY.Add(o + "chỗ giống buồng thang nằm chung vùng với phòng khác: " + string.Join("; ", nam.Take(6)) + (nam.Count > 6 ? "..." : "") + ". Máy không sửa vùng có sẵn: cần tăng áp buồng đó thì vẽ ranh riêng trên layer " + LAYER_VUNG + " rồi chạy lại.");
+                    them.Clear();
+                }
                 BlockTableRecord ms = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForWrite);
                 foreach (ObjectId id in xoa) tr.GetObject(id, OpenMode.ForWrite, false, true).Erase();
                 ObjectId lop = DamBaoLayer(db, tr, LAYER_VUNG, MAU_VUNG);
