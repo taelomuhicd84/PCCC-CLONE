@@ -137,6 +137,8 @@ namespace TKPCCC
                 ThamSo st = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_HONG_SO_TIA"); st.GiaTri = TT_SoTiaMd().ToString(); st.Nguon = NguonSo.MacDinh; // không phải số người dùng nhập: quét lại thì báo lại
                 bao.Add("Số tia họng nước tự lấy " + st.GiaTri + " (QCVN 10:2025 Bảng H.6: nhà sản xuất, kho hạng A, B, C đến 150 000 m³, trừ nhà bậc IV cấp S2, S3 hạng C là 3 tia): nhà khác loại thì nhập số tia (spec: so_tia).");
             }
+            ThamSo bdk = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_VI_TRI_BDK"); // van báo động vẽ trên mặt bằng thì sơ đồ đặt ở đó, không đặt ở trạm bơm
+            if (bdk.Nguon == NguonSo.MacDinh) bdk.GiaTri = ThamSoTl.VI_TRI_BDK[dq.UngVienNguon.Exists(p => p.Length < 4 || p[3] == 0) ? 1 : 0];
             if (y.ThamSo.Count > 0) ThamSoTl.GhiDe(PhienThuyLuc.DsThamSo, y.ThamSo, PhienThuyLuc.VeBom, PhienThuyLuc.HangOng, bao);
             TT_TinhVaIn(ed);
 
@@ -165,6 +167,7 @@ namespace TKPCCC
                 ve += TT_VeSoDoBom(doc, g); ra["bom"] = new object[] { Math.Round(g.X, 3), Math.Round(g.Y, 3) };
                 BomChon b = TrinhBayTl.ChonBom(kq, PhienThuyLuc.DauVao); ra["q_ls"] = Math.Round(b.Q, 2); ra["h_m"] = Math.Round(b.H, 2); ra["be_m3"] = Math.Round(b.VBe, 1);
                 ra["ket_luan"] = SoTinh.ChuMuc(kq.So.KetLuan());
+                List<PhepKiem> hong = kq.So.Kiem.FindAll(k => k.Muc == MucDat.KhongDat); if (hong.Count > 0) ra["chua_dat"] = hong.ConvertAll(k => k.Ten + ": " + k.GiaTri + "; cần " + k.DieuKien).ToArray();
                 object[] chuDao = TT_ToaDoChuDao(db); if (chuDao != null) ra["dau_chu_dao"] = chuDao;
             }
             else if (kq != null) ra["loi_tinh"] = kq.Loi.ToArray();

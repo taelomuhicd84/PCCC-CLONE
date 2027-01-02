@@ -31,7 +31,7 @@ namespace TKPCCC
                 foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
                 {
                     Entity e = tr.GetObject(id, OpenMode.ForRead, false) as Entity;
-                    if (!(e is DBText || e is MText || e is Dimension || e is Leader || e is MLeader) || TT_DocXData(e).ContainsKey("sodo")) continue;
+                    if (!(e is DBText || e is MText || e is Dimension || e is Leader || e is MLeader || e is BlockReference && e.Layer.StartsWith("PCCC_", StringComparison.Ordinal)) || TT_DocXData(e).ContainsKey("sodo")) continue;
                     try
                     {
                         Extents3d h = e is MText ? GomKl.KL_HopChu(e) : e.GeometricExtents; double[] b = { (h.MinPoint.X - t.GocX) * k, (h.MinPoint.Y - t.GocY) * k, (h.MaxPoint.X - t.GocX) * k, (h.MaxPoint.Y - t.GocY) * k };

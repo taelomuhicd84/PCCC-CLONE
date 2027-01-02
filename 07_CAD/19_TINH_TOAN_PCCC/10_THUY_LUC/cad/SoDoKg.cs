@@ -274,7 +274,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             lopQu = "ONG_VE_BOM"; List<double[]> da = new List<double[]>();
             foreach (int nut in ds)
             {
-                int dn = Math.Min(100, SoLieuBom.DnSat(m, nut, true)); bool tu = coTu.Contains(nut); tiepSp |= !tu;
+                int dn = SoLieuBom.DnSat(m, nut, true); if (m.TiepNuoc.Count == 0) dn = Math.Min(100, dn); /* nhánh vẽ sẵn trên mặt bằng thì ghi đúng cỡ đó */ bool tu = coTu.Contains(nut); tiepSp |= !tu;
                 double u = uv[nut][0] + 3 * c, v = uv[nut][1] - 1.7 * c, u2 = u + 4.8 * c, v2 = v - 12 * c;
                 while (da.Exists(x => Math.Abs(x[0] - u2) < 4.5 * c && Math.Abs(x[1] - v2) < 9 * c)) u2 += 4.8 * c; // hai họng cạnh nhau: họng sau đứng ra ngoài
                 da.Add(D(u2, v2));
@@ -486,6 +486,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
             lopQu = "ONG_VE_BOM";
             int cut = m.Nut.FindIndex(n => n.Ke.Count == 1 && (n.Loai == LoaiNut.Thuong || n.Loai == LoaiNut.OngDung) && m.Doan[n.Ke[0]].Dn >= 50 && !nguon.Contains(n.Id) && !m.TiepNuoc.Contains(n.Id)
                 && nguon.Exists(s => m.Nut[s].Tang == n.Tang && Math.Abs(xy[s][0] - xy[n.Id][0]) + Math.Abs(xy[s][1] - xy[n.Id][1]) <= 3));
+            HashSet<int> coBd = new HashSet<int>(); // đường cấp có SPR_VAN_BD trên mặt bằng; đường còn lại là van một chiều (cum_van "av")
+            if (baoDong && nguon.Count > 0) foreach (double[] x in m.VanBaoDong)
+                {
+                    int gan = nguon[0]; Func<int, double> xa = s => Math.Abs(m.Nut[s].X - x[0]) + Math.Abs(m.Nut[s].Y - x[1]) + (m.Nut[s].Tang == (int)x[2] ? 0 : 1e6);
+                    foreach (int s in nguon) if (xa(s) < xa(gan)) gan = s;
+                    coBd.Add(gan);
+                }
             for (int i = 0; i < nguon.Count; i++)
             {
                 NutMang n = m.Nut[nguon[i]];
@@ -494,7 +501,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 double io = mep - (3 + 4.5 * i) * c, j = xy[n.Id][theoX ? 1 : 0], je = i == 0 || (Math.Abs(j - q) <= r / 2 - c && Math.Abs(j - q) >= 1.2 * c) ? j : q + sg * 1.8 * c * i; // chỗ vào thứ 2 sát chỗ thứ nhất: đi thẳng song song
                 double[] o = T(io, j, Z(n)), d1 = T(io, j, z1), d2 = T(p + r / 2, je, z1);
                 OngNet(dn, uv[n.Id], o);
-                if (bd) OngDung(dn, o[0], o[1], d1[1], "VAN_BAO_DONG", o[1] - 6 * c, "VAN_GIAM_SAT", o[1] - 9 * c);
+                if (bd && coBd.Count > 0 && !coBd.Contains(n.Id)) OngDung(dn, o[0], o[1], d1[1], "VAN_1_CHIEU", o[1] - 6 * c, "VAN_GIAM_SAT", o[1] - 9 * c);
+                else if (bd) OngDung(dn, o[0], o[1], d1[1], "VAN_BAO_DONG", o[1] - 6 * c, "VAN_GIAM_SAT", o[1] - 9 * c);
                 else OngDung(dn, o[0], o[1], d1[1], "CONG_TAC_DONG", o[1] - 2.6 * c, "VAN_GIAM_SAT", o[1] - 5.4 * c);
                 if (je == j) OngNet(dn, d1, d2); else OngNet(dn, d1, T(io - 2 * c, j, z1), T(io - 2 * c, je, z1), d2);
                 if (dn > 0) { day.Add(new object[] { je == j ? d1 : T(io - 2 * c, je, z1), d2, dn }); }

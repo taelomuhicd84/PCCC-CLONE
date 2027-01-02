@@ -124,6 +124,8 @@ public class Thu10_SoDo
         DoanMang ao = new DoanMang(); ao.Id = m.Doan.Count; ao.Tu = m.NutNguon; ao.Toi = kq.DauChuDao; ao.Dn = 100; ao.L = 0.001; ao.Khoa = MangOng.KHOA_NGUON_AO; m.Doan.Add(ao); m.Nut[ao.Tu].Ke.Add(ao.Id); m.Nut[ao.Toi].Ke.Add(ao.Id);
         HinhPhang h2 = SoDoKg.Dung(m, kq, dv, pc, dz, 0.25); int sau = 0; foreach (NetPhang n in h2.Net) if (n.Lop.StartsWith("PCCC_TT_SD_ONG_DN")) sau++;
         k.Dung("SD cạnh KHOA_NGUON_AO không vẽ", truoc == sau && DemKhoi(h2, "VAN_GIAM_SAT") == 3, truoc + " / " + sau);
+        NutMang ng = m.Nut[m.NutNguon]; m.VanBaoDong.Add(new double[] { ng.X + 0.5, ng.Y, ng.Tang }); HinhPhang h3 = SoDoKg.Dung(m, kq, bd, pc, dz, 0.25, false);
+        k.Dung("SD hai đường cấp, một SPR_VAN_BD trên mặt bằng: một van báo động, đường kia van một chiều", DemKhoi(hb, "VAN_1_CHIEU") + 1 == DemKhoi(h3, "VAN_1_CHIEU") && DemKhoi(h3, "VAN_BAO_DONG") == 2 && DemKhoi(h3, "VAN_GIAM_SAT") == 3, DemKhoi(h3, "VAN_1_CHIEU") + " " + DemKhoi(h3, "VAN_BAO_DONG") + " " + DemKhoi(h3, "VAN_GIAM_SAT"));
         k.Dung("SD khung 3D cũng không vẽ cạnh ảo", MoHinhThuyLuc.Tao(m, kq, 0).Net.Count == m.Doan.Count - 1 && MoHinhThuyLuc.Tao(m, null, 0).Net.Count == m.Doan.Count - 1);
 
         using (MemoryStream ms = new MemoryStream(VeGdi.Png(h, 1200, 1200))) using (Bitmap b = new Bitmap(ms))

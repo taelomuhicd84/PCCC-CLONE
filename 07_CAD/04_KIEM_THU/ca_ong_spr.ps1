@@ -121,6 +121,7 @@ $osNg2 = @((-6000, 6900), (-6000, 7700)); $osHX2 = '[-6500,-100,24500,14700]'
 OsGhi 'ox1' ((OsPhong 0 1) + @((OsTuyen 0 1 @(-6500, -100, 24500, 14700) $osNg2 ',"cao_ong":3'), "{`"op`":`"cum_van`",`"hop`":$osHX2,`"nguon`":$(OsP 0 1 $osNg2),`"kieu`":`"fs`"}", '{"op":"kt","l":"PCCC_KT","p1":[2000,1500],"p2":[2000,4500],"cach":500,"cao":250}',
   '{"op":"bang","loai":"ky_hieu","p":[60000,0]}', '{"op":"so_do_chua_chay","cao_ong":3,"khung":[[-6500,-1000],[26000,16000]],"nguon":[[-6000,6900],[-6000,7700]],"tai":[0,-300000]}', '{"op":"boc"}'))
 OsGhi 'ox2' @("{`"op`":`"so_do`",`"he`":`"spr`",`"p`":[5000,-290000],`"truc`":[`"ONG_DN80`",`"ONG_DN80`"],`"tang`":[{`"ten`":`"T1`",`"cot`":0,`"hop`":$osHX2},{`"ten`":`"MAI`",`"cot`":3900}]}")
+OsGhi 'ox3' @("{`"op`":`"cum_van`",`"hop`":$osHX2,`"nguon`":$(OsP 0 1 $osNg2)}", '{"op":"so_do_chua_chay","cao_ong":3,"khung":[[-6500,-1000],[26000,16000]],"nguon":[[-6000,6900],[-6000,7700]],"nhom":"2","tai":[0,-300000]}')
 $osLispX = (@'
 (defun nguoc (o / tw s i e v a n m d k b) (setq tw (getvar "VIEWTWIST") s (ssget "X" '((0 . "MTEXT") (8 . "PCCC_NHAN"))) i 0 n 0)
  (repeat (sslength s) (setq v (cdr (assoc 11 (entget (ssname s i)))) i (1+ i) a (+ tw (atan (cadr v) (car v)))) (if (or (< (cos a) -0.01) (and (< (abs (cos a)) 0.01) (< (sin a) 0))) (setq n (1+ n))))
@@ -128,7 +129,8 @@ $osLispX = (@'
  (while b (setq m (1+ m) b (entnext b))) (setq o (open o "w")) (write-line (strcat (itoa (sslength s)) " " (itoa n) " " (rtos tw 2 3) " " (if k (rtos k 2 3) "0") " " (itoa m)) o) (close o) (princ))
 '@) -replace '\r?\n', ''
 $osCu = '(progn (entmake ''((0 . "BLOCK") (2 . "SPR_DAU_DOWN") (70 . 2) (10 0. 0. 0.))) (entmake ''((0 . "LINE") (8 . "0") (10 0. 0. 0.) (11 9. 0. 0.))) (entmake ''((0 . "ATTDEF") (8 . "0") (10 0. 0. 0.) (40 . 1.) (1 . "SPR_DAU_DOWN") (3 . "MA_VT") (2 . "MA_VT") (70 . 3))) (entmake ''((0 . "ENDBLK"))) (princ))'
-$osRa3 = ChayKb 'osxoay' @($osCu, $osLispX, '_.UCS', '_Z', '90', '_.PLAN', '_C', '_.UCS', '_W', 'PCCC_SPEC', "$T\ox1.json", "(nguoc `"$($T -replace '\\', '/')/oxn.txt`")", 'PCCC_SPEC', "$T\ox2.json")
+$osRa3 = ChayKb 'osxoay' @($osCu, $osLispX, '_.UCS', '_Z', '90', '_.PLAN', '_C', '_.UCS', '_W', 'PCCC_SPEC', "$T\ox1.json", "(nguoc `"$($T -replace '\\', '/')/oxn.txt`")", 'PCCC_SPEC', "$T\ox2.json", 'PCCC_SPEC', "$T\ox3.json",
+  '(foreach n ''("CONG_TAC_DONG" "VAN_BAO_DONG") (setq s (ssget "X" (list (cons 2 (strcat "PCCC_SD_" n))))) (princ (strcat "\n#" n "=" (itoa (if s (sslength s) 0)) "#")))')
 $ox = DocKq 'ox1'; $oxn = (Get-Content "$T\oxn.txt") -split ' '; $oxb = @($ox.doc | Where-Object { $_.gi -eq 'boc' })[0].dong
 function OsMon($ma) { ($oxb | Where-Object { $_.ma -eq $ma } | Measure-Object dung -Sum).Sum }
 Kiem ($ox.ok -and $ox.loi.Count -eq 0 -and (OsMon 'SPR_CTDC') -eq 2 -and (OsMon 'SPR_DAU_DOWN') -eq 29 -and (OsMon 'SPR_VAN_OSY_DN80') -eq 2) "chuoi tuyen, cum_van, bang, boc: 2 FS, 2 van, 29 dau, khong dem bang ky hieu ($(OsMon 'SPR_CTDC') $(OsMon 'SPR_VAN_OSY_DN80') $(OsMon 'SPR_DAU_DOWN'); $($ox.loi.ly_do))"
@@ -136,4 +138,5 @@ $oxs = @($ox.doc | Where-Object { $_.op -eq 'so_do_chua_chay' })[0]; Kiem ($oxs.
 Kiem ([Math]::Abs([double]$oxn[2]) -gt 1 -and [int]$oxn[0] -gt 10 -and [int]$oxn[1] -eq 0 -and $oxn[3] -ne '0') "khung nhin xoay: $($oxn[0]) chu co ong, $($oxn[1]) chu lon nguoc, kich thuoc co huong ngang $($oxn[3])"
 Kiem ([int]$oxn[4] -gt 4) "dinh nghia SPR_DAU_DOWN cu khong ai dung duoc thay bang hinh thu vien ($($oxn[4]) net)"
 Kiem ((DocKq 'ox2').loi[0].ly_do -match '\u0111\u00e8') "so_do de len so do da ve: bao loi kem cho dat khac ($((DocKq 'ox2').loi[0].ly_do))"
+Kiem ((DocKq 'ox3').ok -and "$osRa3" -match '#CONG_TAC_DONG=0#' -and "$osRa3" -match '#VAN_BAO_DONG=3#') "doi cum_van sang av: so do khong gian ve mot van bao dong (hai cai nua la o bang ky hieu cua hai so do), het cong tac dong chay ($([regex]::Matches("$osRa3", '#\w+=\d+#').Value); $((DocKq 'ox3').loi.ly_do))"
 } catch { Kiem $false "ong_spr: $($_.Exception.Message) (dong $($_.InvocationInfo.ScriptLineNumber))" }
