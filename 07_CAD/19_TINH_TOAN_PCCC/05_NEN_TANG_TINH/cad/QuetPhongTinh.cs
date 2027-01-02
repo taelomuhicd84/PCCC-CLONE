@@ -198,6 +198,7 @@ namespace TKPCCC
                 if (dinh.Count == 0) break;
                 ds.AddRange(dinh.Select(vach)); roi.RemoveAll(dinh.Contains);
             }
+            mb.Roi = roi.ConvertAll(k => vach(k));
             if (roi.Count > 0)
                 mb.LuuY.Add(o + roi.Count + " hình nhỏ không tô đứng rời giữa phòng (" + string.Join("; ", roi.GroupBy(k => SoVn.VietGon(Math.Min(k.X1 - k.X0, k.Y1 - k.Y0) * m, 2) + " × " + SoVn.VietGon(Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * m, 2) + " m").OrderByDescending(x => x.Count()).Take(6).Select(x => x.Count() + " hình " + x.Key + " ở " + string.Join("; ", x.Take(3).Select(k => ToaDoGon(new Point2d((k.X0 + k.X1) / 2, (k.Y0 + k.Y1) / 2)))) + (x.Count() > 3 ? "..." : "")))
                     + "): máy coi là bàn ghế, không chắn ánh sáng và âm. Hình nào là cột thì tô hatch rồi chạy lại.");
