@@ -18,7 +18,7 @@ namespace TKPCCC
 {
     public partial class Lenh
     {
-        const string TT_TA_ONG = "PCCC_TT_TA_ONG", TT_TA_MIENG = "PCCC_TT_TA_MIENG", TT_TA_VAN = "PCCC_TT_TA_VAN", TT_TA_NHAN = "PCCC_TT_TA_NHAN", TT_TA_AP = "PCCC_TT_TA_AP";
+        const string TT_TA_ONG = "PCCC_TT_TAMB_ONG", TT_TA_MIENG = "PCCC_TT_TAMB_MIENG", TT_TA_VAN = "PCCC_TT_TAMB_VAN", TT_TA_NHAN = "PCCC_TT_TAMB_NHAN", TT_TA_AP = "PCCC_TT_TAMB_AP";
         const double TT_TA_DAY_LAM = 0.2; const int TT_TA_CAO_LAM = 1000, TT_TA_CAO_XA = 600; const double TT_TA_NGOAI = 6; // đề xuất: đáy lam cách sàn 0,2 m; lam cao tới 1.000 mm, van xả áp tới 600 mm; ngoài nhà phải trống 6 m
         static readonly Regex TT_TA_Q13 = new Regex(@"^([\d.]+) m³/h, [\d.]+ Pa$"); // dòng số của nhãn quạt hút khói (TrinhBayHk.VeTuyen)
 
@@ -31,7 +31,7 @@ namespace TKPCCC
             public Database Db; public Transaction Tr; public TT_TangTa T; public NenKhoi Nk; public List<TT_VungHk> Ds; public List<Point2d[]> Can;
             public double Cao, M; public string He = ""; public double[] Neo;
             public List<double[]> Hop = new List<double[]>(), Ban = new List<double[]>(), Chan = new List<double[]>(); // hộp kỹ thuật; hình đã vẽ; vật nhãn phải né {x0, y0, x1, y1, giá}
-            public List<Action> Nhan = new List<Action>();              // đặt sau khi vẽ hết hình
+            public List<Action> Quat = new List<Action>(), Nhan = new List<Action>(); // quạt: sau khi có trục của mọi hệ; nhãn: sau khi vẽ hết hình
             public int Ve;
             public MatBangMp Mb { get { return T.Mb; } }
             public Point3d Ra(double[] p) { return new Point3d((p[0] + Mb.GocX) / M, (p[1] + Mb.GocY) / M, 0); }
@@ -92,7 +92,7 @@ namespace TKPCCC
                         if (x != null) TT_TaVeBu(k, x, ds, lay, r, luuY, dsDo); else TT_TaVeAp(k, ds, lay, r, luuY, dsDo, hut);
                         dsHe.Add(r);
                     }
-                    foreach (TT_VeTa v in mb) { foreach (Action a in v.Nhan) a(); ve += v.Ve; }
+                    foreach (TT_VeTa v in mb) { foreach (Action a in v.Quat) a(); foreach (Action a in v.Nhan) a(); ve += v.Ve; }
                     tr.Commit();
                 }
             }
@@ -194,6 +194,7 @@ namespace TKPCCC
                 try { x = e.GeometricExtents; } catch (System.Exception) { continue; }
                 if (!TT_HkTrong(mb.H, new Point2d(x.MinPoint.X, x.MinPoint.Y))) continue;
                 double[] b = cb(x.MinPoint.X, x.MinPoint.Y, x.MaxPoint.X, x.MaxPoint.Y);
+                if (hk && chu == null && Math.Min(b[2] - b[0], b[3] - b[1]) > 4) continue; // khung bao của cả nhánh ống, khoang khói: không phải một hình
                 v.Chan.Add(b.Concat(new double[] { hk && chu == null ? 3 : 10 }).ToArray());
                 if (hk && br != null) v.Ban.Add(b);
             }
@@ -283,7 +284,9 @@ namespace TKPCCC
                 v.Chan.Add(new double[] { p[0] - w / 2 - cao / 2, y0 - cao / 2, p[0] + w / 2 + cao / 2, y1 + cao / 2, 10 });
                 if (khung) for (int i = 0; i < dong.Count; i++) TT_TaNet(v, TT_TA_NHAN, true, new double[][] { new double[] { p[0] - w / 2, y1 - i * hang }, new double[] { p[0] + w / 2, y1 - i * hang }, new double[] { p[0] + w / 2, y1 - (i + 1) * hang }, new double[] { p[0] - w / 2, y1 - (i + 1) * hang } });
                 if (!dan && TimChoTa.De(hinh, new double[] { p[0] - w / 2, y0, p[0] + w / 2, y1 }, 3 * cao)) return; // nhãn nằm xa hình thì phải có nét dẫn
-                double cx = (hinh[0] + hinh[2]) / 2, cy = (hinh[1] + hinh[3]) / 2, gan = cx > p[0] ? p[0] + w / 2 : p[0] - w / 2, xa = cx > p[0] ? p[0] - w / 2 : p[0] + w / 2;
+                double cx = (hinh[0] + hinh[2]) / 2, cy = (hinh[1] + hinh[3]) / 2, trai = p[0] - w / 2, phai = p[0] + w / 2;
+                Func<double, double> cat = x => Math.Abs(x - cx) * 0.01 + v.Chan.Count(z => z[4] >= 10 && !(p[0] > z[0] && p[0] < z[2] && p[1] > z[1] && p[1] < z[3]) && Enumerable.Range(1, 19).Any(i => TimChoTa.De(z, new double[] { cx + (x - cx) * i / 20, cy + (y0 - cy) * i / 20, cx + (x - cx) * i / 20, cy + (y0 - cy) * i / 20 }, 0))); // nét dẫn cắt ít chữ nhất
+                double gan = cat(phai) < cat(trai) ? phai : trai, xa = gan == phai ? trai : phai;
                 TT_TaNet(v, TT_TA_NHAN, false, new double[][] { new double[] { cx, cy }, new double[] { gan, y0 }, new double[] { xa, y0 } });
             });
         }
@@ -454,7 +457,12 @@ namespace TKPCCC
             bool duoi = Hk.Chon(k.He.Ts, "TA_QUAT") == 1;
             TT_TangTa tq = duoi ? ds[0] : ds.LastOrDefault(t => TangTa.ThuTu(TT_TaKhoaTang(t)[0]) >= 997);
             if (tq == null) { r["quat"] = "tầng đặt quạt không có trong cửa sổ"; return; }
-            TT_TaVeQuat(k, lay(tq), truc, hut, r, luuY, dsDo);
+            // Hình trục ở tầng quạt vẽ ngay, quạt để sau: quạt hệ này không được đè trục hệ kia
+            TT_VeTa vq = lay(tq); double[] b = { truc[0] - tq.Dx, truc[1] - tq.Dy, truc[2] - tq.Dx, truc[3] - tq.Dy };
+            vq.He = k.Ten(); vq.Neo = new double[] { (b[0] + b[2]) / 2, (b[1] + b[3]) / 2 };
+            List<double[]> g4q = new List<double[]> { new double[] { b[0], b[1] }, new double[] { b[2], b[1] }, new double[] { b[2], b[3] }, new double[] { b[0], b[3] } };
+            if (!vq.Ban.Exists(x => TimChoTa.De(x, b, -0.05))) { TT_TaNet(vq, TT_TA_VAN, true, g4q); TT_TaNet(vq, TT_TA_VAN, false, new double[][] { g4q[0], g4q[2] }); TT_TaGiu(vq, g4q.ToArray()); TT_TaNhanTruc(vq, k, g4q, TT_TaEi(k, vq, null, ""), null); }
+            vq.Quat.Add(delegate { TT_TaVeQuat(k, vq, b, hut, r, luuY, dsDo); });
         }
 
         /// Van xả áp trên vách khoang đệm.
@@ -476,12 +484,10 @@ namespace TKPCCC
         }
 
         /// Quạt nằm ngang cạnh trục ở tầng đặt quạt, đầu lấy gió có louver. Hình quạt: PhuKienHk.Dung của phép tính 13.
-        static void TT_TaVeQuat(KqTa k, TT_VeTa v, double[] truc, List<TT_HutTa> hut, Dictionary<string, object> r, List<string> luuY, List<object> dsDo)
+        static void TT_TaVeQuat(KqTa k, TT_VeTa v, double[] b, List<TT_HutTa> hut, Dictionary<string, object> r, List<string> luuY, List<object> dsDo)
         {
-            TT_TangTa t = v.T; double[] b = { truc[0] - t.Dx, truc[1] - t.Dy, truc[2] - t.Dx, truc[3] - t.Dy }; double cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, xa5 = HangSo.So(PhienTangAp.DU_LIEU, "cach_xa");
+            TT_TangTa t = v.T; double cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2, xa5 = HangSo.So(PhienTangAp.DU_LIEU, "cach_xa");
             v.He = k.Ten(); v.Neo = new double[] { cx, cy };
-            List<double[]> g4 = new List<double[]> { new double[] { b[0], b[1] }, new double[] { b[2], b[1] }, new double[] { b[2], b[3] }, new double[] { b[0], b[3] } };
-            if (!v.Ban.Exists(x => TimChoTa.De(x, b, -0.05))) { TT_TaNet(v, TT_TA_VAN, true, g4); TT_TaNet(v, TT_TA_VAN, false, new double[][] { g4[0], g4[2] }); TT_TaGiu(v, g4.ToArray()); TT_TaNhanTruc(v, k, g4, TT_TaEi(k, v, null, ""), null); }
             List<double[]> cuaXa = hut.Where(x => x.OTuong).SelectMany(x => x.Quat).Where(p => TT_HkTrong(t.Mb.H, new Point2d(p[0] / v.M, p[1] / v.M))).Select(p => new double[] { p[0] - t.Mb.GocX, p[1] - t.Mb.GocY }).ToList();
             double rg = Math.Max(k.Rong, k.Cao) / 2000.0 + 0.2, tot = -1, dk = 2 * Math.Sqrt(k.Rong * k.Cao / Math.PI) / 1000, can = 1.6 + Math.Min(1, dk) + 2 * Math.Max(0.3, 1.5 * Math.Abs(k.Rong / 1000.0 - dk)); double[] h = null; int dau = 0;
             for (int i = 0; i < 4; i++)

@@ -94,7 +94,8 @@ namespace TKPCCC.TinhToan.TangAp
                         double d = (p[0] - s.X) * s.Nx + (p[1] - s.Y) * s.Ny, ng = -(p[0] - s.X) * s.Ny + (p[1] - s.Y) * s.Nx;
                         d0 = Math.Min(d0, d); d1 = Math.Max(d1, d); n0 = Math.Min(n0, ng); n1 = Math.Max(n1, ng);
                     }
-                    if (d0 < -SAT || d0 > XA_HOP || n0 > -nhanh / 2 + SAT || n1 < nhanh / 2 - SAT) continue;
+                    double nua = coDinh != null ? Math.Min(nhanh, n1 - n0) / 2 : nhanh / 2; // trục hẹp hơn nhánh: nhánh loe ra, tim trục vẫn trùng tim miệng
+                    if (d0 < -SAT || d0 > XA_HOP || n0 > -nua + SAT || n1 < nua - SAT) continue;
                     for (int x = 0; x < 2; x++)
                     {
                         ChoTa c = new ChoTa { Khe = s, A = x == 0 ? a : b, B = x == 0 ? b : a, Kieu = "hop" };
@@ -107,7 +108,7 @@ namespace TKPCCC.TinhToan.TangAp
                             c.Xa = Math.Max(s.Day + SAT, d0 + Math.Min(Math.Max(0, sau), van ? HO_VAN : SAT));
                             if (c.Xa + c.B > d1 + SAT) c.Xa = d1 - c.B;
                         }
-                        if (c.Xa < s.Day - 0.02 || Math.Abs(c.Ngang) > (c.A - nhanh) / 2 + SAT || !Thong(mb, c, bien, ben) || coDinh == null && Vuong(c, ban)) continue;
+                        if (c.Xa < s.Day - 0.02 || Math.Abs(c.Ngang) > Math.Max(0, c.A - nhanh) / 2 + SAT || !Thong(mb, c, bien, ben) || coDinh == null && Vuong(c, ban)) continue;
                         c.Gia = gia0 + c.Xa; Chon(ref tot, c);
                     }
                 }

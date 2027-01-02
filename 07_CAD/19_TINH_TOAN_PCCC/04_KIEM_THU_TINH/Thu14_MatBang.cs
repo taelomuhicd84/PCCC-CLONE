@@ -37,6 +37,8 @@ public class Thu14_MatBang
         k.Dung("  hộp nhỏ hơn trục thì bỏ qua", c != null && c.Kieu != "hop", c == null ? "null" : c.Kieu);
         double[] duoi = { 1, 3.6, 1.6, 4.1 }; c = truc(khong, duoi, ngoai, ben, khong);
         k.Dung("TA-M tầng trên dùng đúng trục tầng dưới", c != null && TimChoTa.Hop(c.Goc()).Zip(duoi, (a, b) => Math.Abs(a - b)).Max() < 0.001, c == null ? "null" : string.Join(" ", TimChoTa.Hop(c.Goc())));
+        c = TimChoTa.Truc(mb, dem, 0.6, 0.6, 0.5, 0.9, true, khong, duoi, ngoai, ben, 4, khong, them);
+        k.Dung("  nhánh rộng hơn trục vẫn nối được", c != null && Math.Abs(c.Ngang) < 0.06, c == null ? "null" : c.Ngang.ToString());
         c = truc(khong, new double[] { 20, 20, 20.6, 20.5 }, ngoai, ben, khong);
         k.Dung("  trục tầng dưới không với tới: không tự đặt trục khác", c == null, c == null ? "" : c.Kieu);
         List<double[]> chan = new List<double[]> { new double[] { -3, -3, 0, 7 } }; c = truc(khong, null, ngoai, i => -1, chan);
