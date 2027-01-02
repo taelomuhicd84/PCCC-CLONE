@@ -25,6 +25,9 @@ public class Thu14_MatBang
         k.Dung("TA-M khe đặt miệng: đủ bốn tường, tường dày 0,2 m", khe.Count(s => s.Nx < -0.5) > 5 && khe.Count(s => s.Ny > 0.5) > 5 && khe.TrueForAll(s => Math.Abs(s.Day - 0.2) < 0.03), khe.Count + " khe");
         k.Dung("  không khe nào chạm ô cửa", khe.Count(s => s.Nx > 0.5) > 0 && khe.Where(s => s.Nx > 0.5).All(s => s.Y - 0.3 > 1.6 - 0.01), string.Join(" ", khe.Where(s => s.Nx > 0.5).Select(s => s.Y.ToString("0.00"))));
 
+        MatBangMp lien = new MatBangMp(); lien.Phong.AddRange(mb.Phong); lien.Cua.AddRange(mb.Cua); lien.Vach = new CoVach(new List<Vach> { W(3, 0, 3.2, 3.2) }); // tường vẽ liền qua ô cửa
+        k.Dung("  tường vẽ liền qua ô cửa: vẫn chừa cửa", TimChoTa.Khe(lien, dem, 0.6).Count > 0 && TimChoTa.Khe(lien, dem, 0.6).TrueForAll(s => Math.Abs(s.Y - 1.1) >= 0.79), "");
+
         Func<List<double[]>, double[], Predicate<KheTa>, Func<int, double>, List<double[]>, ChoTa> truc = (hop, co, ng, b, ban) => TimChoTa.Truc(mb, dem, 0.6, 0.6, 0.5, 0.5, true, hop, co, ng, b, 4, ban, them);
         ChoTa c = truc(khong, null, kin, ben, khong);
         k.Dung("TA-M không hộp, không ngoài nhà: trục trọn trong kho", c != null && c.Kieu == "phong" && c.Ben == 2 && c.Goc().TrueForAll(p => mb.PhongTai(p[0], p[1]) == 2), c == null ? "null" : c.Kieu + " " + c.Ben);
@@ -41,8 +44,8 @@ public class Thu14_MatBang
         k.Dung("  nhánh rộng hơn trục vẫn nối được", c != null && Math.Abs(c.Ngang) < 0.06, c == null ? "null" : c.Ngang.ToString());
         c = truc(khong, new double[] { 20, 20, 20.6, 20.5 }, ngoai, ben, khong);
         k.Dung("  trục tầng dưới không với tới: không tự đặt trục khác", c == null, c == null ? "" : c.Kieu);
-        List<double[]> chan = new List<double[]> { new double[] { -3, -3, 0, 7 } }; c = truc(khong, null, ngoai, i => -1, chan);
-        k.Dung("TA-M trục né hình đã vẽ", c != null && c.Khe.Ny < -0.5 && !TimChoTa.De(TimChoTa.Hop(c.Goc()), chan[0], 0), c == null ? "null" : string.Join(" ", c.Tam()));
+        ChoTa c0 = truc(khong, null, ngoai, ben, khong); List<double[]> chan = new List<double[]> { TimChoTa.Hop(c0.Goc()) }; c = truc(khong, null, ngoai, ben, chan);
+        k.Dung("TA-M trục né hình đã vẽ", c != null && !TimChoTa.De(TimChoTa.Hop(c.Goc()), chan[0], 0), c == null ? "null" : string.Join(" ", c.Tam()));
 
         int phong; KheTa xa = TimChoTa.XaAp(mb, dem, 0.5, ngoai, i => 3, khong, new double[] { 0, 1.5 }, out phong);
         k.Dung("TA-M van xả áp: ra ngoài nhà trước, xa miệng cấp", xa != null && phong == -1 && xa.Ny < -0.5 && xa.X > 2, xa == null ? "null" : xa.X + " " + xa.Y + " phòng " + phong);
