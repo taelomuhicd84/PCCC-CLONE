@@ -623,10 +623,10 @@ namespace TKPCCC
         /// Chỗ trống cho chữ và mũi tên: hộp {x0, y0, x1, y1} đã có trên bản vẽ và vừa vẽ.
         class OsCho
         {
-            public List<double[]> Hop = new List<double[]>(), Tuong = new List<double[]>(); public double Xoay; // Tuong: biên phòng, chỉ đè khi hết chỗ. Xoay: góc xoay khung nhìn
+            public List<double[]> Hop = new List<double[]>(), Tuong = new List<double[]>(), Cua = new List<double[]>(); // Tuong: biên phòng, chỉ đè khi hết chỗ. Cua: ô cửa và cánh cửa, không đè
             static bool Trong(double[] h, List<double[]> ds) { return !ds.Exists(k => h[0] < k[2] && k[0] < h[2] && h[1] < k[3] && k[1] < h[3]); }
             /// Góc chữ dọc theo u (radian) để người xem đọc xuôi: không lộn ngược trên khung nhìn đang xoay.
-            public double Goc(Vector2d u) { double a = Math.Abs(u.X) >= Math.Abs(u.Y) ? 0 : Math.PI / 2, x = a + Xoay; return Math.Cos(x) < -0.02 || Math.Abs(Math.Cos(x)) <= 0.02 && Math.Sin(x) < 0 ? a + Math.PI : a; }
+            public double Goc(Vector2d u) { return GocDoc(Math.Abs(u.X) >= Math.Abs(u.Y) ? 0 : Math.PI / 2); }
             /// Đặt hình dài w (dọc ống), cao c, tâm cách tim ống lech, quanh chỗ cách a một khoảng s, trượt tối đa truot. deTuong: cho đè biên phòng. Trả tâm, null = không chỗ nào trống.
             public Point2d? Dat(Point2d a, Vector2d u, double s, double truot, double w, double c, double lech, bool deTuong)
             {
@@ -636,7 +636,7 @@ namespace TKPCCC
                         foreach (int z in t == 0 ? new int[] { 1 } : new int[] { 1, -1 })
                         {
                             Point2d p = a + u * (s + z * t) + v * (phia * lech); double x = (ngang ? w : c) / 2, y = (ngang ? c : w) / 2; double[] h = { p.X - x, p.Y - y, p.X + x, p.Y + y };
-                            if (!Trong(h, Hop) || !deTuong && !Trong(h, Tuong)) continue;
+                            if (!Trong(h, Hop) || !Trong(h, Cua) || !deTuong && !Trong(h, Tuong)) continue;
                             Hop.Add(h); return p;
                         }
                 return null;
@@ -667,7 +667,7 @@ namespace TKPCCC
                 }
                 bool ong = lopOng.Contains(t.Layer) && (t is Polyline || t is Line);
                 if (!ong && !(t is DBText) && !(t is MText) && !(t is Dimension) && !(t is BlockReference && CaiDat.LopPlugin(t.Layer))) continue;
-                Extents3d? b = HopBao(t); Dimension kt = t as Dimension;
+                Extents3d? b = t is MText ? GomKl.KL_HopChu(t) : HopBao(t); Dimension kt = t as Dimension;
                 if (!b.HasValue && kt != null) { t.UpgradeOpen(); kt.RecomputeDimensionBlock(true); b = HopBao(t); } // kích thước vừa vẽ trong cùng gói chưa có hình
                 if (!b.HasValue || b.Value.MaxPoint.X < h[0] || b.Value.MinPoint.X > h[2] || b.Value.MaxPoint.Y < h[1] || b.Value.MinPoint.Y > h[3]) continue;
                 if (ong) { conLai.Add(t); continue; }
@@ -676,7 +676,13 @@ namespace TKPCCC
                 else if (t is BlockReference && Math.Max(p1.X - p0.X, p1.Y - p0.Y) > 3) continue;
                 cho.Hop.Add(new double[] { p0.X, p0.Y, p1.X, p1.Y });
             }
-            cho.Xoay = Convert.ToDouble(AcApp.GetSystemVariable("VIEWTWIST"), CultureInfo.InvariantCulture);
+            foreach (CuaMp c in n.Mb.Cua.Where(c => c.Loai == LoaiVach.Cua))
+            {
+                double r = c.Rong / 2, vx = -c.Uy, vy = c.Ux, t0 = -0.15, t1 = 0.15; // ô cửa, cộng nửa quạt cánh ở phía cánh mở
+                foreach (int s in new int[] { 1, -1 }) if (c.MoVe != -2 && n.Mb.PhongTai(c.X + s * vx * (r + 0.3), c.Y + s * vy * (r + 0.3)) == c.MoVe) { if (s > 0) t1 = 2 * r; else t0 = -2 * r; }
+                double[] xs = new double[] { -r, r }.SelectMany(a => new double[] { t0, t1 }.Select(b => c.X + a * c.Ux + b * vx)).ToArray(), ys = new double[] { -r, r }.SelectMany(a => new double[] { t0, t1 }.Select(b => c.Y + a * c.Uy + b * vy)).ToArray();
+                cho.Cua.Add(new double[] { xs.Min(), ys.Min(), xs.Max(), ys.Max() });
+            }
             foreach (PhongMp p in n.Mb.Phong) for (int i = 0; i < p.Bien.Count; i++)
                 { double[] a = p.Bien[i], b = p.Bien[(i + 1) % p.Bien.Count]; if (Math.Min(Math.Abs(a[0] - b[0]), Math.Abs(a[1] - b[1])) < 0.1) cho.Tuong.Add(new double[] { Math.Min(a[0], b[0]), Math.Min(a[1], b[1]), Math.Max(a[0], b[0]), Math.Max(a[1], b[1]) }); }
             List<Point2d> cham = new List<Point2d>();
@@ -703,29 +709,30 @@ namespace TKPCCC
 
             // Mũi tên chiều nước, số 1: nguồn, rồi mỗi ống chính ở phần tư gần nguồn
             double k = 0.001 / m; int bo = 0; VatTu mui = TimMa(g.Dm, "NUOC_MUI_TEN");
-            Action<Point2d, Point2d> muiTen = (a, b) =>
+            Action<Point2d, Point2d, double> muiTen = (a, b, cho1) =>
             {
                 double l = a.GetDistanceTo(b); if (l < 0.8) return; Vector2d u = (b - a) / l;
-                double s = Math.Max(0.4, l / 4), truot = Math.Min(3, l / 4 - 0.2);
+                double s = Math.Max(0.4, l * cho1), truot = Math.Min(3, l / 4 - 0.2);
                 Point2d? p = cho.Dat(a, u, s, truot, 0.6, 0.46, 0.35, false) ?? cho.Dat(a, u, s, truot, 0.6, 0.46, 0.35, true); if (!p.HasValue) { bo++; return; }
                 BlockReference r = (BlockReference)g.Tr.GetObject(ChenThietBi(g.Db, g.Tr, mui, wcs(p.Value), k, Math.Atan2(u.Y, u.X)), OpenMode.ForWrite); dauXd(r); g.Ve++; MoHop(g, new Extents3d(r.Position, r.Position));
             };
-            foreach (List<Point2d> q in kq.Nguon) { int i = Enumerable.Range(0, q.Count - 1).OrderByDescending(j => q[j].GetDistanceTo(q[j + 1])).First(); muiTen(q[i], q[i + 1]); }
+            foreach (List<Point2d> q in kq.Nguon) { int i = Enumerable.Range(0, q.Count - 1).OrderByDescending(j => q[j].GetDistanceTo(q[j + 1])).First(); muiTen(q[i], q[i + 1], 0.75); } // đầu ống nguồn dành chỗ cho cụm van
             double[] xa = nut.Select(p => kq.Nguon.Exists(q => q[q.Count - 1].GetDistanceTo(p) < 0.02) ? 0 : double.MaxValue).ToArray();
             for (bool doi = true; doi; ) { doi = false; foreach (int[] s in e) foreach (int z in new int[] { 0, 1 }) { double l = xa[s[z]] + nut[s[0]].GetDistanceTo(nut[s[1]]); if (xa[s[z]] < double.MaxValue && l < xa[s[1 - z]] - 1e-6) { xa[s[1 - z]] = l; doi = true; } } }
             foreach (OsCanh c in kq.Canh)
                 foreach (IGrouping<bool, int[]> s in e.Where(x => OsToi(nut[x[0]], c.A, c.B) < 0.02 && OsToi(nut[x[1]], c.A, c.B) < 0.02).GroupBy(x => xa[x[0]] <= xa[x[1]] == c.S(nut[x[0]]) < c.S(nut[x[1]])))
                 {
-                    int[] x = s.OrderBy(y => Math.Min(xa[y[0]], xa[y[1]])).First(); bool xuoi = xa[x[0]] <= xa[x[1]]; muiTen(nut[x[xuoi ? 0 : 1]], nut[x[xuoi ? 1 : 0]]);
+                    int[] x = s.OrderBy(y => Math.Min(xa[y[0]], xa[y[1]])).First(); bool xuoi = xa[x[0]] <= xa[x[1]]; muiTen(nut[x[xuoi ? 0 : 1]], nut[x[xuoi ? 1 : 0]], 0.25);
                 }
 
             // Chữ cỡ ống
             double co = LaySo(NhomKyHieu("chu"), "cao", 250) * 0.001; ObjectId lop = DamBaoLayer(g.Db, g.Tr, LAYER_NHAN, 7); string cb; HangB2 hang = Bang7336.OngTheoDn("khi_nuoc", dn(chinh), out cb);
             string bop = double.IsNaN(caoOng) || hang == null ? null : "BOP " + (caoOng - hang.Od / 2000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture);
+            Func<double, string, bool> ngan = (l, t) => l < 1.5 * t.Split('\n').Max(x => x.Length) * co * 0.88; // nhịp ngắn: không ghi, layer vẫn nói cỡ ống
             Func<Point2d, Point2d, double, double, string, bool, bool> chu = (a, b, s, truot, t, deTuong) =>
             {
                 string[] dong = t.Split('\n'); double w = dong.Max(x => x.Length) * co * 0.88, c = co * (1 + 1.67 * (dong.Length - 1)), l = a.GetDistanceTo(b); Vector2d u = (b - a) / l;
-                if (l < 1.5 * w) return true;                                // nhịp ngắn: không ghi, layer vẫn nói cỡ ống
+                if (ngan(l, t)) return true;
                 Point2d? p = cho.Dat(a, u, s, Math.Min(truot, (l - w) / 2), w, c, c / 2 + 0.35 * co, deTuong); if (!p.HasValue) return false;
                 MText x2 = TaoChu(g, wcs(p.Value), t, co / m, cho.Goc(u) * 180 / Math.PI, true, lop); Them(g, x2); dauXd(x2); return true;
             };
@@ -736,7 +743,15 @@ namespace TKPCCC
                 for (int i = 0; i < so; i++) // đủ hai dòng; chật thì chỉ cỡ ống; rồi mới đè lên tường
                     if (!new bool[] { false, true }.Any(de => new string[] { cChinh, chinh.ma.Substring(4) }.Any(x => { if (!chu(s[0], s[1], (i + 0.5) * l / so, l / so / 2 - 1, x, de)) return false; if (bop != null && x != cChinh) thieu++; return true; }))) bo++;
             }
-            for (int i = 0; i < nh.Count; i++) { double l = nh[i].A.GetDistanceTo(nh[i].B); if (!new bool[] { false, true }.Any(de => chu(nh[i].A, nh[i].B, l / 2, l, cua[i].ma.Substring(4), de))) bo++; }
+            // Nhịp nhánh: ghi chỗ không đè tường trước; nhịp còn lại mà nhánh đã có chữ cùng cỡ thì thôi, chưa có thì mới đè lên tường
+            HashSet<string> coChu = new HashSet<string>(); Func<int, string> khoaChu = i => nh[i].Nhanh < 0 ? "gop" + i : nh[i].Nhanh + cua[i].ma;
+            foreach (bool de in new bool[] { false, true })
+                for (int i = 0; i < nh.Count; i++)
+                {
+                    if (de && coChu.Contains(khoaChu(i))) continue;
+                    double l = nh[i].A.GetDistanceTo(nh[i].B); string t = cua[i].ma.Substring(4); if (ngan(l, t)) continue;
+                    if (chu(nh[i].A, nh[i].B, l / 2, l, t, de)) coChu.Add(khoaChu(i)); else if (de) bo++;
+                }
             if (thieu > 0) n.Bao.Add(thieu + " chữ ống chính chỉ ghi cỡ, không đủ chỗ cho dòng " + bop);
             if (bo > 0) n.Bao.Add(bo + " chữ cỡ ống, mũi tên không ghi vì hết chỗ trống (đè chữ, ký hiệu có sẵn); layer ống vẫn đúng cỡ");
             return new Dictionary<string, object> { { "m", dai.ToDictionary(x => "DN" + x.Key, x => (object)Math.Round(x.Value, 2)) }, { "thay", cu.Count } };

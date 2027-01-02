@@ -192,7 +192,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             double v = v1, s = c / KyHieuSd.CHU;
             for (int i = 0; i < van.Length; i += 2)
             {
-                string ten = (string)van[i]; double o = (double)van[i + 1]; KhoiSd k = KyHieuSd.Lay(ten); bool nam = k.Nua > 0 && ten != "CONG_TAC_DONG"; // van vẽ cho ống ngang ⇒ quay 90°
+                string ten = (string)van[i]; double o = (double)van[i + 1]; KhoiSd k = KyHieuSd.Lay(ten); bool nam = k.Nua > 0 || ten == "CONG_TAC_DONG"; // van vẽ cho ống ngang ⇒ quay 90°; công tắc dòng chảy cắm cạnh ống, không ngắt ống
                 OngNet(dn, D(u, v), D(u, o + s * (nam ? k.Nua : k.Hop[3])));
                 ChanKh(Kh(ten, u, o, nam ? Math.PI / 2 : 0, 1));
                 v = o + s * (nam ? -k.Nua : k.Hop[1]);

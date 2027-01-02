@@ -123,7 +123,7 @@ namespace TKPCCC
                 {
                     if (c[0].GetDistanceTo(c[1]) <= 1e-6) continue;
                     Point3d a = new Point3d(c[1].X, c[1].Y, 0), b = new Point3d(c[0].X, c[0].Y, 0);
-                    kq.Add(new AlignedDimension(a, b, new Point3d((a.X + b.X) / 2, (a.Y + b.Y) / 2, 0), "", kieu));
+                    kq.Add(KtDocXuoi(new AlignedDimension(a, b, new Point3d((a.X + b.X) / 2, (a.Y + b.Y) / 2, 0), "", kieu)));
                 }
             return kq;
         }
@@ -131,14 +131,15 @@ namespace TKPCCC
         /// Số cặp chữ số đè nhau: ô chữ ước lượng nằm giữa đoạn, trên đường dim 0,3 cỡ chữ, mỗi chữ số rộng 0,76 cỡ chữ (đo trên ảnh in kiểu PCCC_KT).
         static int SoDe(List<Dimension> ds, double cao)
         {
-            List<double[]> o = new List<double[]>();
+            List<double[]> o = new List<double[]>(); bool nguocX = GocDoc(0) != 0, nguocY = GocDoc(Math.PI / 2) > Math.PI; // khung nhìn xoay: số nằm phía kia của đường dim
             foreach (RotatedDimension d in ds.OfType<RotatedDimension>())
             {
                 bool doc = d.Rotation > 0.1;
                 Point3d a = d.XLine1Point, b = d.XLine2Point, l = d.DimLinePoint;
                 double L = doc ? Math.Abs(b.Y - a.Y) : Math.Abs(b.X - a.X), w = 0.38 * cao * Math.Round(L).ToString(CultureInfo.InvariantCulture).Length;
                 double g = doc ? (a.Y + b.Y) / 2 : (a.X + b.X) / 2;
-                o.Add(doc ? new[] { l.X - 1.3 * cao, g - w, l.X - 0.3 * cao, g + w } : new[] { g - w, l.Y + 0.3 * cao, g + w, l.Y + 1.3 * cao });
+                double t = (doc ? l.X - (nguocY ? -0.8 : 0.8) * cao : l.Y + (nguocX ? -0.8 : 0.8) * cao) - 0.5 * cao;
+                o.Add(doc ? new[] { t, g - w, t + cao, g + w } : new[] { g - w, t, g + w, t + cao });
             }
             int n = 0;
             for (int i = 0; i < o.Count; i++)

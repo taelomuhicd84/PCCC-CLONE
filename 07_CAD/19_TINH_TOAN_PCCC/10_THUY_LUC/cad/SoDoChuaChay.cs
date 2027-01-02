@@ -92,6 +92,8 @@ namespace TKPCCC
                 List<double[]> ng = y.Nguon.ConvertAll<double[]>(p => TT_DiemChung(p, y.Tang, heSo));
                 if (ng.Contains(null)) throw new System.Exception("điểm nguồn nằm ngoài khung mọi tầng");
                 if (ng.Count > 0) { d.Nguon = ng[0]; d.NguonThem = ng.GetRange(1, ng.Count - 1); }
+                else if (d.Nguon == null && d.UngVienNguon.FindAll(p => p.Length > 3 && p[3] > 0).Count > 1)
+                    y.Bao.Add("Mặt bằng có từ hai công tắc dòng chảy mà không khai \"nguon\": máy chỉ lấy một chỗ làm nguồn. Mỗi đường ống cấp một cái (cum_van \"fs\") thì khai \"nguon\" đủ các đầu ống như lúc gọi cum_van, không thì ống cấp kia vẽ cụt.");
                 if (y.Noc.Exists(p => TT_DiemChung(TT_Giua(p), y.Tang, heSo) == null)) throw new System.Exception("đường nóc nằm ngoài khung mọi tầng (xét điểm giữa đường nóc)");
                 if (doiTang && PhienThuyLuc.MatNguonVung(d))
                 {

@@ -41,7 +41,7 @@ namespace TKPCCC
             foreach (Entity e in Loc(g, null, h, null, true))
             {
                 Dictionary<string, string> xd = TT_DocXData(e); if (xd.ContainsKey(khoa) || xd.ContainsKey("bo") || e.Layer.StartsWith(LAYER_SO_DO, StringComparison.OrdinalIgnoreCase)) continue;
-                BlockReference br = e as BlockReference; Extents3d? x = HopBao(e);
+                BlockReference br = e as BlockReference; Extents3d? x = e is MText ? GomKl.KL_HopChu(e) : HopBao(e);
                 if (br != null && !(br is Table))
                 {
                     string ma = MaThietBi(br, bc); if (ma == null || !x.HasValue) continue;
@@ -81,8 +81,7 @@ namespace TKPCCC
         static bool HnChuDoan(HnMb k, double[] a, double[] b, string t, ObjectId lop, bool de, params string[] dau)
         {
             double l = TinhDoRoi.Cach(a, b), g = Math.Atan2(b[1] - a[1], b[0] - a[0]), rong = HnRong(k, t); if (!de && l < rong + 0.1) return false;
-            if (g > Math.PI / 2 + 0.01) g -= Math.PI; else if (g <= -Math.PI / 2 + 0.01) g += Math.PI;
-            double u = Math.Cos(g), v = Math.Sin(g); HnOng nen = new HnOng { X1 = a[0], Y1 = a[1], X2 = b[0], Y2 = b[1] }; List<BtKhoi> can = k.Chu.Concat(k.Tb.Select(t1 => t1.K)).Concat(k.Ong.Select(HnKhoi)).ToList();
+            g = GocDoc(g); double u = Math.Cos(g), v = Math.Sin(g); HnOng nen = new HnOng { X1 = a[0], Y1 = a[1], X2 = b[0], Y2 = b[1] }; List<BtKhoi> can = k.Chu.Concat(k.Tb.Select(t1 => t1.K)).Concat(k.Ong.Select(HnKhoi)).ToList();
             BtKhoi c = (l > rong + 1 ? new double[] { 0.5, 0.35, 0.65, 0.2, 0.8 } : new double[] { 0.5 }).Where(s => s * l > rong / 2 && (1 - s) * l > rong / 2 || s == 0.5).SelectMany(s => new double[] { 0.9, -0.9 }.Select(d => new BtKhoi { X = a[0] + (b[0] - a[0]) * s - v * k.Cao * d, Y = a[1] + (b[1] - a[1]) * s + u * k.Cao * d, Ux = u, Uy = v, A = rong / 2, B = k.Cao / 2 }))
                 .OrderBy(q => can.Count(z => BtCham(q, z, 0)) + (k.Vach == null ? 0 : new double[] { -0.5, 0.5 }.Sum(d => k.Vach.Cat(q.X - u * q.A - v * d * k.Cao, q.Y - v * q.A + u * d * k.Cao, q.X + u * q.A - v * d * k.Cao, q.Y + v * q.A + u * d * k.Cao, LoaiVach.TatCa).Count))).First();
             double x = c.X, y = c.Y; k.Chu.Add(c);
@@ -90,14 +89,14 @@ namespace TKPCCC
         }
         static double HnRong(HnMb k, string t) { return 0.75 * k.Cao * t.Length; } // m: bề rộng dòng chữ Arial, lấy dư
 
-        /// Chữ nằm ngang cạnh khối q: thử trên, dưới, phải, trái; chỗ nào ít đè chữ, ống, thiết bị nhất thì lấy.
+        /// Chữ nằm ngang (theo khung nhìn đang xoay) cạnh khối q: thử trên, dưới, phải, trái; chỗ nào ít đè chữ, ống, thiết bị nhất thì lấy.
         static void HnChuCanh(HnMb k, BtKhoi q, string t, ObjectId lop, params string[] dau)
         {
-            double a = HnRong(k, t) / 2, b = k.Cao / 2, hx = q.A * Math.Abs(q.Ux) + q.B * Math.Abs(q.Uy), hy = q.A * Math.Abs(q.Uy) + q.B * Math.Abs(q.Ux), ho = 0.5 * k.Cao;
+            double f = GocNgang(), u = Math.Cos(f), v = Math.Sin(f), a = HnRong(k, t) / 2, b = k.Cao / 2, ax = a * Math.Abs(u) + b * Math.Abs(v), ay = a * Math.Abs(v) + b * Math.Abs(u), hx = q.A * Math.Abs(q.Ux) + q.B * Math.Abs(q.Uy), hy = q.A * Math.Abs(q.Uy) + q.B * Math.Abs(q.Ux), ho = 0.5 * k.Cao;
             List<BtKhoi> can = k.Chu.Concat(k.Tb.Select(x => x.K)).Concat(k.Ong.Select(HnKhoi)).ToList();
             BtKhoi c = new double[][] { new double[] { 0, 1 }, new double[] { 0, -1 }, new double[] { 1, 0 }, new double[] { -1, 0 }, new double[] { 0, 2.5 }, new double[] { 0, -2.5 } }
-                .Select(d => new BtKhoi { X = q.X + d[0] * (hx + a + ho), Y = q.Y + d[1] * (b + ho) + Math.Sign(d[1]) * hy, Ux = 1, A = a, B = b }).OrderBy(x => can.Count(z => BtCham(x, z, 0.02))).First();
-            k.Chu.Add(c); HnThem(k.G, TaoChu(k.G, k.W(c.X, c.Y), t, k.Cao / k.M, 0, true, lop), dau);
+                .Select(d => new BtKhoi { X = q.X + d[0] * (hx + ax + ho), Y = q.Y + d[1] * (ay + ho) + Math.Sign(d[1]) * hy, Ux = u, Uy = v, A = a, B = b }).OrderBy(x => can.Count(z => BtCham(x, z, 0.02))).First();
+            k.Chu.Add(c); HnThem(k.G, TaoChu(k.G, k.W(c.X, c.Y), t, k.Cao / k.M, f * 180 / Math.PI, true, lop), dau);
         }
 
         /// Ống máy vẽ nối thêm (nhánh tủ, nhánh tiếp nước): polyline trên layer của mã ống, kèm chữ DN ở đoạn dài nhất.

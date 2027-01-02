@@ -261,7 +261,7 @@ namespace TKPCCC
                 using (Transaction tr = g.Db.TransactionManager.StartTransaction())
                 {
                     BlockTable bt = (BlockTable)tr.GetObject(g.Db.BlockTableId, OpenMode.ForRead);
-                    thieu = maDat.Any(m => TimMa(g.Dm, m) != null && !bt.Has(m));
+                    thieu = maDat.Any(m => TimMa(g.Dm, m) != null && (!bt.Has(m) || KhoiBoKhong(tr, bt[m])));
                     tr.Commit();
                 }
                 if (thieu) NapVaoBanVe(doc, g.Dm);
@@ -613,7 +613,7 @@ namespace TKPCCC
             if (v.Length < 1e-9) throw new System.Exception("p1 trùng p2");
             Vector3d n = new Vector3d(-v.Y, v.X, 0).GetNormal();
             Point3d giua = new Point3d((a.X + b.X) / 2, (a.Y + b.Y) / 2, 0) + n * cach;
-            AlignedDimension d = new AlignedDimension(a, b, giua, "", DamBaoKieuKt(g));
+            AlignedDimension d = KtDocXuoi(new AlignedDimension(a, b, giua, "", DamBaoKieuKt(g)));
             d.Dimscale = cao / 2.5;
             d.LayerId = layer;
             Them(g, d);

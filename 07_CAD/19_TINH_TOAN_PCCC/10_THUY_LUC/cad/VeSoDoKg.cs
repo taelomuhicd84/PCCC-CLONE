@@ -81,8 +81,8 @@ namespace TKPCCC
         }
 
         /// Hình phẳng (m) ⇒ Line / Polyline / Solid / BlockReference / DBText. Hộp bao hình (kể cả chữ) có góc dưới trái tại goc. caoChu (đơn vị bản vẽ): chỉ để gạch nét đứt in đúng cỡ.
-        /// neo (m, toạ độ của hình): điểm của hình rơi đúng goc, thay cho góc hộp bao. Trả số entity; hop = hộp bao.
-        static int TT_VeHinhPhang(Database db, Transaction tr, HinhPhang hinh, Point3d goc, double caoChu, Dictionary<string, string> dau, out Extents3d hop, double[] neo = null)
+        /// neo (m, toạ độ của hình): điểm của hình rơi đúng goc, thay cho góc hộp bao. quay: quay cả hình quanh goc (radian). Trả số entity; hop = hộp bao trước khi quay.
+        static int TT_VeHinhPhang(Database db, Transaction tr, HinhPhang hinh, Point3d goc, double caoChu, Dictionary<string, string> dau, out Extents3d hop, double[] neo = null, double quay = 0)
         {
             double tl = 1.0 / HeSoMet(db);
             ObjectId kieu = DamBaoKieuChu(db, tr);
@@ -132,7 +132,8 @@ namespace TKPCCC
             }
             if (x0 > x1) { x0 = 0; y0 = 0; x1 = 0; y1 = 0; }
             Vector3d doi = neo == null ? new Vector3d(goc.X - x0, goc.Y - y0, 0) : new Vector3d(goc.X - neo[0] * tl, goc.Y - neo[1] * tl, 0);
-            foreach (Entity e in ds) e.TransformBy(Matrix3d.Displacement(doi));
+            Matrix3d dat = Matrix3d.Rotation(quay, Vector3d.ZAxis, goc) * Matrix3d.Displacement(doi);
+            foreach (Entity e in ds) e.TransformBy(dat);
             hop = new Extents3d(new Point3d(x0 + doi.X, y0 + doi.Y, 0), new Point3d(x1 + doi.X, y1 + doi.Y, 0));
             return ds.Count;
         }

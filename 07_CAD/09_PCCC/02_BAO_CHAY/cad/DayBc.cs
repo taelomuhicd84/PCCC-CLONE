@@ -313,6 +313,8 @@ namespace TKPCCC
             short mau;
             if (r == null || !short.TryParse(r[1], out mau) || mau < 1 || mau > 255) mau = 7;
             ObjectId id = DamBaoLayer(db, tr, ten, mau);
+            int dn, io = ten.IndexOf("ONG_DN", StringComparison.OrdinalIgnoreCase); // ống nước nét đậm hơn nền, ống chính đậm hơn nhánh (sơ đồ cũng chia ở DN65)
+            if (io >= 0 && int.TryParse(ten.Substring(io + 6), out dn)) ((LayerTableRecord)tr.GetObject(id, OpenMode.ForWrite)).LineWeight = dn >= 65 ? LineWeight.LineWeight070 : LineWeight.LineWeight050;
             if (r != null && r[2] != "" && !r[2].Equals("Continuous", StringComparison.OrdinalIgnoreCase))
             {
                 LinetypeTable t = (LinetypeTable)tr.GetObject(db.LinetypeTableId, OpenMode.ForRead);

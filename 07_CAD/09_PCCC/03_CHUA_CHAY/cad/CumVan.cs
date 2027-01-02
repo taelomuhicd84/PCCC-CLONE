@@ -17,7 +17,7 @@ namespace TKPCCC
         static readonly string[] CV_MA = new string[] { CV_BD, CV_FS, CV_1C, CV_TIEP, CV_AP, CV_XK }.Concat(new int[] { 50, 65, 80, 100, 125, 150, 200 }.Select(d => CV_OSY + d)).ToArray();
 
         /// Một ký hiệu trên ống: (Ax, Ay) điểm của ký hiệu nằm trên ống, Lui / Toi: nó chiếm bao nhiêu mét ống trước, sau điểm đó; Phi: góc thêm vào hướng ống; Lat: lật 180 độ được (ký hiệu không có chiều).
-        class CvMon { public string Ma; public BtCo Co; public double Ax, Ay, Lui, Toi, Phi, X, Y, Goc; public bool Lat; }
+        class CvMon { public string Ma; public BtCo Co; public double Ax, Ay, Lui, Toi, Phi, X, Y, Goc; public bool Lat; public BtKhoi K; }
         /// Một đoạn thẳng trên đường từ nguồn vào mạng, theo chiều nước.
         class CvDoan { public HnOng O; public double[] A, B; public double L { get { return TinhDoRoi.Cach(A, B); } } public double[] Tai(double s) { double l = L; return new double[] { A[0] + (B[0] - A[0]) * s / l, A[1] + (B[1] - A[1]) * s / l }; } }
         class CvDuong { public double[] P; public List<CvDoan> Di = new List<CvDoan>(); public List<CvMon> Mon = new List<CvMon>(); public int I; public double S0, S1; }
@@ -123,7 +123,7 @@ namespace TKPCCC
                 {
                     if (b[0] - tu >= tong - 1e-6 || can.Count == 0)
                     {
-                        double z = tu + khe; d.I = i; d.S0 = tu; foreach (CvMon y in mon) { CvDat(k, y, s, z + y.Lui); z += y.Lui + y.Toi + khe; }
+                        double z = tu + khe; d.I = i; d.S0 = tu; foreach (CvMon y in mon) { CvDat(k, y, s, z + y.Lui); k.Chu.Add(y.K); z += y.Lui + y.Toi + khe; }
                         if (can.Count == 0) foreach (HnTb t in co) { double v = (t.K.X - s.A[0]) * ux + (t.K.Y - s.A[1]) * uy + Math.Max(t.K.A, t.K.B); z = Math.Max(z, Math.Min(l, v)); }
                         d.S1 = z - khe; d.Mon = mon; if (truoc.Count > 0) bao.Add("có ống nối vào trước cụm van ở " + BtGon(truoc) + ": ống tới tủ họng nước phải lấy nước SAU cụm van (" + BtCanCu("hn_ong_min") + ")");
                         return;
@@ -136,17 +136,18 @@ namespace TKPCCC
         }
 
         /// Tính điểm chèn, góc để điểm (Ax, Ay) của ký hiệu nằm trên đoạn s cách đầu z m. Ký hiệu không có chiều thì chọn phía ít đè, ưu tiên chữ đọc được.
-        static void CvDat(HnMb k, CvMon x, CvDoan s, double z)
+        static int CvDat(HnMb k, CvMon x, CvDoan s, double z)
         {
-            double[] q = s.Tai(z); double h = Math.Atan2(s.B[1] - s.A[1], s.B[0] - s.A[0]); if (x.Lat && (h > Math.PI / 2 + 0.01 || h <= -Math.PI / 2 + 0.01)) h += h > 0 ? -Math.PI : Math.PI;
+            double[] q = s.Tai(z); double h = Math.Atan2(s.B[1] - s.A[1], s.B[0] - s.A[0]); if (x.Lat) h = GocDoc(h);
             List<BtKhoi> can = k.Chu.Concat(k.Tb.Select(t => t.K)).Concat(k.Ong.Where(o => double.IsNaN(HnGap(s.Tai(Math.Max(0, z - 0.02)), s.Tai(Math.Min(s.L, z + 0.02)), o))).Select(HnKhoi)).ToList();
-            double tot = double.MaxValue;
+            int tot = int.MaxValue;
             foreach (double g in x.Lat ? new double[] { h, h + Math.PI } : new double[] { h })
             {
                 double a = g + x.Phi, c = Math.Cos(a), n = Math.Sin(a), px = q[0] - c * x.Ax + n * x.Ay, py = q[1] - n * x.Ax - c * x.Ay, mx = (x.Co.X0 + x.Co.X1) / 2, my = (x.Co.Y0 + x.Co.Y1) / 2;
                 BtKhoi b = new BtKhoi { X = px + c * mx - n * my, Y = py + n * mx + c * my, Ux = c, Uy = n, A = x.Co.A, B = x.Co.B }; int de = can.Count(y => BtCham(b, y, 0)); if (de >= tot) continue;
-                tot = de; x.X = px; x.Y = py; x.Goc = Math.Atan2(n, c);
+                tot = de; x.X = px; x.Y = py; x.Goc = Math.Atan2(n, c); x.K = b;
             }
+            return tot;
         }
 
         /// Đầu phun xa nhất theo đường ống: đồng hồ áp rồi van xả khí trên nhịp ống cuối. Nút cao hơn nó quá 0,3 m thì thêm van xả khí ở nút cao nhất. null = mạng không có đầu phun.
@@ -181,7 +182,7 @@ namespace TKPCCC
             return null;
         }
 
-        /// Ký hiệu đứng có chân trên ống (đồng hồ áp, van xả khí) cách đầu đoạn z m.
-        static CvMon CvDung(GoiSpec g, HnMb k, string ma, CvDoan s, double z) { double[] p = CvChan(g, ma); CvMon x = new CvMon { Ma = ma, Co = BtLayCo(g, ma), Ax = p[0], Ay = p[1], Lat = true }; CvDat(k, x, s, z); return x; }
+        /// Ký hiệu đứng có chân trên ống (đồng hồ áp, van xả khí) cách đầu đoạn khoảng z m, dời dọc ống tới chỗ ít đè chữ, ký hiệu nhất.
+        static CvMon CvDung(GoiSpec g, HnMb k, string ma, CvDoan s, double z) { double[] p = CvChan(g, ma); CvMon x = new CvMon { Ma = ma, Co = BtLayCo(g, ma), Ax = p[0], Ay = p[1], Lat = true }; CvDat(k, x, s, Enumerable.Range(0, 1 + (int)(Math.Max(0, s.L - 0.5) / 0.1)).Select(i => 0.25 + 0.1 * i).Concat(new double[] { z }).OrderBy(t => Math.Abs(t - z)).OrderBy(t => CvDat(k, x, s, t)).First()); k.Chu.Add(x.K); return x; }
     }
 }

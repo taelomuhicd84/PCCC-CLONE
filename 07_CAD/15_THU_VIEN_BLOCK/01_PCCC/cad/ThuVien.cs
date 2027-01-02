@@ -195,7 +195,8 @@ namespace TKPCCC
         }
 
         /// Chép định nghĩa block từ thư viện vào bản vẽ. capNhat (chỉ lệnh PCCC_LIB) = thay cả block đã có; còn lại chỉ chép mã bản vẽ CHƯA có:
-        /// block mang mã thiết bị đã có trong bản vẽ là ký hiệu của bản vẽ đó, không ghi đè (người dùng dặn 13/11).
+        /// block mang mã thiết bị đã có trong bản vẽ là ký hiệu của bản vẽ đó, không ghi đè (người dùng dặn 13/11). Định nghĩa bỏ không (KhoiBoKhong)
+        /// là hình thư viện cũ do lần nạp trước để lại, chưa ký hiệu nào dùng: thay bằng hình mới.
         static int NapBlock(Database dich, FileDanhMuc dm, bool capNhat)
         {
             HashSet<string> co = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -203,7 +204,7 @@ namespace TKPCCC
                 using (Transaction tr = dich.TransactionManager.StartTransaction())
                 {
                     foreach (ObjectId id in (BlockTable)tr.GetObject(dich.BlockTableId, OpenMode.ForRead))
-                        co.Add(((BlockTableRecord)tr.GetObject(id, OpenMode.ForRead)).Name);
+                        if (!KhoiBoKhong(tr, id)) co.Add(((BlockTableRecord)tr.GetObject(id, OpenMode.ForRead)).Name);
                     tr.Commit();
                 }
             using (Database src = new Database(false, true))
@@ -222,6 +223,19 @@ namespace TKPCCC
                     src.WblockCloneObjects(ids, dich.BlockTableId, bang, DuplicateRecordCloning.Replace, false);
                 return ids.Count;
             }
+        }
+
+        /// Định nghĩa block có thuộc tính MA_VT (plugin nạp) mà không chỗ nào trong bản vẽ chèn nó, kể cả trong block khác.
+        static bool KhoiBoKhong(Transaction tr, ObjectId id)
+        {
+            BlockTableRecord b = (BlockTableRecord)tr.GetObject(id, OpenMode.ForRead);
+            if (b.IsLayout || b.IsAnonymous || !b.HasAttributeDefinitions) return false;
+            using (ObjectIdCollection c = b.GetBlockReferenceIds(true, true)) if (c.Count > 0) return false;
+            if (b.IsDynamicBlock)
+                using (ObjectIdCollection an = b.GetAnonymousBlockIds())
+                    foreach (ObjectId a in an)
+                        using (ObjectIdCollection c = ((BlockTableRecord)tr.GetObject(a, OpenMode.ForRead)).GetBlockReferenceIds(true, true)) if (c.Count > 0) return false;
+            return b.Cast<ObjectId>().Select(x => tr.GetObject(x, OpenMode.ForRead) as AttributeDefinition).Any(x => x != null && x.Tag.ToUpperInvariant() == TAG_MA);
         }
 
         /// Đảm bảo thư viện đủ block rồi nạp vào bản vẽ hiện hành.

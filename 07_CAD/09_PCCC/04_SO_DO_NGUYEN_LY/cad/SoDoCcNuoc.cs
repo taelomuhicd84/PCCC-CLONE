@@ -89,6 +89,8 @@ namespace TKPCCC
             TT_NapMau();
             HinhPhang hinh = HinhBom.Phang(s);
             double tl = cao / KyHieuSd.CHU, tx = p0.X - HinhBom.GocX * tl, ty = p0.Y - HinhBom.GocY * tl;
+            double mm = HeSoMet(g.Db) * 1000;
+            string khoa = Math.Round(p0.X * mm).ToString("0", CultureInfo.InvariantCulture) + ";" + Math.Round(p0.Y * mm).ToString("0", CultureInfo.InvariantCulture);
             double[] hb = hinh.Hop(), hv = { hb[0] * tl + tx, hb[1] * tl + ty, hb[2] * tl + tx, hb[3] * tl + ty };
             foreach (Khu q in khu)
             {
@@ -96,10 +98,10 @@ namespace TKPCCC
                 double px = khu.Max(a => CcHopKhu(a)[2]) + p0.X - hv[0] + 20 * cao;
                 throw new System.Exception("sơ đồ (" + CcChuHop(g, hv) + ") đè khung tầng (" + CcChuHop(g, x) + "): đặt \"p\" ở [" + CcTron(px - g.Gx) + "," + CcTron(p0.Y - g.Gy) + "]");
             }
+            double[] dm = CcDeSoDo(g, hv, khoa);
+            if (dm != null) throw new System.Exception("sơ đồ (" + CcChuHop(g, hv) + ") đè sơ đồ, bảng tính đã vẽ (" + CcChuHop(g, dm) + "): đặt \"p\" ở [" + CcTron(dm[2] + p0.X - hv[0] + 20 * cao - g.Gx) + "," + CcTron(p0.Y - g.Gy) + "]");
             TT_ChepMau(g.Db, hinh);
             hinh.PhongTo(tl * HeSoMet(g.Db));
-            double mm = HeSoMet(g.Db) * 1000;
-            string khoa = Math.Round(p0.X * mm).ToString("0", CultureInfo.InvariantCulture) + ";" + Math.Round(p0.Y * mm).ToString("0", CultureInfo.InvariantCulture);
             Dictionary<string, string> dauX = new Dictionary<string, string> { { "sodo", "phang" }, { "phang", khoa } };
             using (Transaction tr = g.Db.TransactionManager.StartTransaction())
             {
@@ -146,6 +148,21 @@ namespace TKPCCC
         static double[] CcHopKhu(Khu k) { return new double[] { k.Dinh[0].X, k.Dinh[0].Y, k.Dinh[2].X, k.Dinh[2].Y }; }
         static bool CcCat(double[] a, double[] b) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
         static string CcChuHop(GoiSpec g, double[] h) { return string.Join(",", new string[] { CcTron(h[0] - g.Gx), CcTron(h[1] - g.Gy), CcTron(h[2] - g.Gx), CcTron(h[3] - g.Gy) }); }
+
+        /// Hộp của mọi hình sơ đồ, bảng tính máy đã vẽ nếu có nét nào chạm hv; null = trống. Không kể nét khoanh trên mặt bằng và bản cũ cùng chỗ (khoa) sắp bị thay.
+        static double[] CcDeSoDo(GoiSpec g, double[] hv, string khoa)
+        {
+            double[] ra = null; bool cham = false;
+            foreach (ObjectId id in g.Ms)
+            {
+                Entity e = g.Tr.GetObject(id, OpenMode.ForRead) as Entity; if (e == null) continue;
+                Dictionary<string, string> xd = TT_DocXData(e); string s, k; if (!xd.TryGetValue("sodo", out s) || s == TT_DAU_MB || xd.TryGetValue("phang", out k) && k == khoa) continue;
+                Extents3d? x = HopBao(e); if (!x.HasValue) continue;
+                double[] h = { x.Value.MinPoint.X, x.Value.MinPoint.Y, x.Value.MaxPoint.X, x.Value.MaxPoint.Y }; cham |= CcCat(hv, h);
+                ra = ra == null ? h : new double[] { Math.Min(ra[0], h[0]), Math.Min(ra[1], h[1]), Math.Max(ra[2], h[2]), Math.Max(ra[3], h[3]) };
+            }
+            return cham ? ra : null;
+        }
 
         /// Khung khác nhau mà đè nhau: đầu phun ở phần chung không biết của tầng nào.
         static void CcKiemDe(GoiSpec g, List<Khu> khu)

@@ -43,9 +43,21 @@ namespace TKPCCC
             if (moc.Count < 2) throw new System.Exception("cần ít nhất 2 mốc khác nhau theo phương " + (doX ? "X" : "Y") + " (các điểm trùng hàng trong 10 mm)");
             List<RotatedDimension> kq = new List<RotatedDimension>();
             for (int i = 0; i + 1 < moc.Count; i++)
-                kq.Add(new RotatedDimension(doX ? 0 : Math.PI / 2, moc[i], moc[i + 1], qua, "", kieu));
+                kq.Add(KtDocXuoi(new RotatedDimension(doX ? 0 : Math.PI / 2, moc[i], moc[i + 1], qua, "", kieu)));
             return kq;
         }
+
+        /// Góc khung nhìn đang xoay (VIEWTWIST), radian.
+        static double GocNhin() { return Convert.ToDouble(AcApp.GetSystemVariable("VIEWTWIST"), CultureInfo.InvariantCulture); }
+
+        /// Góc chữ dọc phương a (radian) để người xem đọc xuôi trên khung nhìn đang xoay: a hoặc a + 180 độ.
+        static double GocDoc(double a) { double x = a + GocNhin(); return Math.Cos(x) < -0.02 || Math.Abs(Math.Cos(x)) <= 0.02 && Math.Sin(x) < 0 ? a + Math.PI : a; }
+
+        /// Phương trục X hoặc Y của bản vẽ đang nằm ngang trên khung nhìn (radian), chiều đọc xuôi: chữ không theo ống nào thì nằm theo phương này.
+        static double GocNgang() { return GocDoc(Math.Abs(Math.Sin(GocNhin())) > 0.7 ? Math.PI / 2 : 0); }
+
+        /// Số kích thước không lộn ngược trên khung nhìn đang xoay: phương ngang của kích thước lấy theo màn hình.
+        static T KtDocXuoi<T>(T d) where T : Dimension { d.HorizontalRotation = GocNhin(); return d; }
 
         // ---------- PCCC_ADIM, PCCC_CDIM ----------
         // shortcut: CDIM nhớ chuỗi ADIM gần nhất cho cả phiên AutoCAD (không theo từng bản vẽ); cần thì lưu theo Document.

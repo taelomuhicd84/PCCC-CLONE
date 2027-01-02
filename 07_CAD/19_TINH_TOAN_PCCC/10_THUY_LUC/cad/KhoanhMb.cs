@@ -16,7 +16,7 @@ namespace TKPCCC
         static HinhPhang TT_HinhMatBang(Database db, double caoChu)
         {
             KetQuaMang kq = PhienThuyLuc.KetQua; if (kq == null || kq.Loi.Count > 0) return null;
-            HinhPhang h = SoDoKg.MatBang(PhienThuyLuc.Mang, kq, caoChu, TT_ChuMatBang(db)); return h.Net.Count == 0 ? null : h;
+            HinhPhang h = SoDoKg.MatBang(PhienThuyLuc.Mang, kq, caoChu, TT_ChuMatBang(db), GocNgang()); return h.Net.Count == 0 ? null : h;
         }
 
         /// Hộp bao (m, trừ gốc tầng) của chữ, kích thước, chữ dẫn có sẵn quanh tầng có đầu phun chủ đạo.
@@ -34,7 +34,7 @@ namespace TKPCCC
                     if (!(e is DBText || e is MText || e is Dimension || e is Leader || e is MLeader) || TT_DocXData(e).ContainsKey("sodo")) continue;
                     try
                     {
-                        Extents3d h = e.GeometricExtents; double[] b = { (h.MinPoint.X - t.GocX) * k, (h.MinPoint.Y - t.GocY) * k, (h.MaxPoint.X - t.GocX) * k, (h.MaxPoint.Y - t.GocY) * k };
+                        Extents3d h = e is MText ? GomKl.KL_HopChu(e) : e.GeometricExtents; double[] b = { (h.MinPoint.X - t.GocX) * k, (h.MinPoint.Y - t.GocY) * k, (h.MaxPoint.X - t.GocX) * k, (h.MaxPoint.Y - t.GocY) * k };
                         if (b[0] < x2 + le && b[2] > x1 - le && b[1] < y2 + le && b[3] > y1 - le) ra.Add(b);
                     }
                     catch (Autodesk.AutoCAD.Runtime.Exception) { } // chữ trống: không có hộp bao
@@ -49,7 +49,7 @@ namespace TKPCCC
         {
             TT_XoaTheoDau(db, tr, "sodo", TT_DAU_MB); if (h == null) return;
             TangQuet t = TT_TangChuDao(); Extents3d hop;
-            TT_VeHinhPhang(db, tr, h, new Point3d(t.GocX, t.GocY, 0), caoChu, new Dictionary<string, string> { { "sodo", TT_DAU_MB } }, out hop, new double[2]);
+            TT_VeHinhPhang(db, tr, h, new Point3d(t.GocX, t.GocY, 0), caoChu, new Dictionary<string, string> { { "sodo", TT_DAU_MB } }, out hop, new double[2], GocNgang());
         }
 
         static TangQuet TT_TangChuDao() { NutMang n = PhienThuyLuc.Mang.Nut[PhienThuyLuc.KetQua.DauChuDao]; return PhienThuyLuc.Mang.Tang.Find(t => t.Chi == n.Tang); }
