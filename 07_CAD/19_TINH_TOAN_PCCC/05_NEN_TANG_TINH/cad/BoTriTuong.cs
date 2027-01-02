@@ -932,14 +932,14 @@ namespace TKPCCC
                 yield return new BtKhoi { X = c.X + c.Ux * le * c.Rong / 2 + vx * c.Canh / 2, Y = c.Y + c.Uy * le * c.Rong / 2 + vy * c.Canh / 2, Ux = vx, Uy = vy, A = c.Canh / 2, B = 0.05 };
         }
 
-        /// Ký hiệu nằm giữa ô cửa, dựa mặt tường phía phòng i.
+        /// Ký hiệu nằm giữa ô cửa, dựa mặt tường phía phòng i (-1 = phía ngoài nhà).
         static BtDo BtTrenCua(BtNen n, int i, CuaMp c, BtCo co)
         {
             double s = c.A == i ? 1 : -1, nx = -c.Uy * s, ny = c.Ux * s, ra = double.MinValue;
             foreach (double a in new double[] { -1, 1 })
             {
                 double q = a * (c.Rong / 2 + 0.15), x = c.X + c.Ux * q + nx * 0.7, y = c.Y + c.Uy * q + ny * 0.7;
-                bool trong = n.Mb.Phong[i].Trong(x, y); double d = trong ? BtMat(n, x, y, nx, ny, 0.9, false) : double.NaN; List<CatVach> net = trong && double.IsNaN(d) ? n.Net.Cat(x, y, x - nx * 0.9, y - ny * 0.9) : null; if (net != null && net.Count > 0 && net[0].Loai == LoaiVach.Tuong && net[0].Vao >= 0.5) d = net[0].Vao; // gần hơn 0,5 m là tường ngăn cạnh cửa, không phải tường có cửa. Ô đọc rộng hơn cửa, lấn cả mảng tường cạnh cửa: lấy theo nét tường
+                bool trong = i < 0 || n.Mb.Phong[i].Trong(x, y); double d = trong ? BtMat(n, x, y, nx, ny, 0.9, false) : double.NaN; List<CatVach> net = trong && double.IsNaN(d) ? n.Net.Cat(x, y, x - nx * 0.9, y - ny * 0.9) : null; if (net != null && net.Count > 0 && net[0].Loai == LoaiVach.Tuong && net[0].Vao >= 0.5) d = net[0].Vao; // gần hơn 0,5 m là tường ngăn cạnh cửa, không phải tường có cửa. Ô đọc rộng hơn cửa, lấn cả mảng tường cạnh cửa: lấy theo nét tường
                 if (!double.IsNaN(d)) ra = Math.Max(ra, 0.7 - d); // âm: ô đọc lùi vào phòng so với mặt tường (mặt bằng có bậc tường cạnh cửa)
             }
             if (ra == double.MinValue) ra = 0.1;                        // không đọc được mặt tường cạnh cửa: coi tường dày 0,2 m

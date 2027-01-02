@@ -62,5 +62,6 @@
  "cv_cho": { "can_cu": "TCVN 7336:2021 5.6.1, 5.6.2", "tep": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-lap-dat.md:106" },
  "hn_mot_doan": { "tri": 5, "can_cu": "QCVN 10:2025/BCA H.2.17", "tep": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:236" },
  "cv_cho_ngoai": { "can_cu": "TCVN 7336:2021 5.6.1, 5.6.3", "tep": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-lap-dat.md:106" },
+ "kb_cap": { "tri": 0.45, "de_xuat": "đầu nhiệt và đầu khói của một cặp điều khiển xả cách nhau (tim tới tim), m; đo ở 2 hồ sơ mẫu: 0,45 và 0,78" },
  "cv_xa": { "can_cu": "TCVN 7336:2021 5.5.8", "tep": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-lap-dat.md:38" }
 }

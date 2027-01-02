@@ -108,7 +108,7 @@ namespace TKPCCC
             kv[HN_NEO] = HnDoi(so(Math.Max(h[0] + rx, Math.Min(h[2] - rx, c.X))) + "," + so(Math.Max(h[1] + ry, Math.Min(h[3] - ry, c.Y))), HnNeo(e), -1, "R");
         }
 
-        static void HnThem(HnMb k, Entity e, params string[] dau) { GoiSpec g = k.G; Them(g, e); Dictionary<string, string> kv = new Dictionary<string, string>(); for (int i = 0; i + 1 < dau.Length; i += 2) kv[dau[i]] = dau[i] == HN_VOI ? HnDoi(dau[i + 1], HnNeo(e), -1, "R") : dau[i + 1]; HnGhiNeo(k, e, kv); TT_GhiXData(g.Db, g.Tr, e, kv); }
+        static void HnThem(HnMb k, Entity e, params string[] dau) { GoiSpec g = k.G; Them(g, e); Dictionary<string, string> kv = new Dictionary<string, string>(); for (int i = 0; i + 1 < dau.Length; i += 2) kv[dau[i]] = dau[i] == HN_VOI || dau[i] == KB_DAU ? HnDoi(dau[i + 1], HnNeo(e), -1, "R") : dau[i + 1]; HnGhiNeo(k, e, kv); TT_GhiXData(g.Db, g.Tr, e, kv); }
 
         /// Toạ độ trong dấu ghi theo điểm neo của chính nét đó: tầng chép, dời sang chỗ khác thì dấu đi theo nét (như OngSpr.cs).
         static Point3d HnNeo(Entity e) { Line l = e as Line; Arc a = e as Arc; Circle c = e as Circle; Polyline p = e as Polyline; MText t = e as MText; BlockReference b = e as BlockReference; return b != null ? b.Position : l != null ? l.StartPoint : a != null ? a.Center : c != null ? c.Center : p != null ? p.StartPoint : t != null ? t.Location : Point3d.Origin; }

@@ -253,6 +253,7 @@ namespace TKPCCC
                 else if (op == "day_bc") maDat.Add("BC_DTCD");
                 else if (op == "tuyen" && LayChu(d, "kieu", "") == "spr") maDat.Add("NUOC_MUI_TEN"); // 07_CAD/09_PCCC/03_CHUA_CHAY/cad/OngSpr.cs
                 else if (op == "chuong_nut_den" || op == "den_exit" || op == "hong_nuoc") maDat.AddRange(BtMa(d)); // 07_CAD/19_TINH_TOAN_PCCC/05_NEN_TANG_TINH/cad/BoTriTuong.cs
+                else if (op == "khi_bot") maDat.AddRange(KbMa(d)); // 07_CAD/09_PCCC/08_KHI_BOT/cad/KhiBot.cs
                 else if (op == "cum_van") maDat.AddRange(CV_MA); // 07_CAD/09_PCCC/03_CHUA_CHAY/cad/CumVan.cs
                 else if (op == "so_do") maDat.AddRange(MaSoDo(d)); // 07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs
             }
@@ -530,6 +531,7 @@ namespace TKPCCC
                 case "hong_nuoc": OpHongNuoc(g, o); break;  // 07_CAD/09_PCCC/03_CHUA_CHAY/cad/HongNuoc.cs
                 case "duong_voi": OpDuongVoi(g, o); break;  // 07_CAD/09_PCCC/03_CHUA_CHAY/cad/HongNuoc.cs
                 case "cum_van": OpCumVan(g, o); break;      // 07_CAD/09_PCCC/03_CHUA_CHAY/cad/CumVan.cs
+                case "khi_bot": OpKhiBot(g, o); break;      // 07_CAD/09_PCCC/08_KHI_BOT/cad/KhiBot.cs (cụm điều khiển xả khí, bọt trên mặt bằng)
                 case "den_exit": OpDenExit(g, o); break;    // 07_CAD/19_TINH_TOAN_PCCC/17_DO_ROI_SU_CO/cad/BoTriExit.cs
                 case "dam": OpDam(g, o); break;             // 07_CAD/09_PCCC/06_DAM/cad/Dam.cs (vẽ dầm b x h, gán cỡ cho nét có sẵn)
                 case "chen": OpChen(g, o); break;           // 07_CAD/15_THU_VIEN_BLOCK/cad/ChenBlock.cs (chèn block thư viện theo tên)

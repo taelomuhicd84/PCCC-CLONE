@@ -292,6 +292,9 @@
     "SET_DO": {"muc": "CHONG_SET", "do_bang": "nhap_tay"},
     "DV_KIEM_DINH": {"muc": "KHAC", "do_bang": "nhap_tay"},
     "FOAM_DAU": {"muc": "BOT"},
+    "FOAM_TU": {"muc": "BOT"},
+    "FOAM_NUT_HOAN": {"muc": "BOT"},
+    "FOAM_DEN": {"muc": "BOT"},
     "DEN_FIRE": {"muc": "DEN"}
   },
   "quy_uoc": [
