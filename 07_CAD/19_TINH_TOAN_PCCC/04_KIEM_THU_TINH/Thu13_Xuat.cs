@@ -44,6 +44,7 @@ public class Thu13_Xuat
         catch (NotImplementedException) { Console.WriteLine("CHUA THU: bảng, thuyết minh (CotApHk.Cong chưa có mã)"); return; }
         BangHk(k, ham, v);
         NhanMatBang(k);
+        NhanHanhLang(k);
     }
 
     static void BangHk(ThuKiem k, KqHk kq, VungHk v)
@@ -208,6 +209,26 @@ public class Thu13_Xuat
         h = TrinhBayHk.Hinh(kq, 0.25);
         int dq = h.Chu.FindIndex(c => c.Chu.StartsWith("Quạt "));
         k.Dung("HK-NHAN quạt ở tường: khung số liệu kẻ quanh chữ, có louver", h.Net.Exists(n => n.Kin && n.Lop == Hk.LOP_NHAN && n.Dinh.Count == 4 && n.Dinh[0][0] < h.Chu[dq].U && n.Dinh[2][0] > h.Chu[dq].U && n.Dinh[2][1] > h.Chu[dq].V && n.Dinh[0][1] < h.Chu[dq + 1].V) && h.Chu.Exists(c => c.Chu.StartsWith("LOUVER")) && !h.Chu.Exists(c => c.Chu.StartsWith("TRỤC ĐỨNG")));
+    }
+
+    /// Hành lang hẹp: nhãn in nằm lọt trong lòng hành lang; không lọt được thì ra ngoài, có nét dẫn từ đúng chỗ miệng, ống.
+    static void NhanHanhLang(ThuKiem k)
+    {
+        foreach (double dai in new double[] { 30, 2.6 })
+        {
+            ThoHk t = new ThoHk { Quat = new double[] { dai, 0.75 } }; t.Ong.Add(new List<double[]> { new double[] { dai > 10 ? 4 : 0.3, 0.75 }, new double[] { dai, 0.75 } });
+            foreach (double x in dai > 10 ? new double[] { 4, 14, 24 } : new double[] { 0.3 }) t.Mieng.Add(new MiengHk { X = x, Y = 0.75, Rong = 400, Cao = 300 });
+            VungHk v = new VungHk { A = 1.5 * dai, Ts = ThamSoHk.TaoVung("HÀNH LANG", 1.5 * dai), Q = 9000, Bien = new List<double[]> { new double[] { 0, 0 }, new double[] { dai, 0 }, new double[] { dai, 1.5 }, new double[] { 0, 1.5 } } };
+            KqHk kq = new KqHk { Ts = ThamSoHk.TaoMacDinh(), QQuat = 9000, QTinh = 9000 }; ThamSo co = Hk.Tim(kq.Ts, "HK_CO"); co.GiaTri = "800x300"; co.Nguon = NguonSo.Nhap;
+            kq.Vung.Add(v); kq.Tuyen = DungTuyenHk.Dung(t, kq.Vung); CotApHk.Tinh(kq);
+            HinhPhang h = TrinhBayHk.Hinh(kq, 0.25);
+            List<ChuPhang> nhan = h.Chu.FindAll(c => c.Lop == Hk.LOP_NHAN && (c.Chu.Contains("SEAG") || c.Chu.StartsWith("800x300")));
+            Predicate<ChuPhang> lot = c => c.Goc == 0 && c.U - HinhPhang.RongChu(c.Chu, 0.25) / 2 >= 0 && c.U + HinhPhang.RongChu(c.Chu, 0.25) / 2 <= dai && c.V - 0.175 >= 0 && c.V + 0.175 <= 1.5;
+            int dan = h.Net.FindAll(n => n.Lop == Hk.LOP_NHAN && !n.Kin && n.Dinh.Count == 3 && DungTuyenHk.TrongDaGiac(v.Bien, n.Dinh[0][0], n.Dinh[0][1]) && !DungTuyenHk.TrongDaGiac(v.Bien, n.Dinh[2][0], n.Dinh[2][1])).Count;
+            string vi = string.Join("; ", nhan.ConvertAll(c => c.Chu + "@" + c.U.ToString("0.##") + "," + c.V.ToString("0.##")).ToArray()) + " nét dẫn " + dan;
+            if (dai > 10) k.Dung("HK-NHAN hành lang rộng 1,5 m: mọi nhãn lọt trong hành lang, không đè phòng bên", nhan.Count >= 4 && nhan.TrueForAll(lot) && dan == 0, vi);
+            else k.Dung("HK-NHAN hành lang ngắn hơn nhãn: nhãn miệng ra ngoài, có nét dẫn", nhan.Exists(c => !lot(c)) && dan == nhan.FindAll(c => !lot(c)).Count, vi);
+        }
     }
 
     static void HinhHk(ThuKiem k, string ten, KqHk kq)
