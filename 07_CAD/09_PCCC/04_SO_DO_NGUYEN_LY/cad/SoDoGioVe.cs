@@ -76,7 +76,7 @@ namespace TKPCCC
 
             // --- cáp: mỗi quạt một đường riêng về tủ, lồng nhau. Quạt càng thấp, càng gần tủ thì đường đứng càng ở trong ---
             List<HeGio> quat = he.Where(x => x.CoQuat).OrderBy(x => x.Dat).ThenByDescending(x => x.X).ToList(); int m = quat.Count;
-            double xc = Math.Max(Math.Max(xP + (sat ? GIO_NGOAI : 0), xDat + 16), tren) + 10, buoc = m > 1 ? Math.Min(3, 16.0 / (m - 1)) : 0, xt = xc + (m - 1) * buoc / 2; int iMai = 0, iTang = 0;
+            double xc = Math.Max(Math.Max(xP + (sat ? GIO_NGOAI + 8 : 0), xDat + 16), tren) + 10, buoc = m > 1 ? Math.Min(3, 16.0 / (m - 1)) : 0, xt = xc + (m - 1) * buoc / 2; int iMai = 0, iTang = 0;
             for (int i = 0; i < m; i++)
             {
                 HeGio h = quat[i]; iTang = i > 0 && quat[i - 1].Dat == h.Dat ? iTang + 1 : 0;
