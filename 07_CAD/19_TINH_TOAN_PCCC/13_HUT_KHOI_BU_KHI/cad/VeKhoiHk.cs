@@ -41,7 +41,7 @@ namespace TKPCCC
                 if (k.Lop == Hk.LOP_SOAT) { Point3d p = TT_HkRa(k.X, k.Y, m); hong.Add(ToaDoGon(new Point2d(p.X, p.Y))); }
                 Dictionary<string, string> dau = TT_HkDau("hkphu", ten);
                 dau["nut"] = k.Nut.ToString(CultureInfo.InvariantCulture);
-                foreach (List<double[]> n in k.Net)
+                if (k.VaiTro == "") foreach (List<double[]> n in k.Net)
                 {
                     Polyline pl = new Polyline();
                     foreach (double[] d in n) { Point3d p = TT_HkRa(d[0], d[1], m); pl.AddVertexAt(pl.NumberOfVertices, new Point2d(p.X, p.Y), d[2], 0, 0); }
@@ -49,7 +49,7 @@ namespace TKPCCC
                 }
                 if (k.VaiTro == "") continue;
                 if (k.VaiTro == "HK_ONG") { dau["co"] = Hk.VietCo(kq.Tuyen.Nut[k.Nut].Rong, kq.Tuyen.Nut[k.Nut].Cao); dau["tim"] = SoVn.Inv(k.Giua, 3); }
-                TT_HkChen(db, tr, k, TT_HkRa(k.X, k.Y, m), k.VaiTro == "HK_VAN" ? Hk.LOP_VAN : Hk.LOP_ONG, dau);
+                TT_HkChen(db, tr, k, TT_HkRa(k.X, k.Y, m), k.VaiTro == "HK_VAN" ? Hk.LOP_VAN : k.Lop, dau);
             }
             if (quat != null && kieu != null) quat.Chon["Kieu"] = kieu;  // quạt vẽ dọc ống thì không qua doKhoi
             if (quat != null) TT_HkChinhThietBi(db, tr, ten, quat, m);

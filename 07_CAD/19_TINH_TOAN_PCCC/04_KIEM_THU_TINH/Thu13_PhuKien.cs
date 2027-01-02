@@ -63,6 +63,8 @@ public class Thu13_PhuKien
         List<KhoiHk> cq = Vai(d, "HK_CON"); KhoiHk khung = d.Find(x => x.So.ContainsKey("DaiKhung"));
         k.Dung("HK-QUATDOC côn trước, côn sau, khung bao trùm cả hai", cq.Count == 2 && khung != null && khung.Lop == Hk.LOP_NHAN && Bang(cq[0].So["Rong1"], 600) && Bang(cq[1].So["Rong2"], 600) && Bang(cq[0].So["Rong2"], cq[1].So["Rong1"])
             && cq[0].X > khung.X - khung.So["DaiKhung"] / 2000 && cq[1].X + cq[1].So["Dai"] / 1000 < khung.X + khung.So["DaiKhung"] / 2000, In(d));
+        KhoiHk lv = Vai(d, "LOUVER").FirstOrDefault();
+        k.Dung("HK-QUATDOC louver ở mặt tường là khối mang mã LOUVER, rộng đúng theo ống", lv != null && lv.Ten == "HK_LOUVER_600x300_100" && Bang(lv.So["Rong"], 600) && Bang(lv.So["Cao"], 300) && Bang(lv.X, 20) && Bang(lv.Net.Max(x => x.Max(p => p[1])), 0.3) && Bang(lv.Net.Max(x => x.Max(p => p[0])), 20.1), In(d));
         k.Dung("HK-QUATDOC ống hai bên không chui vào quạt, chạy tới mặt tường", Vai(d, "HK_ONG").Count == 3 && Vai(d, "HK_ONG").Exists(x => Bang(x.X + x.So["Dai"] / 1000, cq[0].X)) && Vai(d, "HK_ONG").Exists(x => Bang(x.X, cq[1].X + cq[1].So["Dai"] / 1000) && Bang(x.X + x.So["Dai"] / 1000, 20)), In(d));
         k.Dung("HK-QUATDOC không có van MFD, có câu D.9 c", Vai(d, "HK_VAN").Count == 0 && y.Count == 1 && y[0].Contains("D.9 c"), string.Join("; ", y.ToArray())); y.Clear();
         kt = Tinh(Tho(q20, new double[] { 0, 0, 10, 0 }, chinh), 6000, "HK_CO", "600x300", "HK_NVAN", "1");
@@ -102,12 +104,22 @@ public class Thu13_PhuKien
 
         ThoHk thap = Co(Tho(q20, new double[] { 0, 0, 10, 8, 10, -8 }, chinh, D(10, 8, 10, 0, 10, -8)), 5, 0, 0, 400, 300, 10, 4, 90, 300, 300, 10, -4, 90, 500, 300, 15, 0, 0, 800, 300);
         d = Dung(Tinh(thap, 9000), y);
-        k.Dung("HK-PK chữ thập: RongN theo nhánh lớn, côn ở nhánh nhỏ", Vai(d, "HK_THAP").Count == 1 && La(Vai(d, "HK_THAP")[0], 10, 0, 0, "Rong1", 400, "Rong2", 800, "RongN", 500) && Vai(d, "HK_CON").Count == 1 && La(Vai(d, "HK_CON")[0], 10, 0.85, -90, "Rong1", 300, "Rong2", 500, "Dai", 300), In(d));
+        k.Dung("HK-PK chữ thập: RongN theo nhánh lớn, côn ở nhánh nhỏ", Vai(d, "HK_THAP").Count == 1 && La(Vai(d, "HK_THAP")[0], 10, 0, 0, "Rong1", 400, "Rong2", 800, "RongN", 500) && Vai(d, "HK_CON").Count == 1 && La(Vai(d, "HK_CON")[0], 10, 0.875, -90, "Rong1", 300, "Rong2", 500, "Dai", 300), In(d));
         BatBien(k, "chữ thập", thap, 9000);
 
         ThoHk chac = Co(Tho(q20, new double[] { 10, 8, 10, -8 }, D(10, 8, 10, 0, 10, -8), D(10, 0, 20, 0)), 10, 4, 90, 500, 300, 10, -4, 90, 300, 300, 15, 0, 0, 600, 300);
         d = Dung(Tinh(chac, 6000), y);
-        k.Dung("HK-PK chạc ba", Vai(d, "HK_CHAC").Count == 1 && La(Vai(d, "HK_CHAC")[0], 10, 0, 0, "Rong", 600, "RongN", 500) && Vai(d, "HK_CON").Count == 1 && La(Vai(d, "HK_CON")[0], 10, -0.75, 90, "Rong1", 300, "Rong2", 500), In(d));
+        k.Dung("HK-PK chạc ba", Vai(d, "HK_CHAC").Count == 1 && La(Vai(d, "HK_CHAC")[0], 10, 0, 0, "Rong", 600, "RongN", 500) && Vai(d, "HK_CON").Count == 1 && La(Vai(d, "HK_CON")[0], 10, -0.775, 90, "Rong1", 300, "Rong2", 500), In(d));
+        // vát 0,25 x rộng nhánh, tối thiểu 100: nhánh 300 dùng block mẫu; nhánh 500 vát 125. Mặt bằng 500 x (600 + 350) + (125 + 50) x 600 + 125² = 595625; vách 950 + 2 x (50 + 125√2 + 50) = 1503,553
+        KhoiHk vat = Vai(d, "HK_CHAC")[0];
+        k.Dung("HK-VAT nhánh 500: chạc vát 125 dựng từ nét, đủ mặt bằng và vách để bóc m²", vat.Net.Count == 1 && vat.Ten == "HK_CHAC_VAT_600x500" && Bang(vat.So["MatBang"], 595625) && Math.Abs(vat.So["Vach"] - 1503.553) < 0.01, In(vat));
+        k.Dung("  nhánh 300: vẫn block mẫu", Vai(Dung(Tinh(te, 6000), new List<string>()), "HK_TE")[0].Net.Count == 0);
+        vat = Vai(Dung(Tinh(thap, 9000), new List<string>()), "HK_THAP")[0];                  // 100 x 400 + 500 x (800 + 350) + 125 x 800 + 125²
+        k.Dung("  chữ thập nhánh 500: mặt bằng 730625", vat.Net.Count == 1 && Bang(vat.So["MatBang"], 730625), In(vat));
+        // tê nhánh 800 cách co 1,1 m: vát 200 thì tê + co cong hết chỗ, lùi về vát mẫu chứ không mất tê
+        ThoHk teHep = Co(Tho(new double[] { 10.95, 9 }, new double[] { 0, 0, 10, -8 }, D(0, 0, 10.95, 0, 10.95, 9), D(10, -8, 10, 0)), 5, 0, 0, 400, 300, 10, -4, 90, 800, 300, 10.5, 0, 0, 800, 300, 10.95, 5, 90, 800, 300);
+        vat = Vai(Dung(Tinh(teHep, 6000), new List<string>()), "HK_TE").FirstOrDefault();
+        k.Dung("  tê nhánh 800 chật chỗ: về vát 100 của block mẫu", vat != null && vat.Net.Count == 0, vat == null ? "mất tê" : In(vat));
         BatBien(k, "chạc ba", chac, 6000);
         k.Dung("HK-PK tới đây chưa có lưu ý nào", y.Count == 0, string.Join("; ", y.ToArray()));
 
@@ -146,8 +158,8 @@ public class Thu13_PhuKien
         // hai tê cách nhau 0,7 m, nhánh 400: chân mẫu 300 + 300 vừa; cách 0,5 m thì một bên thành hộp nối bằng nét: ống nhánh dừng ở mép ống chính, mép ống chính hở đúng bề rộng nhánh
         ThoHk haiTe = Tho(q20, new double[] { 0, 0, 10, 8, 10.5, -8 }, chinh, D(10, 8, 10, 0), D(10.5, -8, 10.5, 0));
         d = Dung(Tinh(haiTe, 6000, "HK_CO", "400x300"), y);
-        KhoiHk hop = Vai(d, "").FirstOrDefault(x => x.Lop == Hk.LOP_ONG);
-        k.Dung("HK-PK hai tê sát nhau: hộp nối bằng nét, không vòng tròn, không nét chạy trong lòng", hop != null && hop.Net.Count == 2 && !d.Exists(x => x.Lop == Hk.LOP_SOAT)
+        KhoiHk hop = Vai(d, "HK_TE").Find(x => x.Ten == "HK_HOP_400x0x400x400" || x.Ten == "HK_HOP_400x400x400x0");
+        k.Dung("HK-PK hai tê sát nhau: hộp nối là khối mang vai trò tê để bóc đếm được, không vòng tròn, không nét chạy trong lòng", hop != null && hop.Net.Count == 2 && Bang(hop.So["RongN"], 400) && Bang(hop.So["MatBang"], 160000) && !d.Exists(x => x.Lop == Hk.LOP_SOAT)
             && Vai(d, "HK_ONG").Exists(x => Math.Abs(Math.Sin(x.Goc)) > 0.9 && Bang(Math.Abs(x.Y + Math.Sin(x.Goc) * x.So["Dai"] / 1000), 0.2)), In(d) + string.Join("; ", y.ToArray())); y.Clear();
 
         // block người dùng: chân đo được thay chân mẫu
@@ -252,12 +264,13 @@ public class Thu13_PhuKien
         KhoiHk p = d.Find(x => x.Nut == nut && (nut == 0 ? x.VaiTro == "HK_QUAT" : x.VaiTro == "HK_CO" || x.VaiTro == "HK_TE" || x.VaiTro == "HK_THAP" || x.VaiTro == "HK_CHAC"));
         if (p == null) return 0;
         bool nhanh = nut != doan && t.GocRe(doan) > 45;
+        double vat = p.So.ContainsKey("RongN") && p.Net.Count > 0 ? p.So["RongN"] / 4 : 100;
         switch (p.VaiTro)
         {
             case "HK_QUAT": return p.So["Cao"] / 2;
             case "HK_CO": return p.So["Rong"] * (p.Chon["Kieu"].Contains("45") ? 0.414213562 : p.Chon["Kieu"] == "Vat 90" ? 0.5 : 1);
-            case "HK_CHAC": return nhanh ? p.So["Rong"] / 2 + 150 : p.So["RongN"] / 2 + 150;
-            default: return nhanh ? p.So["Rong2"] / 2 + 150 : p.So["RongN"] / 2 + 100;
+            case "HK_CHAC": return (nhanh ? p.So["Rong"] : p.So["RongN"]) / 2 + 50 + vat;
+            default: return nhanh ? p.So["Rong2"] / 2 + 50 + vat : p.So["RongN"] / 2 + (nut == doan ? vat : 100);
         }
     }
 

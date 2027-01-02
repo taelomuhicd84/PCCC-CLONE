@@ -185,14 +185,44 @@ namespace TKPCCC
         {
             if (!TT_HkAnhXa().ContainsKey(vaiTro)) return null;
             ObjectId id = TT_HkBlock(db, tr, vaiTro);
-            return id.IsNull || id == TT_HkMau(db, tr, vaiTro) ? null : TT_HkDoThu(db, tr, id, so, chon);
+            ObjectId mau = TT_HkMau(db, tr, vaiTro);
+            if (id.IsNull || id == mau) return null;
+            return TT_HkDoThu(db, tr, id, so, chon) ?? (so.ContainsKey("RongN") && !mau.IsNull ? TT_HkDoThu(db, tr, mau, so, chon) : null); // nhánh rộng: giữ block của người dùng, không dựng phụ kiện vát lớn
         }
 
         // ---------- chèn ----------
 
-        /// Chèn khối tại p (WCS, đơn vị bản vẽ), ghi dấu khoi = vai trò. Block thiếu tham số thì co giãn X, Y cho khít khung của mẫu. Không có block ⇒ null.
+        /// Khối có cả VaiTro và Net: định nghĩa tĩnh k.Ten dựng từ Net (mm, hệ trục của khối), đã có trong bản vẽ thì dùng lại. Dấu so = k.So, co = cỡ: phép bóc khối lượng đọc thay tham số block động.
+        static BlockReference TT_HkChenNet(Database db, Transaction tr, KhoiHk k, Point3d p, string lop, Dictionary<string, string> dau)
+        {
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead); ObjectId id;
+            if (bt.Has(k.Ten)) id = bt[k.Ten];
+            else
+            {
+                BlockTableRecord b = new BlockTableRecord { Name = k.Ten };
+                tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
+                id = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+                double c = 1000 * Math.Cos(k.Goc), s = 1000 * Math.Sin(k.Goc), l = k.Lat ? -1 : 1;
+                foreach (List<double[]> n in k.Net)
+                {
+                    Polyline pl = new Polyline();
+                    foreach (double[] d in n) { double x = d[0] - k.X, y = d[1] - k.Y; pl.AddVertexAt(pl.NumberOfVertices, new Point2d(x * c + y * s, l * (y * c - x * s)), l * d[2], 0, 0); }
+                    pl.LayerId = db.LayerZero; b.AppendEntity(pl); tr.AddNewlyCreatedDBObject(pl, true);
+                }
+            }
+            double f = 0.001 / HeSoMet(db);
+            BlockReference br = new BlockReference(p, id);
+            br.ScaleFactors = new Scale3d(f, k.Lat ? -f : f, f); br.Rotation = k.Goc;
+            dau["khoi"] = k.VaiTro; dau["so"] = string.Join(",", new List<string>(k.So.Keys).ConvertAll(x => x + "=" + SoVn.Inv(k.So[x], 1)).ToArray());
+            if (k.So.ContainsKey("Cao")) dau["co"] = Hk.VietCo((int)k.So["Rong"], (int)k.So["Cao"]);
+            TT_HkThem(db, tr, br, lop, dau);
+            return br;
+        }
+
+        /// Chèn khối tại p (WCS, đơn vị bản vẽ), ghi dấu khoi = vai trò. Khối có Net thì theo TT_HkChenNet. Block thiếu tham số thì co giãn X, Y cho khít khung của mẫu. Không có block ⇒ null.
         static BlockReference TT_HkChen(Database db, Transaction tr, KhoiHk k, Point3d p, string lop, Dictionary<string, string> dau)
         {
+            if (k.Net.Count > 0) return TT_HkChenNet(db, tr, k, p, lop, dau);
             ObjectId id = TT_HkBlock(db, tr, k.VaiTro), mau = TT_HkMau(db, tr, k.VaiTro);
             if (id.IsNull) return null;
             double f = 0.001 / HeSoMet(db), lat = k.Lat ? -1 : 1;

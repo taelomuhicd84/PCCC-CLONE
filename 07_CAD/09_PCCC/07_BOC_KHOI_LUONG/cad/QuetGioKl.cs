@@ -32,7 +32,7 @@ namespace TKPCCC
                 }
                 string ten = TenBlock(br, Bc.Tr), vt;
                 Dictionary<string, string> xd = TT_DocXData(br);
-                bool hk = TT_HkXd(xd, "sodo") == "hutkhoi";
+                bool ta = xd.ContainsKey("tamb"), hk = ta || TT_HkXd(xd, "sodo") == "hutkhoi"; // tamb: hình của thao tác tang_ap
                 if (!xd.TryGetValue("khoi", out vt) && !vaiTro.TryGetValue(ten, out vt)) vt = TT_HkXd(xd, "hk") == "mieng" ? "HK_MIENG" : TT_HkXd(xd, "hk") == "quat" ? "HK_QUAT" : "";
                 BlockGioKl g = vt == "" ? D.BlockGio.FirstOrDefault(x => x.Ten.Equals(ten, StringComparison.OrdinalIgnoreCase)) : null;
                 if (vt == "" && g == null) return hk; // nhãn, vòng nút của phép 13: không phải khối lượng
@@ -40,19 +40,19 @@ namespace TKPCCC
                 NguonMa nguon;
                 string ma = MaKhoi(br, Bc, out nguon);
                 if (ma != null && nguon != NguonMa.MayDoan && !ma.StartsWith("ONG_GIO_", StringComparison.Ordinal)) return false; // người dùng gán mã khác, hoặc bảo đừng đếm
-                if (nhan == 0) return true;
+                if (nhan == 0 || ta && vt == "HK_QUAT") return true; // tang_ap mượn khối quạt vẽ trục đứng: không phải quạt
 
                 Point3d p = br.Position.TransformBy(tf);
                 KhoiGioDo k = new KhoiGioDo { Handle = Bc.Goc.Handle.ToString(), Khu = TenKhu(Bc, p), X = p.X * M, Y = p.Y * M };
                 GioGom gom = new GioGom { K = k, D = Diem(br, tf, "", ten) };
                 double tl = Math.Abs(tf.GetScale());
-                Func<string, double> so = t => t == "" ? double.NaN : TT_HkDocSo(br, t, M) * tl;
+                Func<string, double> so = t => { if (t == "") return double.NaN; double x = TT_HkDocSo(br, t, M); return (double.IsNaN(x) ? SoGhi(xd, t) * Math.Abs(br.ScaleFactors.X) * M * 1000 : x) * tl; };
                 Func<double, int> tron = x => double.IsNaN(x) ? 0 : (int)Math.Round(x);
                 double dai = double.NaN;
                 if (hk)
                 {
-                    string he = xd.ContainsKey("hkphu") ? xd["hkphu"] : TT_HkXd(xd, "hkten"), bo = BoDau(he);
-                    k.He = bo.StartsWith("bk", StringComparison.Ordinal) || bo.Contains("bu khi") ? "bu" : "hut";
+                    string he = xd.ContainsKey("hkphu") ? xd["hkphu"] : TT_HkXd(xd, ta ? "tamb" : "hkten"), bo = BoDau(he);
+                    k.He = bo.StartsWith("bk", StringComparison.Ordinal) || bo.Contains("bu khi") ? "bu" : ta ? "tang_ap" : "hut";
                     if (xd.ContainsKey("nut")) gom.Nut = he + "|" + xd["nut"];
                 }
                 else { k.He = HeGio(nguon == NguonMa.GanTay ? ma : null, br); if (k.He == "") { choHe[gom] = g == null ? "" : g.Ma; lopGio[gom] = br.Layer; } }
@@ -96,10 +96,12 @@ namespace TKPCCC
                         case "HK_VAN": k.Kieu = KieuGio.Van; k.W1 = tron(so("Rong")); break;
                         default:
                             k.Kieu = vt == "HK_QUAT" ? KieuGio.Quat : KieuGio.Mieng;
+                            if (hk && vt == "HK_MIENG") k.Kem = "OBD"; // nhãn và bảng cột áp của phép 13 luôn là miệng + OBD
                             if (TT_HkCoKhoi(br, xd, M, out r, out c)) { k.W1 = (int)Math.Round(r * tl); k.H1 = (int)Math.Round(c * tl); }
                             break;
                     }
                 }
+                if (k.Kieu != KieuGio.Ong && xd.ContainsKey("so")) { double f = Math.Abs(br.ScaleFactors.X) * tl * M * 1000; k.MatBang = SoGhi(xd, "MatBang") * f * f; k.Vach = SoGhi(xd, "Vach") * f; }
                 int rt, ct; string eiTen;
                 if ((k.Kieu == KieuGio.Mieng || k.Kieu == KieuGio.Van) && k.H1 == 0 && Nd.CoGio(ten, out rt, out ct, out eiTen)) { k.W1 = rt; k.H1 = ct; k.Ei = eiTen; } // "GV400x200"
                 k.Dai = double.IsNaN(dai) ? 0 : dai / 1000;
@@ -107,6 +109,13 @@ namespace TKPCCC
                 gom.Truc = Truc(br, tf, k.Dai);
                 for (int i = 0; i < nhan; i++) Gio.Add(gom);
                 return true;
+            }
+
+            /// Số trong dấu so của khối dựng từ nét (TT_HkChenNet), mm; không có ⇒ NaN.
+            static double SoGhi(Dictionary<string, string> xd, string ten)
+            {
+                string s = TT_HkXd(xd, "so").Split(',').FirstOrDefault(x => x.StartsWith(ten + "=", StringComparison.Ordinal)); double v;
+                return s != null && double.TryParse(s.Substring(ten.Length + 1), NumberStyles.Float, CultureInfo.InvariantCulture, out v) ? v : double.NaN;
             }
 
             /// Hệ của ống gió theo mã gán cho block > mã gán cho layer > tên layer chắc chắn. "" = PhanHe xét sau khi đọc hết chữ.

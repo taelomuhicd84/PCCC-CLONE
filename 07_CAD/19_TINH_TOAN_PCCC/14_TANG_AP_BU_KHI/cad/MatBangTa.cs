@@ -469,8 +469,7 @@ namespace TKPCCC
                     foreach (KheTa s in lam)
                     {
                         double b = rong / 2000.0; double[][] kh = { s.Ra(0, -b), s.Ra(0, b), s.Ra(s.Day, b), s.Ra(s.Day, -b) };
-                        TT_TaNet(v, TT_TA_MIENG, true, kh);
-                        for (double y = -b; y < b - 0.03; y += 0.1) TT_TaNet(v, TT_TA_MIENG, false, new double[][] { s.Ra(0, y), s.Ra(s.Day, Math.Min(b, y + 0.07)) });
+                        TT_TaKhoi(v, PhuKienHk.Louver(s.X, s.Y, Math.Atan2(s.Ny, s.Nx), rong, cao, 1000 * s.Day), TT_TA_MIENG, kh);
                         for (int i = 0; i < (rong >= 800 ? 2 : 1); i++) TT_TaMuiTen(v, s, s.Day + 0.75, s.Day + 0.05, rong >= 800 ? (2 * i - 1) * b / 2 : 0, TT_TA_MIENG);
                         double[][] ca = { kh[0], kh[1], s.Ra(s.Day + 0.75, b), s.Ra(s.Day + 0.75, -b) }; TT_TaGiu(v, ca);
                         TT_TaNhan(v, TimChoTa.Hop(ca.ToList()), new List<string> { "LAM BÙ KHÍ " + Hk.VietCo(rong, cao), SoVn.Viet(q / lam.Count, 0) + " m³/h" }, true, false);
@@ -631,12 +630,12 @@ namespace TKPCCC
             List<ThamSo> ts = ThamSoHk.TaoMacDinh(); TT_HkDatO(Hk.Tim(ts, "HK_NVAN"), "0", NguonSo.Nhap); List<string> y0 = new List<string>(); double[] khung = null;
             foreach (KhoiHk x in PhuKienHk.Dung(ty, ts, null, y0, 0, true))
             {
-                foreach (List<double[]> n in x.Net)
+                if (x.VaiTro == "") foreach (List<double[]> n in x.Net)
                 {
                     TT_TaNet(v, x.Lop == Hk.LOP_NHAN ? TT_TA_NHAN : TT_TA_MIENG, false, n);
                     if (x.Lop == Hk.LOP_NHAN) khung = TimChoTa.Hop(n);
                 }
-                if (x.VaiTro != "" && x.VaiTro != "HK_QUAT") TT_TaKhoi(v, x, TT_TA_ONG, new double[][] { new double[] { x.X, x.Y }, new double[] { x.X + 0.1, x.Y } });
+                if (x.VaiTro != "" && x.VaiTro != "HK_QUAT") TT_TaKhoi(v, x, x.VaiTro == "LOUVER" ? TT_TA_MIENG : TT_TA_ONG, new double[][] { new double[] { x.X, x.Y }, new double[] { x.X + 0.1, x.Y } });
             }
             double cs = (h[0] - cx) / l0, sn = (h[1] - cy) / l0; KheTa gio = new KheTa { X = h[0], Y = h[1], Nx = cs, Ny = sn };
             foreach (int p in new int[] { -1, 1 }) TT_TaMuiTen(v, gio, 0.95, 0.2, p * k.Rong / 4000.0, TT_TA_MIENG);

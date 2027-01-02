@@ -297,6 +297,7 @@ Block động có đúng tên tham số như block mẫu thì đổi cỡ theo �
 ### 11.6 Hình trên mặt bằng
 - Ống hai nét, màu 6. `RỘNGxCAO EInn` nằm giữa lòng ống, xoay theo ống; đoạn dài ghi lặp; lòng hẹp hơn chữ thì đặt sát ngoài ống. Trên một dãy miệng, cứ hai miệng ống mới đổi một nấc cỡ, theo lưu lượng lớn nhất trong nấc (đề xuất từ bản vẽ mẫu).
 - Ống quá 4:1 ở cao 500 mà ô Cao ống lớn nhất chưa gõ thì máy nâng lên 600, rồi 700, kèm câu nhắc soát khoảng trống trên trần; hệ chỉ có kho, xưởng thì nâng tiếp tới 800, 1.000, 1.200, 1.500 (quy ước, không phải quy chuẩn), nhắc soát dầm mái và đường cầu trục. Đã gõ ô đó thì máy giữ số gõ, chỉ cảnh báo.
+- Miệng hút cách quạt từ 2,5 m khi trục ống còn chỗ (quy ước: đủ cho côn, nối mềm, thân quạt và 300 mm hở).
 - Hành lang hẹp: nhãn nằm trong lòng hành lang; không đủ chỗ thì đưa ra chỗ trống gần nhất kèm nét dẫn, gần quạt tường thì ra phía ngoài nhà.
 - Các đoạn thẳng hàng cùng cỡ, chỉ bị miệng hút cắt ra, chung một nhãn in; sửa nhãn đó là đổi cỡ cả khúc thẳng. Chỉ đổi một đoạn thì kéo bề rộng ống, hoặc sửa nhãn của đoạn đó ở layer `PCCC_TT_HK_SOAT`. Cạnh miệng: `SEAG <cỡ> + OBD`; các miệng sát nhau hơn bề dài nhãn thì chung nhãn, vd `4 x SEAG 400x400 + OBD`.
 - EI ống theo D.9 b: gara kín 60, còn lại trong khoang cháy 30, ống đứng 45. EI van theo D.9 c: gara 60, hút thẳng từ phòng 45, hành lang, sảnh 30. Ống ra ngoài khoang cháy (EI 120) máy không tự biết, phải chọn lại ô Giới hạn chịu lửa.
@@ -304,7 +305,9 @@ Block động có đúng tên tham số như block mẫu thì đổi cỡ theo �
 - Trục đứng: chữ nhật đỏ, nét dẫn `TRỤC ĐỨNG <cỡ>` kèm tên hệ; van MFD sát trục, theo cỡ ống ngang. Cỡ trục chọn gần vuông, cạnh bội 50, không theo cao ống trên trần. Muốn kéo quạt dọc ống thì bật layer `PCCC_TT_HK_SOAT`, kéo ô ký hiệu ở tường.
 - Chuỗi kích thước từ mặt tường (ranh vùng) qua tim từng miệng thẳng hàng, nằm bên không có ống nhánh.
 - Phòng chia vùng khói: ranh nét đứt và chữ `VÙNG KHÓI K1 2.556 m²` ở layer `PCCC_TT_HK_RANH`, in được.
-- Chỗ nối góc vuông mà hai phụ kiện quá sát nhau: máy vẽ hộp nối bằng nét, các ống dừng ở mép nhau, không có block phụ kiện nên bộ bóc khối lượng không đếm chỗ này.
+- Chỗ nối góc vuông mà hai phụ kiện quá sát nhau: máy vẽ hộp nối, các ống dừng ở mép nhau. Hộp là khối `HK_HOP_…`, bộ bóc đếm như phụ kiện cùng số ngả (hai ngả: co; ba ngả: tê, chạc; bốn ngả: chữ thập), m² theo đúng hình hộp.
+- Vát cổ nhánh của tê, chữ thập, chạc: 0,25 × rộng nhánh, tối thiểu 100 mm (đề xuất). Nhánh tới 400 mm dùng block mẫu; rộng hơn thì máy dựng khối `HK_TE_VAT_…`; block mẫu không có tham số vát nên kéo cỡ tại chỗ không được, sửa nhãn cỡ rồi chạy lại. Hết chỗ thì về vát 100. Đã thay block riêng thì giữ block riêng.
+- Louver, lam ngoài trời là khối `HK_LOUVER_<cỡ>_<dày>`, rộng đúng theo ống, bóc ra mã `LOUVER`. Mỗi miệng suy ra một van OBD.
 - Chỗ nối ống góc lẻ không có hình khớp: máy không vẽ phụ kiện, khoanh vòng ở layer không in và ghi toạ độ ở Lưu ý.
 - Không in: tim ống (`PCCC_TT_HK_TUYEN`), ranh vùng (`PCCC_TT_HK_VUNG`), số nút, m³/h từng đoạn, tên vùng (`PCCC_TT_HK_SOAT`).
 - Phòng đã xét là không phải hút: ghi lý do ngay trong phòng. Lý do còn phải xem lại (công năng, số tầng) thì ghi ở layer không in. Phòng hẹp không vừa chữ thì kể ở Lưu ý.

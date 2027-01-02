@@ -25,6 +25,7 @@ namespace TKPCCC.KhoiLuong
             if (k.W1 <= 0 || ThieuCao(k)) return 0;
             int h = Math.Max(Math.Max(k.H1, k.H4), Math.Max(k.H2, k.H3)); // hai phía khác cao: lấy cao lớn (quy ước), riêng côn tính đúng hai cao
             double w1 = k.W1, w2 = k.W2 > 0 ? k.W2 : k.W1;
+            if (k.MatBang > 0 && h > 0) return (2 * k.MatBang + h * k.Vach) / 1e6;
             double s = 0;
             switch (k.Kieu)
             {
@@ -127,6 +128,7 @@ namespace TKPCCC.KhoiLuong
             if (k.Kieu == KieuGio.Thap && k.W4 > 0 && k.W4 != k.W1) s += " ra " + Co(k.W4, k.H4, thieu);
             string ei = (k.Ei ?? "").Trim(); int so;
             if (ei != "" && k.Kieu != KieuGio.Mieng) s = (s + " " + (int.TryParse(ei, out so) ? "EI" + so : ei)).Trim();
+            if (k.Kem != "") s += " + " + k.Kem;
             if (k.Kieu == KieuGio.Co && Math.Abs(Goc(k) - 90) > 5) s += " góc " + Math.Round(Goc(k)) + "°";
             return s;
         }

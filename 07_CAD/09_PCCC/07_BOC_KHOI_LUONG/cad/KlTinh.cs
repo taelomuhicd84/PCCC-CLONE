@@ -218,7 +218,7 @@ namespace TKPCCC.KhoiLuong
                 if (q.CanCo != "" && !do_.Any(r => d.ThuocNhom(r.Ma, q.CanCo))) return;
                 List<Phan> nguon = (from t in q.Tu
                                     from r in dong
-                                    where d.ThuocNhom(r.Ma, t.Key) && r.Dung > 0 && (!suyRa.Contains(r) || t.Key == "nhom:ong_luon") && (q.TuMuc == "" || q.TuMuc == "=" || r.Muc == q.TuMuc)
+                                    where d.ThuocNhom(r.Ma, t.Key) && r.Dung > 0 && (!suyRa.Contains(r) || t.Key == "nhom:ong_luon") && (q.TuMuc == "" || q.TuMuc == "=" || r.Muc == q.TuMuc) && r.QuyCach.Contains(q.Chu)
                                     select new Phan { R = r, Hs = t.Value, Nhan = SoCuon(q, r) }).ToList();
                 if (q.Soat) { Soat(q, nguon, do_); return; }
                 VatTuKl v = d.Tim(q.Ra);

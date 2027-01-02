@@ -197,6 +197,7 @@ namespace TKPCCC.KhoiLuong
         public string MucRa = "";                   // mục của dòng ra; "" = mục của mã ra, "=" = cùng mục với nguồn
         public double CoThi; public string Nhan = "", Chia = "";
         public string Thay = "";                    // đã có mã này (hoặc "nhom:…") trên bản vẽ, ở mục nào cũng tính: hàng đếm cái thì thôi, hàng mét thì trừ phần đã đo; "" = Ra
+        public string Chu = "";                     // chỉ lấy nguồn mà quy cách có chữ này ("OBD")
         public string CanCo = "";                   // bản vẽ phải có mã này (hoặc "nhom:…") thì mới áp
         public bool Soat;                           // không ra dòng, chỉ so số đếm với số suy ra rồi cảnh báo khi lệch
         public bool Bat = true;
@@ -235,6 +236,7 @@ namespace TKPCCC.KhoiLuong
         public int W1, H1, W2, H2, W3, H3, W4, H4;
         public double Dai, GocDo = 90, BanKinh;     // m; độ; m (co: bán kính trong)
         public double X, Y; public bool ThieuCo;    // ThieuCo: không đọc được đủ cỡ, m² là ước
+        public double MatBang, Vach; public string Kem = ""; // phụ kiện dựng từ nét: diện tích mặt bằng mm², dài vách mm, 0 = theo hình block mẫu; Kem: món đi kèm ghi vào quy cách miệng ("OBD")
     }
 
     // ===== Hợp đồng giữa các file (chữ ký phải giữ đúng) =====

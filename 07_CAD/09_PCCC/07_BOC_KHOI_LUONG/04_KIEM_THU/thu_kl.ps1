@@ -106,6 +106,11 @@ $hk = 'sodo=hutkhoi;hkphu=HK-1'
   "$g|HK_VAN|HK_VAN|29000|11000|PCCC_TT_HK_VAN|Rong=400;Loai=MFD|$hk;khoi=HK_VAN;nut=1",
   "$g|HK_MIENG|HK_MIENG|35000|11000|PCCC_TT_HK_MIENG|Rong=500;Cao=500|sodo=hutkhoi;hk=mieng;hkten=HK-1;khoi=HK_MIENG;co=500x500",
   "$g|HK_QUAT|HK_QUAT|38000|11000|PCCC_TT_HK_MIENG|Rong=400;Cao=200|sodo=hutkhoi;hk=quat;hkten=HK-1;khoi=HK_QUAT;co=400x200",
+  # khoi dung tu net: louver, te co vat lon (kich thuoc o dau so); khoi quat cua tang_ap la truc dung, khong phai quat
+  "$g|HK_ONG|HK_LOUVER_600x300_100|20000|11000|PCCC_TT_HK_MIENG||$hk;khoi=LOUVER;co=600x300;so=Rong=600,Cao=300",
+  "$g|HK_ONG|HK_TE_VAT_800x800x600|22000|11000|PCCC_TT_HK_ONG||$hk;khoi=HK_TE;nut=2;so=Rong1=800,Rong2=800,RongN=600,MatBang=1000000,Vach=2000",
+  "||800x400|22000|11600|PCCC_TT_HK_NHAN||$hk;nut=2;co=800x400",
+  "$g|HK_QUAT|HK_QUAT|24000|11000|PCCC_TT_HK_VAN|Rong=400;Cao=200|tamb=Buong thang;khoi=HK_QUAT",
   "$g|HK_ONG|duct1110|5000|2000|MVAC-EXH DUCT|Rong=600;Dai=2505|",
   "$g|HK_ONG|duct1110|7505|2000|MVAC-EXH DUCT|Rong=600;Dai=1000|",
   "||600x300 EI30|6500|2500|MVAC-TEXT||",
@@ -231,6 +236,10 @@ So $k1 'QUAT_TANG_AP' 1 0 'dem'
 So $k1 'QUAT_HUT_KHOI' 1 0 'HK_QUAT'
 So $k1 'NOI_MEM_GIO' 4 0 'suy ra 2 quat x 2'
 So $k1 'MIENG_HUT' 1 0 'HK_MIENG'
+So $k1 'VAN_OBD' 1 0 'suy ra tu mieng co chu OBD'
+So $k1 'LOUVER' 1 0 'khoi dung tu net, dau khoi=LOUVER' 'dung' '600x300'
+So $k1 'GIO_TE' 1 0 'khoi dung tu net, dau khoi=HK_TE'
+So $k1 'GIO_TE' 2.8 0.001 '2 x 1 + 0,4 x 2' 'm2'
 So $k1 'VAN_MFD' 1 0 'HK_VAN trang thai MFD'
 So $k1 'ONG_GIO_HK' 5 0.01 'HK_ONG Dai 5000' 'dung' '400x200'
 So $k1 'ONG_GIO_HK' 6 0.01 '2 x (0,4 + 0,2) x 5' 'm2' '400x200'

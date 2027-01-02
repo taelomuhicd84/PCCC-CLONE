@@ -47,6 +47,9 @@ namespace TKPCCC.TinhToan
             k.So("thập 400 ra 600 nhánh 300", KlOngGio.M2(th), 1.084853, 1e-6);
             // chạc chung 600, nhánh 400, cao 300. Mặt bằng 400 × 900 + 2 × (100 × 300 + 5000 + 50 × 300) = 460000; vách 900 + 2 × (50 + 141,421 + 50) = 1382,843: 920000 + 414853
             k.So("chạc 600 nhánh 400", KlOngGio.M2(K(KieuGio.Chac, 600, 300, 400, 300)), 1.334853, 1e-6);
+            // khối dựng từ nét: 2 x mặt bằng + cao x vách. Chạc 600 nhánh 500 vát 125, cao 300: 2 x 595625 + 300 x 1503,553 = 1642316
+            KhoiGio net = K(KieuGio.Chac, 600, 300, 500, 300); net.MatBang = 595625; net.Vach = 1503.553;
+            k.So("chạc vát lớn theo mặt bằng, vách ghi sẵn", KlOngGio.M2(net), 1.642316, 1e-6);
             k.So("van không có m²", KlOngGio.M2(K(KieuGio.Van, 400, 200, 0, 0)), 0, 1e-9);
 
             BoDuLieu d = Thu07_DuLieu.Mau(""); List<string> cb = new List<string>();
@@ -62,6 +65,13 @@ namespace TKPCCC.TinhToan
                 "VAN_MFD VAN_OBD VAN_VCD VAN_FD VAN_GIO_1C VAN_XA_AP TIEU_AM");
             k.Chu("mã phụ kiện", string.Join(" ", new[] { KieuGio.Co, KieuGio.Te, KieuGio.Thap, KieuGio.Chac, KieuGio.Con, KieuGio.NoiMem }.Select(g => ma(g, "hut", "")).ToArray()), "GIO_CO GIO_TE GIO_THAP GIO_CHAC GIO_CON NOI_MEM_GIO");
             k.Dung("mọi mã trả ra có trong danh mục", new[] { "NOI_MEM_GIO", "GIO_CHAC", "MIENG_BU", "QUAT_BU_KHI", "ONG_GIO_TA" }.All(x => d.Tim(x) != null));
+            // miệng có chữ OBD: suy ra OBD; miệng khác thì không; bản vẽ đã có van OBD vẽ riêng thì theo số đếm
+            KhoiGio mi = K(KieuGio.Mieng, 500, 300, 0, 0), lv = K(KieuGio.Mieng, 600, 300, 0, 0); mi.Kem = "OBD"; lv.VaiTro = "LOUVER";
+            List<Mon> mk = KlOngGio.RaMon(new[] { mi, mi, K(KieuGio.Mieng, 400, 300, 0, 0), lv }, d, cb);
+            k.Chu("miệng + OBD, louver: mã và quy cách", string.Join(" | ", mk.Select(x => x.Ma + " " + x.QuyCach).ToArray()), "MIENG_HUT 500x300 + OBD | MIENG_HUT 500x300 + OBD | MIENG_HUT 400x300 | LOUVER 600x300");
+            Func<List<Mon>, double> obd = ds => KlTinh.Gop(ds, new List<ThemKl>(), new List<KhuKl>(), d, new TuyChonKl(), new List<string>()).Where(r => r.Ma == "VAN_OBD").Sum(r => r.Dung);
+            k.So("hai miệng có chữ OBD ra hai OBD", obd(mk), 2, 0);
+            k.So("đã vẽ riêng một OBD thì lấy số đếm", obd(mk.Concat(new[] { new Mon { Ma = "VAN_OBD", Sl = 1 } }).ToList()), 1, 0);
             k.Dung("đủ cỡ, đủ hệ: không cảnh báo", cb.Count == 0, string.Join(" / ", cb.ToArray()));
 
             o.Ei = "EI30"; o.X = 5; o.Khu = "Tầng 1"; Mon m = KlOngGio.RaMon(new[] { o }, d, cb)[0];

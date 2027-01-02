@@ -141,15 +141,16 @@ namespace TKPCCC.TinhToan.HutKhoi
         public int SoTam() { return Dong == null ? 0 : Dong.FindAll(delegate(DongCotAp d) { return d.Tam; }).Count; }
     }
 
-    /// Một khối phải vẽ (ống, phụ kiện, miệng, van, quạt). VaiTro = tên block mẫu trong ONG_GIO.dwg; rỗng ⇒ vẽ Net bằng nét thường.
+    /// Một khối phải vẽ (ống, phụ kiện, miệng, van, quạt). VaiTro = tên block mẫu trong ONG_GIO.dwg; rỗng ⇒ vẽ Net bằng nét thường; có cả VaiTro và Net ⇒ khối dựng từ Net (louver, hộp nối, phụ kiện vát lớn), tên định nghĩa = Ten.
     public class KhoiHk
     {
-        public string VaiTro = "";
+        public string VaiTro = "", Ten = "";
+        public double Vat;                                              // tê, chữ thập, chạc: cạnh vát ở cổ nhánh, mm; 0 = vát của block mẫu
         public double X, Y, Goc;                                        // gốc block (nút của tim ống), m cục bộ; Goc rad, +X của block theo chiều khí
         public bool Lat;                                                // lật qua trục X của block (rẽ phải)
         public int Nut = -1;                                            // đoạn hoặc nút sinh ra khối, chỉ số trong TuyenHk.Nut
         public double Giua;                                             // HK_ONG: từ gốc block tới giữa ĐOẠN tim, dọc +X, m; ống lùi quá miệng nên giữa block có thể nằm ở đoạn kề
-        public Dictionary<string, double> So = new Dictionary<string, double>();        // tham số của block, mm
+        public Dictionary<string, double> So = new Dictionary<string, double>();        // tham số của block, mm; khối dựng từ Net có thêm MatBang (mm²), Vach (mm dài vách, trừ miệng nối) để bóc m² tôn
         public Dictionary<string, string> Chon = new Dictionary<string, string>();      // trạng thái nhìn thấy
         public string Lop = Hk.LOP_ONG;                                 // layer của Net
         public List<List<double[]>> Net = new List<List<double[]>>();   // {x, y, bulge}, m cục bộ

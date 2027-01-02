@@ -65,7 +65,7 @@ namespace TKPCCC.KhoiLuong
             }
             foreach (Dictionary<string, object> o in Ds(k, "quy_tac"))
             {
-                QuyTacKl q = new QuyTacKl { Ma = S(o, "ma"), Ra = S(o, "ra"), DienGiai = S(o, "dien_giai"), CanCu = S(o, "can_cu"), TuMuc = S(o, "tu_muc"), MucRa = S(o, "muc_ra"),
+                QuyTacKl q = new QuyTacKl { Ma = S(o, "ma"), Ra = S(o, "ra"), DienGiai = S(o, "dien_giai"), CanCu = S(o, "can_cu"), TuMuc = S(o, "tu_muc"), Chu = S(o, "chu"), MucRa = S(o, "muc_ra"),
                     CoThi = N(o, "co_thi", 0), Nhan = S(o, "nhan"), Chia = S(o, "chia"), Thay = S(o, "thay"), CanCo = S(o, "can_co"), Soat = B(o, "soat", false), Bat = B(o, "bat", true) };
                 foreach (KeyValuePair<string, object> t in Tu(o, "tu")) q.Tu[t.Key] = Convert.ToDouble(t.Value, CultureInfo.InvariantCulture);
                 d.QuyTac.Add(q);
