@@ -58,7 +58,7 @@ public class Thu10_TrinhBay
     static BangKq Bang(KetQuaMang kq, int i) { return kq.So.Bang.Find(delegate(BangKq b) { return b.Ten == TrinhBayTl.BANG_HO_SO[i]; }); }
     static string Cot(BangKq b, int c, string noi) { List<string> l = new List<string>(); foreach (string[] h in b.Hang) if (h.Length > c && (c > 0 || h[c] != "") && h.Length == b.Cot.Length) l.Add(h[c]); return string.Join(noi, l.ToArray()); }
     static string Het(BangKq b) { List<string> l = new List<string>(); foreach (string[] h in b.Hang) l.Add(string.Join("|", h)); return string.Join("\n", l.ToArray()); }
-    static string Chu(KetQuaMang kq) { return string.Join("\n", kq.So.Bang.ConvertAll(delegate(BangKq b) { return Het(b); }).ToArray()) + string.Join("\n", kq.So.Buoc.ConvertAll(delegate(BuocTinh b) { return b.CongThuc + "|" + b.ThaySo + "|" + b.CanCu; }).ToArray()); }
+    static string DongQ1(KetQuaMang kq) { return string.Join("\n", new List<string>((string.Join("\n", kq.So.Bang.ConvertAll(x => Het(x)).ToArray()) + "\n" + string.Join("\n", kq.So.Buoc.ConvertAll(x => x.CongThuc + "|" + x.ThaySo + "|" + x.CanCu).ToArray())).Split('\n')).FindAll(x => x.Contains("q1")).ToArray()); }
     static string Gia(BangKq b, string ky) { foreach (string[] h in b.Hang) if (h[1] == ky) return h[2]; return ""; }
     static double So(string s) { return double.Parse(s.Replace(".", "").Replace(',', '.'), CultureInfo.InvariantCulture); }
     static double SauBang(string s, string ten) { foreach (string x in s.Split('\n')) if (x.StartsWith(ten + " = ")) return So(x.Substring(ten.Length + 3)); return double.NaN; }
@@ -125,8 +125,8 @@ public class Thu10_TrinhBay
         dv.Q1 = So(so.Groups[1].Value); PhepKiem b = Tinh(q, dv, out m).So.Kiem.Find(x => x.Ten.StartsWith("K7 "));
         k.Dung("TB K7 nhập q1 ấy ⇒ đạt", b.Muc == MucDat.Dat && !b.GiaTri.Contains("nhập q1"), b.GiaTri);
         // q1 do máy nâng: thuyết minh không được ghi là người thiết kế chọn
-        string tay = Chu(Tinh(q, dv, out m)); dv.Q1May = true; string may = Chu(Tinh(q, dv, out m));
-        k.Dung("TB q1 máy nâng ghi đúng nguồn, q1 nhập tay giữ câu cũ", tay.Contains("Người thiết kế chọn") && tay.Contains("người dùng nhập") && !may.Contains("Người thiết kế chọn") && !may.Contains("người dùng nhập") && !may.Contains("q1 nhập") && may.Contains("Áp suất tối thiểu 0,1 MPa của đầu phun"), may.Length + "");
+        string tay = DongQ1(Tinh(q, dv, out m)); dv.Q1May = true; string may = DongQ1(Tinh(q, dv, out m));
+        k.Dung("TB q1 máy nâng ghi đúng nguồn, q1 nhập tay giữ câu cũ", tay.Contains("Người thiết kế chọn") && tay.Contains("người dùng nhập") && !may.Contains("Người thiết kế chọn") && !may.Contains("người dùng nhập") && !may.Contains("q1 nhập") && may.Contains("Áp suất tối thiểu 0,1 MPa của đầu phun"), may);
     }
 
     // trục cấp vào vòng, tủ họng chung mạch gần nguồn
