@@ -95,6 +95,8 @@ namespace TKPCCC
             double caoIn = PhienThuyLuc.SoThamSo("TL_SD_CAO_CHU", 2.5);
             // DASHED (12,7 mm) quá thưa so với chữ: một phần tư; bù LTSCALE
             double tlNet = 0.25 * caoChu / (caoIn > 0 ? caoIn : 2.5) / Math.Max(1e-9, db.Ltscale);
+            LinetypeTable blt = (LinetypeTable)tr.GetObject(db.LinetypeTableId, OpenMode.ForRead);
+            if (blt.Has("DASHED")) { double dai = ((LinetypeTableRecord)tr.GetObject(blt["DASHED"], OpenMode.ForRead)).PatternLength; if (dai > 0) tlNet *= 19.05 / dai; } // bản vẽ có sẵn DASHED theo inch (0,75): không bù thì in ra thành nét liền
 
             List<Entity> ds = new List<Entity>();
             foreach (NetPhang n in hinh.Net)

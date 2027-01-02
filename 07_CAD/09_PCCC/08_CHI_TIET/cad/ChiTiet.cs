@@ -79,7 +79,11 @@ namespace TKPCCC
             foreach (KeyValuePair<string, HinhPhang> t in to) { double[] b = t.Value.Hop(); hop.Add(new[] { x, p0.Y, x + b[2] * u, p0.Y + b[3] * u }); x += (b[2] + CT_KHE) * u; }
             double[] hv = { p0.X, p0.Y, hop[hop.Count - 1][2], hop.Max(h => h[3]) }, dm = CcDeSoDo(g, hv, khoa);
             if (dm != null) throw new System.Exception("tờ (" + CcChuHop(g, hv) + ") đè sơ đồ, bảng tính đã vẽ (" + CcChuHop(g, dm) + "): đặt \"p\" ở [" + CcTron(dm[2] + CT_KHE * u - g.Gx) + "," + CcTron(p0.Y - g.Gy) + "]");
-            int de = CcDemDe(g, hv, khoa); if (de > 0) bao.Add("Tờ (" + CcChuHop(g, hv) + ") đè lên " + de + " đối tượng có sẵn: đổi \"p\".");
+            int de = CcDemDe(g, hv, khoa); if (de > 0)
+            {
+                double phai = g.Ms.Cast<ObjectId>().Select(id => g.Tr.GetObject(id, OpenMode.ForRead) as Entity).Where(e => e != null).Select(HopBao).Where(b => b.HasValue).Max(b => b.Value.MaxPoint.X);
+                bao.Add("Tờ (" + CcChuHop(g, hv) + ") đè lên " + de + " đối tượng có sẵn; chỗ trống bên phải bản vẽ: \"p\":[" + CcTron(phai + CT_KHE * u - g.Gx) + "," + CcTron(p0.Y - g.Gy) + "].");
+            }
             Dictionary<string, string> dau = new Dictionary<string, string> { { "sodo", "phang" }, { "phang", khoa } }; List<object> ra = new List<object>();
             using (Transaction tr = g.Db.TransactionManager.StartTransaction())
             {
@@ -129,7 +133,7 @@ namespace TKPCCC
                 for (int i = 0; i < n; i++)
                 {
                     string ten = "GHI CHÚ HỆ THỐNG " + Convert.ToString(g.Dm.he[dong[0]]).ToUpper(CultureInfo.GetCultureInfo("vi-VN")) + (n > 1 ? " (" + (i + 1) + "/" + n + ")" : ""); ButCt b = new ButCt(); b.Goc(0, 0);
-                    b.KinGiay(ButCt.KHUNG, 0, 0, CT_RONG, 0, CT_RONG, CT_CAO, 0, CT_CAO); b.ChuGiay(CT_RONG / 2, CT_CAO - 10, ten, 4, 0); b.NetGiay(ButCt.KHUNG, CT_RONG / 2, LE, CT_RONG / 2, CT_CAO - DAU);
+                    b.KinGiay(ButCt.KHUNG, 0, 0, CT_RONG, 0, CT_RONG, CT_CAO, 0, CT_CAO); b.ChuGiay(CT_RONG / 2, CT_CAO - 10, ten, 4, 0); if (cs.Count > 2 * i + 1) b.NetGiay(ButCt.KHUNG, CT_RONG / 2, LE, CT_RONG / 2, CT_CAO - DAU);
                     to.Add(new KeyValuePair<string, HinhPhang>(ten, b.H)); cot.Add(cs.Skip(2 * i).Take(2).ToList());
                 }
             }
