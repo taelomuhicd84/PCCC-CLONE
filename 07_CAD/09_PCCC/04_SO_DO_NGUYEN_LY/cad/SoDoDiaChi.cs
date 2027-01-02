@@ -474,7 +474,8 @@ namespace TKPCCC
                 Chu(xg0 + 1800, yg, v.ten.ToUpperInvariant(), 180, AttachmentPoint.MiddleLeft, lChu);
                 yg -= 380;
             }
-            foreach (string s in ghi) { Chu(xg0, yg, s.Trim(), 180, AttachmentPoint.MiddleLeft, lChu); yg -= 380; }
+            double xGhi = xg0; // mép phải dòng ghi chú dài nhất
+            foreach (string s in ghi) { xGhi = Math.Max(xGhi, xg0 + Chu(xg0, yg, s.Trim(), 180, AttachmentPoint.MiddleLeft, lChu).ActualWidth / U); yg -= 380; }
             Chu(xF / 2, -700, tieuDe, 500, AttachmentPoint.TopCenter, lChu);
 
             List<KeyValuePair<object, string>> muc = new List<KeyValuePair<object, string>>(); // ký hiệu: VatTu, NgoaiDc, "hop"; mô tả
@@ -496,7 +497,7 @@ namespace TKPCCC
             Muc(ttin);
             if (nguonPhu > 0) Muc(psu);
 
-            double xb = xF + 900, rh = 620, x1 = xb + 700, x2 = x1 + 1500, x3 = x2 + 5400, yb = Math.Max(y[tang.Count], rh * (muc.Count + 2)), yc = yb - rh * (muc.Count + 2);
+            double xb = Math.Max(xF + 900, xGhi + 600), rh = 620, x1 = xb + 700, x2 = x1 + 1500, x3 = x2 + 5400, yb = Math.Max(y[tang.Count], rh * (muc.Count + 2)), yc = yb - rh * (muc.Count + 2);
             for (int i = 0; i <= muc.Count + 2; i++) Net(lChu, new[] { xb, yb - rh * i, x3, yb - rh * i });
             Net(lChu, new[] { xb, yb, xb, yc }); Net(lChu, new[] { x3, yb, x3, yc });
             Net(lChu, new[] { x1, yb - rh, x1, yc }); Net(lChu, new[] { x2, yb - rh, x2, yc });

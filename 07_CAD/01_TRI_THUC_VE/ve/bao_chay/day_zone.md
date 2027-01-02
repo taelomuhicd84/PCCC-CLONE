@@ -38,10 +38,15 @@ nửa trái vẽ hệ địa chỉ, nửa phải vẽ hệ thường. Lệnh v�
 - Dây chỉ né chỗ nằm ngoài mọi `PCCC_VUNG` (lõi thang, WC); tường giữa hai phòng kề nhau vẫn đi xuyên.
 - Không nối thiết bị nằm trong block lồng (phòng mẫu, XREF) và thiết bị trên layer tắt hoặc đóng băng: trả lý do, không lặng lẽ bỏ qua.
 - Gọi `day_bc` lại thì thay trọn mạch cũ do plugin vẽ. Dây, điện trở cuối vẽ tay thì báo handle chứ không tự xoá.
+- Nhiều CM, R2ML: một đường nguồn chung từ tủ, rẽ T vào từng module có chuông.
+- Điện trở cuối đi thẳng thêm 0,5 m; ra ngoài `PCCC_VUNG` hoặc đè thiết bị khác thì rẽ trái, phải; hết hướng thì giữ chỗ cũ và cảnh báo kèm toạ độ.
+- Mỗi thiết bị thường về ZM gần nhất. ZM không có thiết bị, ZM quá `toi_da_zm` (`03_DU_LIEU/so_do_dia_chi.json`) thì chỉ cảnh báo, không tự chia lại.
+- Ký hiệu cắt mép `hop`, khối không mã cạnh trên 3 m (tên bản vẽ, khung tên), hộp `BC_HOP_MODULE`: không nối, báo ở `khong_noi`.
 - Chỗ chưa làm: các đường khác layer có thể chồng lên nhau trên cùng một đoạn (chưa dời song song).
-  Mạch vòng đi theo đường ngắn, không bám chu vi phòng như mẫu.
+  Mạch vòng đi theo đường ngắn, không bám chu vi phòng như mẫu; thiết bị thẳng hàng với tủ thì đoạn về trùng đoạn đi, nhìn như một nét (số mét vẫn đủ hai chiều).
+  Nhà vẽ xoay so với trục X, Y: dây vẫn đi theo X, Y nên gãy bậc và dài hơn; muốn gọn thì xoay mặt bằng về thẳng trước.
 
-## Luật người dùng chỉnh trên bản vẽ (19/11 Quyết Thắng, 20/11)
+## Luật người dùng chỉnh trên bản vẽ (19/11 một công trình thật, 20/11)
 - Dây báo cháy chỉ đi thẳng theo X và Y, không xiên. Riêng dây đầu báo -> đèn báo phòng được xiên (`tuyen` `tia`).
   Dây zone: `day_bc` (mỗi zone một thao tác) đã đi đúng vậy. Phải tự lập đường thì rắn bò rồi vẽ bằng `ong` `ma`:"DAY_BC" với điểm gấp khúc vuông góc (thêm điểm góc khi hai thiết bị lệch cả x lẫn y; lệch vài chục mm thì một đoạn ngắn).
   Thứ tự hàng sao cho dây không đi lại trên chính nó, không cắt nhau. `tuyen` `noi_tiep` nối thẳng điểm–điểm nên còn đoạn chéo (chưa có tuỳ chọn vuông góc).
@@ -50,7 +55,7 @@ nửa trái vẽ hệ địa chỉ, nửa phải vẽ hệ thường. Lệnh v�
 - Không kéo dây về tủ TTBC trên mặt bằng: đầu zone chỉ kéo một đoạn ngắn (~2 m) ra khỏi công trình rồi ghi "VỀ ZONE n TỦ TTBC". Chỉ khi bóc khối lượng mới kéo đủ về tủ
   (vẫn kẹp tường, X/Y, không chim bay).
 - Đầu ra zone (mũi tên "ZONE n") đặt ở mép zone hướng về tủ / về trục dây chung: chọn điểm của zone gần tủ nhất (cửa, tường phía tủ). Đầu ra xa tủ thì dây về tủ dài gấp đôi (19/11).
-- Vị trí điện trở cuối: người dùng 16/11 và 20/11 "điện trở cuối đặt ở vị trí XA tủ TTBC để tiết kiệm dây". Bản mẫu "TK PCCC XƯỞNG TIÊU LIÊN THÀNH FINAL.dwg" (19/11) lại đi
+- Vị trí điện trở cuối: người dùng 16/11 và 20/11 "điện trở cuối đặt ở vị trí XA tủ TTBC để tiết kiệm dây". Bản vẽ mẫu của một nhà xưởng (19/11) lại đi
   tuyến chữ U (ra qua nửa thiết bị, quay về qua nửa còn lại) và đặt điện trở cuối ngay cạnh đầu ra. Hai cách này đang được đối chiếu trên các khung mẫu
   `TESTBCHAY_20_11` (VIỆC 20/11 (2) mục 4); chưa chốt thì theo lời mới nhất (20/11): đầu ra gần tủ, điện trở cuối ở thiết bị xa tủ nhất.
 - Lời nhắn Bot chat gắn với bản vẽ mẫu thì chỉ đọc; không gửi gói vẽ của dự án khác vào bản mẫu (19/11 đã lỡ vẽ 12 nét vào bản mẫu).
