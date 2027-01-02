@@ -108,7 +108,7 @@ $os2 = DocKq 'os2'; $osT1 = $os2.doc[0]; $osT2 = $os2.doc[1]
 Kiem ($os2.ok -and $osT1.dau_phun -eq 120 -and $osT2.dau_phun -eq 29 -and (OsGan $osT1.ong_m ((OsM $osXo) / 1000) 0.5) -and (OsGan $osT2.ong_m ((OsM $osHo2) / 1000) 0.5) -and "$($osT1.canh_bao) $($osT2.canh_bao)" -notmatch 'n\u1ed1i \u1ed1ng|T\u1ef1 n\u1ed1i|ch\u1eef DN') "so_do_chua_chay doc du mang, khong dut noi, chu DN dung ong ($($osT1.canh_bao) $($osT2.canh_bao))"
 # --- goi lai ---
 $os3 = DocKq 'os3'; $osD3 = @(OsDoc 'osd3'); $osX3 = OsKhung $osD3 0 @(-3000, -1000, 37000, 31000); $osX4 = OsKhung $osD3 0 @(-3000, -1000, 37000, 31000) 100000
-Kiem ($os3.ok -and $os3.tuyen[0].thay -gt 0 -and (OsOng $osX3).Count -eq $osXo.Count + 1 -and @(OsOng $osX3 'PCCC_ONG_DN50').Count -eq 1 -and (OsOng $osX4).Count -eq $osXo.Count -and @($osX4).Count -eq @($osX).Count -and @($osX3 | Where-Object loai -eq 'MTEXT').Count -le @($osX | Where-Object loai -eq 'MTEXT').Count + 2) 'goi lai: thay tron mang cu, giu ong ve tay va tang chep sang cho khac'
+Kiem ($os3.ok -and $os3.tuyen[0].thay -gt 0 -and (OsOng $osX3).Count -eq $osXo.Count + 2 -and @(OsOng $osX3 'PCCC_ONG_DN50').Count -eq 2 -and (OsOng $osX4).Count -eq $osXo.Count -and @($osX4).Count -eq @($osX).Count -and @($osX3 | Where-Object loai -eq 'MTEXT').Count -le @($osX | Where-Object loai -eq 'MTEXT').Count + 2) 'goi lai: thay tron mang cu, giu ong ve tay, ong xa cua cum_van va tang chep sang cho khac'
 Kiem ("$($os3.tuyen[0].canh_bao)" -match '\u1ed1ng c\u00f3 s\u1eb5n') 'ong ve tay cat ong moi: co canh bao'
 Kiem ("$($os3.tuyen[0].canh_bao)" -match 'hong_nuoc.*cum_van' -and "$($osK[0].canh_bao)" -notmatch 'cum_van') 'goi lai khi da co cum van: nhac goi lai hong_nuoc, cum_van; chua co van thi khong nhac'
 # --- sai dau vao ---
@@ -161,7 +161,7 @@ Kiem ($osB6[0].vong -eq 1 -and (@($osB6[0].ong_chinh | ForEach-Object { if ([Mat
 Kiem ($osB6[1].vong -eq 1 -and $osB6[1].chua_noi.Count -eq 0 -and "$($osB6[1].canh_bao)" -notmatch 'c\u1ee5t') '3 hang 48 dau, mot nguon: khep vong'
 Kiem ($osB6[2].vong -eq 0 -and "$($osB6[2].canh_bao)" -match 'c\u1ee5t g\u00e1nh 30 ') '2 hang 30 dau, mot nguon: ong cut, co canh bao so dau'
 Kiem ("$($osB6[3].canh_bao)" -match 'kh\u00f4ng t\u00f4 \u0111\u1eb7c') 'ong chinh qua hinh co cot khong to: co canh bao'
-$osD6 = @(OsDoc 'osd6'); Kiem (@(OsKhung $osD6 598000 @(0, 4000, 2900, 9000) | Where-Object loai -eq 'MTEXT').Count -eq 2) 'ong nguon 2,5 m co cao_ong: van ghi chu DN'
+$osD6 = @(OsDoc 'osd6'); Kiem (@(OsKhung $osD6 598000 @(0, 4000, 2400, 9000) | Where-Object loai -eq 'MTEXT').Count -eq 2) 'ong nguon 2,5 m co cao_ong: van ghi chu DN'
 Kiem ($os6.loi.Count -eq 1 -and $os6.loi[0].ly_do -match 'c\u1ee5m v\u00f9ng' -and (OsOng (OsKhung $osD6 800000 @(-3000, -1000, 52000, 13000))).Count -eq 0) 'hai mat bang khong ten trong mot hop: bao loi, khong ve'
 $osD7 = @(OsDoc 'osd7'); $osD8 = @(OsDoc 'osd8'); $osKG = @(-2000, -4000, 24400, 13000); $osKL = @(24600, -4000, 51000, 13000)
 $osDem = { param($ds, $k) $v = @(OsKhung $ds 1000000 $k); "$((OsOng $v).Count) $(@($v | Where-Object ten -eq 'NUOC_MUI_TEN').Count) $(@($v | Where-Object loai -eq 'MTEXT').Count)" }

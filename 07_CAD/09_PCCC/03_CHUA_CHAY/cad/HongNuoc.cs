@@ -91,7 +91,7 @@ namespace TKPCCC
             List<ObjectId> xoa = new List<ObjectId>();
             foreach (ObjectId id in g.Ms)
             {
-                Entity e = g.Tr.GetObject(id, OpenMode.ForRead) as Entity; string v; if (e == null || !TT_DocXData(e).TryGetValue(khoa, out v) || laTri != null && !laTri(HnDoi(v, HnNeo(e), 1, "0.###"))) continue;
+                Entity e = g.Tr.GetObject(id, OpenMode.ForRead) as Entity; string v; if (e == null || !TT_DocXData(e).TryGetValue(khoa, out v) || laTri != null && !laTri(khoa == HN_VOI ? HnDoi(v, HnNeo(e), 1, "0.###") : v)) continue;
                 Extents3d? x = HopBao(e); if (h == null || !x.HasValue || TT_HkTrong(h, new Point2d((x.Value.MinPoint.X + x.Value.MaxPoint.X) / 2, (x.Value.MinPoint.Y + x.Value.MaxPoint.Y) / 2))) xoa.Add(id);
             }
             TT_XoaMoKhoa(g.Tr, xoa); g.Xoa += xoa.Count; return xoa.Count;

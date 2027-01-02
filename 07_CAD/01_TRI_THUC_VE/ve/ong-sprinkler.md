@@ -15,7 +15,7 @@ Hành lang: vùng tên hành lang, hoặc vùng máy đoán theo hình mà có t
 2. Mỗi ống chính gánh tối đa 6 hàng đầu (mái phẳng) hoặc 10 hàng (mái có nóc). Ống nằm giữa hai hàng đầu; nhóm lẻ thì phía ít đầu quay ra tường.
 3. Trong khe giữa hai hàng, ống dời khỏi tường, cột; khe phải chui qua buồng thang, giếng thì thử lùi hoặc tiến một hàng.
 4. Hai ống chính trở lên: nối hai đầu bằng ống biên thành vòng. Ống biên cách cột đầu ngoài 0,5 m; sát tường quá thì 0,3 m; vẫn chạm tường thì vào giữa hai cột đầu ngoài cùng.
-5. Một ống chính cụt: chỉ khi một nguồn và không quá 20 đầu.
+5. Một ống chính cụt: chỉ khi một nguồn và không quá 20 đầu. Quá 20 đầu mà có từ 3 hàng thì chia hai ống chính khép vòng; chỉ 1–2 hàng, hoặc `truc` khai một đường, thì vẫn vẽ ống cụt và cảnh báo số đầu trên ống đó.
 
 ## Nhánh
 - Thẳng, vuông góc ống chính, hai bên một ống chính là hai nhánh. Trong gian rộng đầu nào về ống gần nhất cùng mái; với hành lang thì cả phòng về một cạnh vòng.
