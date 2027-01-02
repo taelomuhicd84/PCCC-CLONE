@@ -67,6 +67,7 @@ $kDe = DocKq 'ti_de'; Kiem (-not $kDe.ok -and $kDe.loi[0].ly_do -match '"p":\[' 
 $kSai = DocKq 'ti_sai'; Kiem (@($kSai.loi).Count -eq 3 -and (TiGon $ti2) -eq (TiGon (TiDoc 'ti_x4'))) "to_in dau vao sai: bao loi, ban ve khong doi: $(@($kSai.loi | ForEach-Object { $_.ly_do }) -join ' | ')"
 $tiMoi = @($ti5 | Where-Object { $_.h -notin @($ti2 | ForEach-Object { $_.h }) })
 Kiem ($tiMoi.Count -eq 2 -and $tkL.dem.BC_KHOI -eq 7 -and @($tiMoi | Where-Object { $m5 = $_; @($ti6 | Where-Object { $_.h -eq $m5.h -and $_.p -eq $m5.p }).Count -eq 1 }).Count -eq 2) "to_in goi lai giu dau bao, chu nguoi dung ve them tren to: $(@($tiMoi | ForEach-Object { $_.k + ' ' + $_.p }) -join '; '), dem $($tkL.dem.BC_KHOI)"
+$tiVe7 = @($ti7 | Where-Object { $_.h -in @($tiMoi | ForEach-Object { $_.h }) }); Kiem ($tiVe7.Count -eq 2 -and @($tiVe7 | Where-Object { [double](($_.p -split ',')[0]) -gt 100000 }).Count -eq 0) "to_in tra_ve: net ve them tren to cung ve ban goc: $(@($tiVe7 | ForEach-Object { $_.p }) -join '; ')"
 $ti7c = @($ti7 | Where-Object { $_.h -in $tiH0 }); Kiem ($tkV.ok -and (TiGon $ti7c) -eq (TiGon $ti0) -and $ti7.Count -eq $ti0.Count + 2 -and (TiNen 'ti_x7') -eq 0) "to_in tra_ve: thiet bi ve dung cho goc, to xoa het ($($ti7.Count) net, $(TiNen 'ti_x7') khoi nen)"
 
 # Khung cua nguoi dung (A2, the TEN_BV, SO_BV, CONG_TY co chu san), chi he BC, dau so FA; goi lai khong tham so phai nho; trung ten; o dai qua khung.
