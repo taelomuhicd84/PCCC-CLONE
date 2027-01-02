@@ -259,7 +259,7 @@ public class Thu13_TuDong
         ThamSoHk.UocNgoai(tt, Nha(), 1, 2); k.Chu("  thử lại chỗ trục đứng: số ước, van trở về", Hk.Chu(tt, "HK_LX") + "/" + Hk.Chu(tt, "HK_NCX") + "/" + Hk.Chu(tt, "HK_NVAN"), "9,2/2/1");
         Go(tt, "HK_LX", "15"); Go(tt, "HK_NVAN", "2"); ThamSoHk.UocNgoai(tt, Nha(), 1, 2, true); k.Chu("  số người dùng gõ thì giữ", Hk.Chu(tt, "HK_LX") + "/" + Hk.Chu(tt, "HK_NVAN"), "15/2");
         // tầng 1 nhà 2 tầng: 2 x 3,6 + 2 = 9,2; tầng 2: 5,6; hầm 1: 3 x 3,6 + 2 = 12,8
-        k.Chu("HK-TD ước ống ngoài mặt bằng: tầng 1, 2, hầm 1", uoc(1, 2) + " " + uoc(2, 2) + " " + uoc(-1, 2), "9,2/2/1 5,6/2/1 12,8/2/1");
+        k.Chu("HK-TD ước ống ngoài mặt bằng: tầng 1, 2, hầm 1; tầng 3, 2 của nhà 15 tầng", uoc(1, 2) + " " + uoc(2, 2) + " " + uoc(-1, 2) + " " + uoc(3, 15) + " " + uoc(2, 15), "9,2/2/1 5,6/2/1 12,8/2/1 48,8/2/1 52,4/2/1");
         List<ThamSo> ts = ThamSoHk.TaoMacDinh(); Go(ts, "HK_LX", "15");
         string cau = ThamSoHk.UocNgoai(ts, Nha(), 1, 2);
         k.Dung("  đã gõ chiều dài thì giữ, không in câu ước; số ước vẫn là tạm tính", Hk.Chu(ts, "HK_LX") == "15" && cau == "" && Hk.Tam(ts, "HK_NCX") && ThamSoHk.UocNgoai(ThamSoHk.TaoMacDinh(), Nha(), 1, 2).Contains("9,2 m"), cau);

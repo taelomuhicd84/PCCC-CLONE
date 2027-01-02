@@ -491,20 +491,13 @@ namespace TKPCCC.TinhToan.HutKhoi
                 foreach (int j in new int[] { 0, 1, -1 })
                 {
                     cho.Add(new double[] { k[0] + j * (hx + w / 2), k[1] + hy + r + nua });
-                    cho.Add(new double[] { k[0] + j * (hx + w / 2), k[1] - hy - r - nua });
+                    if (!dan || j != 0) cho.Add(new double[] { k[0] + j * (hx + w / 2), k[1] - hy - r - nua }); // ngay dưới thì nét dẫn cắt chính chữ đó
                 }
                 cho.Add(new double[] { k[0] + hx + r + w / 2, k[1] });
                 cho.Add(new double[] { k[0] - hx - r - w / 2, k[1] });
             }
-            double d = nua + 0.8 * cao;
-            List<Khung> truoc = chu.ToList();
-            Func<double, double, bool> vuong = delegate(double xc, double yc) // nét dẫn từ k tới đầu chữ này cắt chữ đã đặt
-            {
-                double dx = xc - k[0], dy = yc - k[1];
-                return truoc.Exists(z => Khung.De(z, new Khung(k[0] + dx / 2, k[1] + dy / 2, Math.Atan2(dy, dx), Math.Sqrt(dx * dx + dy * dy) / 2, 0.01)));
-            };
             Dat(h, chu, net, t0, w, 2 * nua + 1.4 * cao, cho, false);
-            double x = t0.U, y = t0.V;
+            double x = t0.U, y = t0.V, d = nua + 0.8 * cao;
             t0.V += nua;
             for (int i = 1; i < dong.Count; i++) { ChuPhang t = ChuMoi(dong[i], cao, 0, lop); t.U = x; t.V = t0.V - i * hang; h.Chu.Add(t); }
             if (khung)
@@ -514,7 +507,6 @@ namespace TKPCCC.TinhToan.HutKhoi
             }
             if (!dan) return;
             double gan = k[0] > x ? x + w / 2 : x - w / 2, xa = k[0] > x ? x - w / 2 : x + w / 2;
-            if (vuong(gan, y - d) && !vuong(xa, y - d)) { double doi = gan; gan = xa; xa = doi; }
             Net(h, lop, false, new double[] { k[0], k[1] }, new double[] { gan, y - d }, new double[] { xa, y - d });
         }
 

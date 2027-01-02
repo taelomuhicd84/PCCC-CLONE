@@ -223,10 +223,10 @@ public class Thu13_Xuat
                 for (int i = 0; i <= 100; i++)
                 {
                     double x = n.Dinh[0][0] + (n.Dinh[1][0] - n.Dinh[0][0]) * i / 100, y = n.Dinh[0][1] + (n.Dinh[1][1] - n.Dinh[0][1]) * i / 100;
-                    if (x > kh.Dinh[0][0] && x < kh.Dinh[2][0] && y > kh.Dinh[0][1] && y < kh.Dinh[2][1]) { cat.Add(xn + "/" + cn); break; }
+                    if (x > kh.Dinh[0][0] && x < kh.Dinh[2][0] && y > kh.Dinh[0][1] && y < kh.Dinh[2][1] || hn.Chu.Exists(c => c.Chu.StartsWith("LOUVER") && Math.Abs(x - c.U) < HinhPhang.RongChu(c.Chu, cn) / 2 && Math.Abs(y - c.V) < cn / 2)) { cat.Add(xn + "/" + cn); break; }
                 }
         }
-        k.Dung("HK-NHAN nét dẫn louver không cắt khung số liệu quạt, quạt ở 12 chỗ dọc tường, hai cỡ chữ", cat.Count == 0, string.Join(" ", cat.ToArray()));
+        k.Dung("HK-NHAN nét dẫn louver không cắt khung số liệu quạt, không cắt chữ của nó, quạt ở 12 chỗ dọc tường, hai cỡ chữ", cat.Count == 0, string.Join(" ", cat.ToArray()));
     }
 
     /// Hành lang hẹp: nhãn in nằm lọt trong lòng hành lang; không lọt được thì ra ngoài, có nét dẫn từ đúng chỗ miệng, ống.

@@ -654,7 +654,13 @@ namespace TKPCCC
         /// Gợi ý chỗ đặt quạt của mọi tầng, m cục bộ: trục có chữ, hộp không chữ.
         class TT_NenHk { public List<double[]> Truc = new List<double[]>(), Hop = new List<double[]>(), Cot = new List<double[]>();
             public List<KeyValuePair<double[], string>> Dung = new List<KeyValuePair<double[], string>>(); // {x, y, rộng ống m} trục đứng đã có hệ của lượt này đặt ống, tên hệ
-            public Dictionary<int, List<double[]>> OCua = new Dictionary<int, List<double[]>>(); } // theo tầng: {xa, ya, xb, yb, nx, ny} ô cửa, cửa sổ ở mặt ngoài nhà
+            public List<KeyValuePair<double[], List<double[]>>> OCua = new List<KeyValuePair<double[], List<double[]>>>(); // {x0, y0, x1, y1} cửa sổ của mặt bằng; {xa, ya, xb, yb, nx, ny} ô cửa, cửa sổ ở mặt ngoài nhà
+            /// Tra theo chỗ nằm, không theo số tầng: hệ cũ giữ số tầng của nó, khác số máy vừa đánh.
+            public List<double[]> OCuaCua(HeTd t)
+            {
+                double[] p = t.Vung[0].V.Bien[0];
+                return OCua.OrderBy(o => Math.Max(0, Math.Max(o.Key[0] - p[0], p[0] - o.Key[2])) + Math.Max(0, Math.Max(o.Key[1] - p[1], p[1] - o.Key[3]))).Select(o => o.Value).FirstOrDefault() ?? new List<double[]>();
+            } }
 
         static List<VungTd> TT_HkVungTang(Document doc, TT_TangHk t, double[] g, List<ThamSo> ct, double m, TT_NenHk nen, List<string> luuY)
         {
@@ -733,7 +739,8 @@ namespace TKPCCC
                     kq.Add(new VungTd { V = v, Ten = ten[i], TenKhac = i < khac.Length ? khac[i] : new List<string>(), TangCuoi = t.Cuoi, Phun = ttHkPhun.Exists(trong), BaoKhoi = ttHkKhoi.Exists(trong), GiapNgoai = ngoai.Count > 0, ChoNgoai = ngoai.ConvertAll(cb), TuongNgoai = tuong.ConvertAll(cb) });
                 }
                 TT_HkCua(nk, ds, kq, bo, m);
-                nen.OCua[t.So] = oCua.ConvertAll(c => new double[] { c[0] * m - g[0], c[1] * m - g[1], c[2] * m - g[0], c[3] * m - g[1], c[4], c[5] });
+                nen.OCua.Add(new KeyValuePair<double[], List<double[]>>(new double[] { t.H[0] * m - g[0], t.H[1] * m - g[1], t.H[2] * m - g[0], t.H[3] * m - g[1] },
+                    oCua.ConvertAll(c => new double[] { c[0] * m - g[0], c[1] * m - g[1], c[2] * m - g[0], c[3] * m - g[1], c[4], c[5] })));
                 nen.Truc.AddRange(TT_HkCucBo(nk.Chu.Where(c => TT_HK_TRUC.IsMatch(ChuVn.BoDau(c.Value).ToUpperInvariant())).Select(c => c.Key).ToList(), g, m));
                 nen.Cot.AddRange(TT_HkCucBo(nk.Khoi.Where(k => k.Loai == 2).Select(k => new Point2d((k.X0 + k.X1) / 2, (k.Y0 + k.Y1) / 2)).ToList(), g, m));
                 nen.Hop.AddRange(TT_HkCucBo(nk.Khoi.Where(k => k.Nguon == "hop" && Math.Min(k.X1 - k.X0, k.Y1 - k.Y0) * m >= TT_HK_HOP_MIN).Select(k => new Point2d((k.X0 + k.X1) / 2, (k.Y0 + k.Y1) / 2)).ToList(), g, m));
@@ -1125,7 +1132,7 @@ namespace TKPCCC
             NutHk n0 = kq.Tuyen == null ? null : kq.Tuyen.Nut[0];
             if (tuong && n0 != null)
             {
-                nho.Xa = ChonQuatHk.CauXa(t, q, n0.Rong, kq.QQuat / 3600 / (n0.Rong * 1e-3 * n0.Cao * 1e-3), nen.OCua[t.Tang]);
+                nho.Xa = ChonQuatHk.CauXa(t, q, n0.Rong, kq.QQuat / 3600 / (n0.Rong * 1e-3 * n0.Cao * 1e-3), nen.OCuaCua(t));
                 if (nho.Xa != "") { y.Add(nho.Xa); nho.Cau.Add(nho.Xa); }
             }
             else if (n0 != null)
@@ -1182,8 +1189,7 @@ namespace TKPCCC
         {
             List<double[]> mau = nen.Truc.Exists(p => t.Vung.Exists(v => DungTuyenHk.TrongVung(v.V, p[0], p[1]) || PhanLoaiHk.ToiRanh(v.V, p) <= TT_HK_GAN_TRUC)) ? nen.Truc : nen.Hop, canh = new List<double[]>();
             List<double[]> truc = mau.FindAll(p => !nen.Dung.Exists(d => DungTuyenHk.Cach(d.Key[0], d.Key[1], p[0], p[1]) < Math.Max(TT_HK_O_TRUC, d.Key[2])));
-            string lyDo = ""; double[] ong = null; List<double[]> oCua;
-            nen.OCua.TryGetValue(t.Tang, out oCua);
+            string lyDo = ""; double[] ong = null;
             Func<double[], double> gia = delegate(double[] p)
             {
                 KiemEsc();
@@ -1204,7 +1210,7 @@ namespace TKPCCC
                 double[] n = TT_HkSat(o[0], p) ? o[1] : o[o.Count - 2];
                 return new double[] { n[0], n[1], PhienHutKhoi.Tinh().Tuyen.Nut[0].Rong };
             };
-            double[] q = ChonQuatHk.Chon(t, truc, gia, out t.CachChonQuat, coCuoi, oCua, () => ong);
+            double[] q = ChonQuatHk.Chon(t, truc, gia, out t.CachChonQuat, coCuoi, nen.OCuaCua(t), () => ong);
             if (truc.Count < mau.Count && !truc.Contains(q))            // không còn trục trống dùng được: đặt cạnh ống của hệ đã chiếm trục, dọc theo ranh vùng
             {
                 foreach (KeyValuePair<double[], string> d in nen.Dung)

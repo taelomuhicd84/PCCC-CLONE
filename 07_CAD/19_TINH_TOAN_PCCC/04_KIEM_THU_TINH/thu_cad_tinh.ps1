@@ -584,7 +584,7 @@ if ($vu.Count -eq 1 -and $ty.Count -eq 11 -and $ve.Count -eq 7 -and $k.Count -eq
   Kiem ($ty[6] -match ' nhan=1 ' -and $k[7] -eq $k[6] -and @($q[7].co) -contains '600x300' -and $kb[3] -match ' tay=1 .* chu=\|600x300 ') "HK sua nhan 600x300, ve hai lan: van 600x300" "$($ty[6]); $($k[7]); $($kb[3])"
   Kiem ($ty[7] -match ' loi=1$' -and @($q[8].loi).Count -ge 1 -and $kb[4] -match ' nhan=1 tay=1 .* vong=1 bang=0 ') "HK mieng roi khoi ong: vong do, khong ve bang sai, con nhan sua tay" "$($ty[7]); $($kb[4])"
   Kiem ($k[9] -eq $k[7] -and $kb[5] -eq $kb[3]) "HK gan lai mieng: het vong do, bang ve cho cu, so y cu" "$($k[9]); $($kb[5])"
-  Kiem ($k[10] -eq $k[9] -and $chu -match 'Gi. tuy.n c.\.\s+\[TKPCCC\] \d+ ch. n.i .ng') "HK de xuat, tra loi Khong: giu tuyen dang co, luu y con nguyen" $k[10]
+  Kiem ($k[10] -eq $k[9] -and $chu -match 'Gi. tuy.n c.\.\s+\[TKPCCC\] .ng ghi EI 60') "HK de xuat, tra loi Khong: giu tuyen dang co, luu y con nguyen" $k[10]
   Kiem ([regex]::Matches($chu, '\[TKPCCC\] .ng .i ngo.i v.ng 1,5 m').Count -eq 5) "HK luu y luc de xuat: quet lai, ve hai lan van con; keo tuyen thi het; de xuat lai thi co lai" "$([regex]::Matches($chu, '\[TKPCCC\] .ng .i ngo.i v.ng 1,5 m').Count) lan"
   Kiem ($ty[10] -eq $ty[0] -and $k[11] -eq $k[1] -and (Truong $kb[6] 'tuyen') -eq (Truong $kb[0] 'tuyen') -and $kb[6] -match ' tay=0 .* bang=2 .* x=1000 y=-7000 ') "HK de xuat lai: thay tuyen cu, so nhu lan dau, bang con cho" "$($ty[10]); $($kb[6])"
 } else { Kiem $false "HK" "HK_VUNG $($vu.Count), HK_TUYEN $($ty.Count), HK_VE $($ve.Count), KQ $($k.Count), KIEMHK $($kb.Count) (mong 1, 11, 7, 12, 7)" }
@@ -726,7 +726,7 @@ if ($td.Count -eq 3 -and $kb.Count -eq 4 -and (Test-Path "$T\hk9.kq.json")) {
   Kiem ((@($a.he | ForEach-Object { $_.ten }) -join ',') -eq 'HK-T1-P,HK-T2-HL' -and @($a.he | Where-Object { $_.q -gt 0 -and $_.h -gt 0 -and $_.so_mieng -gt 0 }).Count -eq 2) "HK9 hai mat bang ra hai he, du Q, H, mieng" $td[0]
   Kiem (@($a.vung).Count -eq 2 -and (Gan $a.vung[0].a 200 0.01) -and (Gan $a.vung[1].a 100 0.03) -and @($a.khong_hut).Count -eq 2) "HK9 hanh lang vong mot vung 100 m2, hai phong ngu khong hut" ($a.vung | ConvertTo-Json -Compress)
   Kiem (@($a.he | Where-Object { (Test-Path $_.html) -and (Test-Path $_.xlsx) }).Count -eq 2) "HK9 moi he co thuyet minh, Excel" (@($a.he | ForEach-Object { $_.html }) -join ', ')
-  Kiem ($kb[0] -match ' x=-2000 y=3[45]\d\d\d ') "HK9 bang ne chu co san duoi cua so, ne nhan louver ben phai: len tren" $kb[0]
+  Kiem ($kb[0] -match ' x=-2000 y=3[4-7]\d\d\d ') "HK9 bang ne chu co san duoi cua so, ne nhan louver ben phai: len tren" $kb[0]
   Kiem ((Gon9 $b) -eq (Gon9 $a) -and $kb[1] -eq $kb[0]) "HK9 chay lai cung cua so: so y cu, khong nhan doi hinh" "$($kb[0]) / $($kb[1])"
   Kiem ($s.ok -and -not $s.loi -and (Gon9 $c) -eq (Gon9 $b) -and $kb[2] -eq $kb[0]) "HK9 spec hut_khoi ra cung so voi lenh" "$(Gon9 $c)"
   Kiem ($tb.Count -eq 1 -and $tb[0] -match 'vai=HK_CO ve_lai=2$') "HK9 tra ve mau: ve lai ca hai he" "$($tb -join '')"
@@ -823,7 +823,6 @@ if ($td.Count -eq 8 -and $k.Count -eq 5 -and (Test-Path "$T\hk16.kq.json") -and 
   Kiem ((TenHe $td[7]) -eq 'HK-T1-P' -and "$($q[7].go)" -match 'HK-T1-P: HK_LX = 30' -and $q[7].vung[0].ten -eq 'KHO' -and (He $k[4] 'HK-T1-P')[6] -eq $xa[6] -and $k[4] -notmatch 'HK-T1-K=') "HK16 phong doi loai: he cu, quat da keo, so da go di theo" "$($k[4]); $($q[7].go -join '; ')"
 } else { Kiem $false "HK16" "HK_TUDONG $($td.Count), KIEMHE $($k.Count) (mong 8, 5)" }
 # hk15: ten mat bang khong so tang, day tang, dau phun chi o mot phong, phong hai chu ten, cho de xe ten la, chu TCVN3
-# so tang nha = 15: tang 3 len mai 13 x 3,6 + 2 = 48,8 m; tang dien hinh coi la tang 2: 14 x 3,6 + 2 = 52,4 m
 # doc tu file kq.json: JSON o day dai, accoreconsole nuot dong nay trong log
 '{"ops":[{"op":"hut_khoi","cua_so":[-2000,-5000,100000,12000]}]}' | Set-Content -Encoding ascii "$T\hk15.json"
 $d31 = Chay 'hk15' @('OSMODE', '0', 'THU_TT_DUNG', 'HKTD2', '_.ZOOM', '_E', 'PCCC_SPEC', "$T\hk15.json")
@@ -831,7 +830,7 @@ $kq15 = $(if (Test-Path "$T\hk15.kq.json") { Get-Content -Raw -Encoding UTF8 "$T
 if ($a) {
   $luuY = "$($a.luu_y)"
   Kiem ((@($a.he | ForEach-Object { $_.ten }) -join ',') -eq 'HK-T1-P,HK-DIEN-HINH-P,HK-T3-G' -and @($a.he | Where-Object { $_.q -gt 0 -and $_.h -gt 0 -and $_.so_vung -eq 1 }).Count -eq 3) "HK15 mat bang khong so tang khong nhap vao tang co so" $kq15
-  Kiem ($luuY -match 'DIEN-HINH: ' -and $luuY -match '3-15" .* 13 t.ng' -and "$($a.he[2].canh_bao)" -match '48,8 m' -and "$($a.he[1].canh_bao)" -match '52,4 m') "HK15 tang 3-15: ong dung theo tang 3 nha 15 tang, noi ro 13 tang" "$luuY / $($a.he[2].canh_bao)"
+  Kiem ($luuY -match 'DIEN-HINH: ' -and $luuY -match '3-15" .* 13 t.ng' -and "$($a.he[2].canh_bao)" -match 'm.y ..c 0 m: qu.t g.n t..ng') "HK15 tang 3-15: noi ro 13 tang; quat o tuong ngoai thi khong uoc ong dung theo so tang" "$luuY / $($a.he[2].canh_bao)"
   $st = @($a.vung | Where-Object { $_.tang -eq 1 -and $_.hut -eq 1 })
   Kiem (@($a.khong_hut).Count -eq 1 -and $a.khong_hut[0] -match 'TR..NG$' -and $st.Count -eq 1 -and $st[0].dieu -match 'D\.2 g$') "HK15 chi phong co dau phun duoc mien D.3 a" $kq15
   Kiem ($st.Count -eq 1 -and $st[0].ten -match '^SI.U TH' -and $st[0].xem_lai -match 'S.NH ..N') "HK15 hai chu ten: lay chu phai hut, ke chu con lai" ($st | ConvertTo-Json -Compress)
