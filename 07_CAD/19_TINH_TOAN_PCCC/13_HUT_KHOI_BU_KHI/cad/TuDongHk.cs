@@ -1335,8 +1335,9 @@ namespace TKPCCC
                         KiemEsc();
                         string[] dong = v.Khoi > 0 ? new string[] { "VÙNG KHÓI K" + v.Khoi + " " + SoVn.Viet(v.V.A, 0) + " m²" } : new string[] { "KHÔNG HÚT KHÓI", v.Ngan, "(" + v.Dieu + ")" };
                         double w = dong.Max(s => HinhPhang.RongChu(s, cao)) / 2, c = (v.Khoi > 0 ? 2 : 0.8 + 0.5 * (dong.Length - 1) * 1.5) * cao; // tên vùng khói: chừa thêm một dòng trống trên, dưới
-                        double[] p = TrinhBayHk.ChoTrongVung(v.V).Find(q => new double[] { -1, 0, 1 }.All(i => DungTuyenHk.TrongVung(v.V, q[0] + i * w, q[1] - c) && DungTuyenHk.TrongVung(v.V, q[0] + i * w, q[1] + c))
-                            && !chu.Exists(k => q[0] - w < k[2] && q[0] + w > k[0] && q[1] - c < k[3] && q[1] + c > k[1]));
+                        Func<double[], int> de = q => chu.Count(k => q[0] - w < k[2] && q[0] + w > k[0] && q[1] - c < k[3] && q[1] + c > k[1]);
+                        double[] p = TrinhBayHk.ChoTrongVung(v.V).Where(q => new double[] { -1, 0, 1 }.All(i => DungTuyenHk.TrongVung(v.V, q[0] + i * w, q[1] - c) && DungTuyenHk.TrongVung(v.V, q[0] + i * w, q[1] + c))
+                            && (v.Khoi > 0 || de(q) == 0)).OrderBy(de).FirstOrDefault();    // tên vùng khói luôn phải có: lấy chỗ ít đè nhất
                         if (p == null && v.Khoi > 0) p = TrinhBayHk.ChoTrongVung(v.V)[0];
                         if (p == null) { chat.Add(v.Ten + " " + v.Ngan); continue; }
                         chu.Add(new double[] { p[0] - w, p[1] - c, p[0] + w, p[1] + c });

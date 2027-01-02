@@ -348,7 +348,8 @@ namespace TKPCCC
                 List<double> moc = new List<double> { lo };
                 foreach (double x in tam.Select(p => p[k]).OrderBy(x => x)) if (x - moc[moc.Count - 1] > 0.5) moc.Add(x);
                 moc.Add(hi);
-                double y = new double[] { 1, 1.5, 2, 3, 4 }.SelectMany(t => new double[] { tren - t * cach, duoi + t * cach }).OrderBy(v => hop.Count(b => b[1 - k] < v + 0.6 * cach && b[3 - k] > v - 0.2 * cach && b[2 + k] > lo && b[k] < hi)).First();
+                double y = new double[] { 1, 1.5, 2, 3, 4 }.SelectMany(t => new double[] { tren - t * cach, duoi + t * cach }).OrderBy(v => hop.Where(b => b[1 - k] < v + 0.6 * cach && b[3 - k] > v - 0.2 * cach && b[2 + k] > lo && b[k] < hi)
+                    .Sum(b => Enumerable.Range(1, moc.Count - 1).Any(i => b[k] < (moc[i - 1] + moc[i]) / 2 + cach && b[2 + k] > (moc[i - 1] + moc[i]) / 2 - cach) ? 5 : 1)).First();   // đè chữ số nặng hơn đường kích thước đi ngang
                 foreach (RotatedDimension x in ChuoiKt(moc.ConvertAll(a => k == 0 ? TT_HkRa(a, y, m) : TT_HkRa(y, a, m)), k == 0, k == 0 ? TT_HkRa(lo, y, m) : TT_HkRa(y, lo, m), kieu))
                 {
                     x.SetDatabaseDefaults(db); x.DimensionStyle = kieu; x.Dimtix = true; x.Dimscale = 0.8 * TT_HkCaoChu() / m / 2.5; x.LayerId = lop;

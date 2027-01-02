@@ -321,3 +321,4 @@ Block động có đúng tên tham số như block mẫu thì đổi cỡ theo �
 - Vòng ở layer `PCCC_TT_HK_VONG`, ngắt ở chỗ nhãn. Bóc khối lượng đếm quạt theo mã `QUAT_MAI`, tủ theo `TU_QUAT`, cáp theo layer, tự thêm khung chống dột.
 - Chạy lại thì thay đúng hình quạt mái của lượt trước trong cửa sổ, quạt đã kéo tay cũng về chỗ máy chọn. Đổi ô Kiểu hút khói thì hình kiểu cũ bị xoá; hệ ống đã sửa tay thì giữ lại và báo.
 - Phòng không rải được: Tự chọn thì đi ống và nhắc; chọn Mái thì báo kèm toạ độ, không vẽ.
+- Mặt bằng vẽ kèo thép bằng hai nét song song dọc nhà (như 07_066): máy tưởng kèo là tường, chia xưởng thành nhiều phòng. Vẽ trước một polyline kín theo mép trong tường ở layer `PCCC_VUNG` rồi mới chạy.
