@@ -255,6 +255,7 @@ namespace TKPCCC
                         AlignedDimension d = KtDocXuoi(new AlignedDimension(a, b, q, "", DamBaoKieuKt(db, tr)));
                         d.Dimscale = TT_HkCaoChu() / m / 2.5;
                         TT_HkThem(db, tr, d, Hk.LOP_NHAN, TT_HkDau("hkphu", ten));
+                        d.RecomputeDimensionBlock(true);                // chưa có khối thì không đo được khung: chữ đặt sau sẽ đè lên kích thước
                     }
             return new int[] { soNhan, nut };
         }

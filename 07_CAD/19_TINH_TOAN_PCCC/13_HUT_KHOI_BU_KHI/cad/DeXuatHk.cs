@@ -269,6 +269,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             void TimSot(int v, List<Truc> truc)
             {
                 bool[] qua = new bool[n];
+                double ho = SOT_XA + (double.IsNaN(Hk.So(Vung[v].Ts, "HK_VAM")) ? 0 : DAI_RONG / 2);  // kho, xưởng: D.7 chỉ buộc 1.000 m² một miệng, góc xa hơn nửa dải một chút không phải chỗ sót
                 for (int i = 0; i < n; i++)
                 {
                     if (qua[i] || daPhu[i] || vungO[i] != v) continue;
@@ -285,7 +286,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                         int doc = t.D == 0 ? j % nx : j / nx, ngang = t.D == 0 ? j / nx : j % nx, d = Math.Max(0, Math.Max(t.A - doc, doc - t.B));
                         return Math.Sqrt((double)d * d + (double)(ngang - t.Hang) * (ngang - t.Hang)) * o;
                     };
-                    if (m.Count * o * o < SOT_MIN || !m.Exists(j => truc.TrueForAll(t => xa(j, t) > SOT_XA))) continue;
+                    if (m.Count * o * o < SOT_MIN || !m.Exists(j => truc.TrueForAll(t => xa(j, t) > ho))) continue;
                     double x = m.Average(j => j % nx), y = m.Average(j => j / nx);
                     double[] p = Diem(m.OrderBy(j => Math.Abs(j % nx - x) + Math.Abs(j / nx - y)).First());
                     Sot.Add(new double[] { v, m.Count * o * o, p[0], p[1] });
