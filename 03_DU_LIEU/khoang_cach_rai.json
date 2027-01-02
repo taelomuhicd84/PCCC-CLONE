@@ -30,7 +30,7 @@
       }
     },
     {
-      "ma": ["BC_BEAM"],
+      "ma": ["BC_BEAM", "BC_BEAM_DC"],
       "ten": "Đầu báo cháy khói tia chiếu",
       "kieu": "tia",
       "s": 14.4, "tuong": 7.2, "h_max": 40,

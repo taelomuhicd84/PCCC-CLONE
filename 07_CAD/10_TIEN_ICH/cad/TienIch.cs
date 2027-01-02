@@ -403,6 +403,8 @@ namespace TKPCCC
         static List<List<Point2d>> TachVungLoi(Polyline pl, List<Point2d> net, double m)
         {
             if (!KinPl(pl)) throw new System.Exception("vùng phải là polyline kín");
+            // shortcut: DinhPl coi cung là đoạn thẳng, so diện tích thì lọt hai cung bù nhau; gặp thật thì giữ bulge khi tách.
+            if (pl.HasBulges) throw new System.Exception("vùng có cạnh cong, tách sẽ sai diện tích; vẽ lại ranh bằng đoạn thẳng rồi tách");
             List<List<Point2d>> phan = TachDaGiac(DinhPl(pl), net, 0.005 / m, 0.001 / m, 0.01 / m / m);
             if (phan.Count < 2) throw new System.Exception("đường tách không cắt qua vùng");
             return phan;
@@ -479,8 +481,6 @@ namespace TKPCCC
                 if (pl == null) throw new System.Exception("tach_vung: điểm \"p\" không nằm trong vùng " + LAYER_VUNG + " nào");
             }
             double m = HeSoMet(g.Db), cu = pl.Area;
-            // shortcut: DinhPl coi cung là đoạn thẳng nên vùng có cạnh cong sẽ hụt diện tích; gặp thật thì giữ bulge khi tách.
-            if (Math.Abs(Math.Abs(DienTichDaGiac(DinhPl(pl))) - cu) * m * m > 0.01) throw new System.Exception("tach_vung: vùng có cạnh cong, tách sẽ sai diện tích; vẽ lại ranh bằng đoạn thẳng rồi tách");
             List<List<Point2d>> phan = TachVungLoi(pl, net, m);
             ObjectId lop = pl.LayerId;
             pl.UpgradeOpen();

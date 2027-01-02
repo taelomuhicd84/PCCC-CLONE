@@ -159,6 +159,13 @@ public partial class Thu18_AmThanh
         // 18T-4: nút ấn ở (1,4 ± 0,2) m (5.10.4). Mẫu 101 dB: r = 0,5 (quy ước) ⇒ 101 + 6,02 = 107,1 > 105
         Quet(M(new List<PhongAm> { P("Hành lang", 0, 0, 10, 2, 0.5) }, N("BC_TOHOP", 5, 1, 0))); LoaiTbAm t = PhienAmThanh.DamBaoLoai("BC_TOHOP"); k.Chu("18T-4 tổ hợp có nút ấn: cao 1,4 m", t.Cao, "1,4");
         t.Db = "101"; KqPhongAm p = Tinh(k, "18T-4").Phong[0]; k.Dung("18T-4 tổ hợp 101 dB: lớn nhất 107,1 KHÔNG ĐẠT", p.Max == 107.1 && p.Muc == MucDat.KhongDat, p.Max + p.LyDo); k.Chu("18T-4 chuông vẫn 2,5 m", PhienAmThanh.DamBaoLoai("BC_CHUONG").Cao, "2,5");
+        // K1: mã hệ địa chỉ quét được và lấy cùng mẫu, cao lắp, đèn chớp như mã thường
+        Quet(M(new List<PhongAm> { P("Hành lang", 0, 0, 10, 2, 0.5) }));
+        foreach (string ma in new string[] { "BC_CHUONG", "BC_COI_DEN", "BC_TOHOP" })
+        {
+            LoaiTbAm a = PhienAmThanh.DamBaoLoai(ma), b = PhienAmThanh.DamBaoLoai(ma + "_DC"); k.Dung("K1 " + ma + "_DC có trong mã quét", PhienAmThanh.MaQuet().Contains(ma + "_DC"));
+            k.Chu("K1 " + ma + "_DC như " + ma, b == null ? "không có" : b.Mau + "|" + b.Db + "|" + b.Cao + "|" + b.Den, a.Mau + "|" + a.Db + "|" + a.Cao + "|" + a.Den);
+        }
         // 18T-13: đổi mẫu gắn tường sang gắn trần thì tính ở cao trần
         Quet(M(new List<PhongAm> { P("Sảnh", 0, 0, 10, 10, 0.5) }, N("BC_LOA_HOP", 5, 5, 0))); Ts("AT_TRAN", "9"); t = PhienAmThanh.DamBaoLoai("BC_LOA_HOP"); PhienAmThanh.DatMau(t, "PC-658R"); k.So("18T-13 loa đổi sang mẫu gắn trần: tính ở trần 9 m", Tinh(k, "18T-13").Loa[0].Cao, 9, 1e-9);
         PhienAmThanh.DatMau(t, "BS-678"); k.Chu("18T-13 đổi lại mẫu gắn tường: về 2,5 m", t.Cao, "2,5"); t.Cao = "2,8"; PhienAmThanh.DatMau(t, "BS-1030B"); k.Chu("18T-13 đổi mẫu cùng chỗ gắn: giữ số gõ", t.Cao, "2,8");

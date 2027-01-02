@@ -94,6 +94,7 @@ namespace TKPCCC
                                 }
                                 catch (System.Exception ex) { loi++; bao(o, "LỖI: " + ex.Message); }
                             }
+                            doanUnitless.Remove(nguon.UnmanagedObject); // nguồn sắp đóng: bản vẽ mở sau có thể nằm đúng địa chỉ này
                         }
                     if (nap > 0)
                     {
@@ -299,7 +300,13 @@ namespace TKPCCC
                 else
                 {
                     Matrix3d m = Matrix3d.Scaling(kl, Point3d.Origin) * Matrix3d.Displacement(Point3d.Origin - p);
-                    foreach (ObjectId id in b) { Entity e = tr.GetObject(id, OpenMode.ForWrite, false, true) as Entity; if (e != null) e.TransformBy(m); }
+                    foreach (ObjectId id in b)
+                    {
+                        Entity e = tr.GetObject(id, OpenMode.ForWrite, false, true) as Entity; if (e == null) continue;
+                        e.TransformBy(m);
+                        MText c = e as MText; // TransformBy bỏ sót cao chữ tuyệt đối ghi trong MTEXT
+                        if (c != null) c.Contents = R_NAP_CAO.Replace(c.Contents, x => x.Groups[1].Success ? "\\H" + (double.Parse(x.Groups[1].Value, CultureInfo.InvariantCulture) * kl).ToString("0.######", CultureInfo.InvariantCulture) + ";" : x.Value);
+                    }
                     b.Origin = Point3d.Origin;
                 }
                 if (ma != "")
@@ -423,6 +430,8 @@ namespace TKPCCC
 
         static readonly Regex R_NAP_KY_HIEU = new Regex("^(symbol|wingdings|webdings|gdt|amgdt)", RegexOptions.IgnoreCase); // phông hình vẽ: đổi sang Arial là mất hình
         static readonly Regex R_NAP_MTEXT = new Regex(@"\\[fF](?<font>[^|;]*)(?<kieu>[^;]*);|\\S(?<so>[^;]*);|\\[ACcHQTWp][^;]*;|\\.|(?<ngoac>[{}])|(?<chu>[^\\{}]+)", RegexOptions.Singleline);
+
+        static readonly Regex R_NAP_CAO = new Regex(@"\\\\|\\H(\d*\.?\d+);"); // \H2.5; là cao tuyệt đối, \H0.5x; là tương đối; \\ là dấu gạch chéo thật
 
         /// Chữ, MText, thuộc tính (một dòng, nhiều dòng): đổi mã cũ về Unicode theo phông của nó, rồi về kiểu PCCC_ARIAL.
         static void Nap_Chu(Transaction tr, Entity e, ObjectId kieu, List<string> moHo)

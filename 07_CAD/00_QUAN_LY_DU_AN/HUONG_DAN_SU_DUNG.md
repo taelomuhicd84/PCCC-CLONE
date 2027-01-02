@@ -164,7 +164,7 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 | `PCCC_RAI` | Rải thiết bị theo lưới trong phòng | Mục 3.2, 3.4 |
 | `PCCC_BOTRI` | Bố trí báo cháy từ palette (chọn thiết bị theo TCVN, trần, k) | Phân hệ Báo cháy; nút BỐ TRÍ gửi `PCCC_RAI` điền sẵn |
 | `PCCC_DAT` | Đặt thiết bị theo mã vật tư | Nhập mã, bấm các điểm đặt, Enter = xong |
-| `PCCC_TACHVUNG` | Tách một vùng `PCCC_VUNG` thành 2 vùng trở lên | Chọn vùng, bấm 2 điểm đường tách |
+| `PCCC_TACHVUNG` | Tách một vùng `PCCC_VUNG` thành 2 vùng trở lên | Chọn vùng, bấm 2 điểm đường tách; vùng có cạnh cong thì lệnh báo và giữ nguyên, vẽ lại ranh bằng đoạn thẳng |
 | `PCCC_KHUVUC` | Đặt tên vùng, ghi m² | Bấm điểm trong vùng, gõ tên, Enter = xong |
 | `PCCC_DIENTICH` | Diện tích phòng (Tiện ích, thẻ DT): ranh theo tường + cửa, vách lửng / khe hở không chia | Bấm điểm trong từng phòng, Enter = xong: vẽ ranh layer `PCCC_DIEN_TICH` + chữ "xx,xx m²", dòng lệnh in từng phòng và tổng |
 | `PCCC_VUNGBV` | Vẽ vùng bảo vệ bán kính R | Nhập mã, R; báo thiết bị đứng lẻ |
@@ -221,6 +221,7 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 |---|---|---|
 | `PCCC_LIB` | Nạp, cập nhật block từ `PCCC_Blocks.dwg` | Gõ lệnh; Taomoi = tạo lại thư viện mặc định |
 | `PCCC_THEMBLOCK` | Thêm block của bạn (kể cả block động) vào thư viện | Chọn block, nhập mã, tên, hệ, đơn vị |
+| `PCCC_NAPBLOCK` | Nạp hàng loạt block từ bản vẽ mẫu vào `PCCC_SUU_TAM.dwg` | Nhập đường dẫn tệp JSON danh sách block do `gom.py nap` lập; cách lập: bước 9 của `07_CAD/.claude/skills/tkpccc-hoc-ban-ve/SKILL.md` |
 | `PCCC_GAN` | Gán block có sẵn trong bản vẽ vào mã vật tư | Chọn block, nhập mã (Rieng / Chung cho từng trạng thái Visibility) |
 | `PCCC_KL_BLOCK` | Block mẫu: thay bằng block của bạn, gán mã | Gan, Nhanhet, Thay, Doiten, Trave, Thaybanve; Gan: chọn block rồi nhập mã, Thay: nhập mã rồi chọn block |
 | `PCCC_KL_LAYER` | Layer mẫu: đổi tên, tạo, gán layer của bạn | Gan, Nhanhet, Doiten, Tao, Boten (cả bộ tên `$.`), Trave |

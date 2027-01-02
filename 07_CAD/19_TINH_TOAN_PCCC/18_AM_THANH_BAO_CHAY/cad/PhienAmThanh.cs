@@ -186,7 +186,7 @@ namespace TKPCCC.TinhToan.AmThanh
             {
                 Dictionary<string, object> d = DocJson.Obj(x); string m = DocJson.Chu(DocJson.Lay(d, "ma"));
                 if (!string.Equals(m, ma, StringComparison.OrdinalIgnoreCase)) continue;
-                LoaiTbAm t = new LoaiTbAm { Ma = m, Ten = DocJson.Chu(DocJson.Lay(d, "ten")), He = m.StartsWith("BC_LOA_", StringComparison.Ordinal) ? HeAm.Loa : HeAm.Coi, Den = m == "BC_COI_DEN" };
+                LoaiTbAm t = new LoaiTbAm { Ma = m, Ten = DocJson.Chu(DocJson.Lay(d, "ten")), He = m.StartsWith("BC_LOA_", StringComparison.Ordinal) ? HeAm.Loa : HeAm.Coi, Den = m.StartsWith("BC_COI_DEN", StringComparison.Ordinal) };
                 DatMau(t, DocJson.Chu(DocJson.Lay(d, "mau")));
                 t.Cao = CaoMacDinh(t);
                 return t;
