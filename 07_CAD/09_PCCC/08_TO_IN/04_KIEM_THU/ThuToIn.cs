@@ -33,6 +33,7 @@ static class ThuToIn
         K("goc trong", string.Join(" ", LoiTo.GocTrong(o, 30, 20, 2, new List<double[]> { H(0, 40, 100, 100) })), "0 0 30 20");
         K("trai duoi vuong thi sang phai", string.Join(" ", LoiTo.GocTrong(o, 30, 20, 2, new List<double[]> { H(10, 21, 20, 30) })), "70 0 100 20");
         K("khong con goc", LoiTo.GocTrong(o, 30, 20, 2, new List<double[]> { H(20, 10, 80, 90) }) == null, true);
+        double epT; bool trT; K("TANG 1 khong tach hai dong", string.Join("/", LoiTo.Ngat("MẶT BẰNG BÁO CHÁY TẦNG 1", 39, 1.9, 3, out epT, out trT)), "MẶT BẰNG BÁO CHÁY/TẦNG 1");
         K("gom hinh mot tang", string.Join(" ", LoiTo.Gom(new List<double[]> { H(0, 0, 10, 0), H(10.5, 0, 10.5, 8), H(30, 0, 40, 8), H(11, 8.5, 12, 9) }, H(3, 1, 4, 2), 1)), "0 0 12 9");
         List<double[]> ten = new List<double[]> { new double[] { 0, 0, 1, 5 }, new double[] { 100, 1, 2, 5 }, new double[] { 30, 20, 1, 2 }, new double[] { 10, 200, 3, 5 } };
         K("bo ten lap trong khung ten", string.Join(" ", LoiTo.TenChinh(ten, 60)), "0 1 3");

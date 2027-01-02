@@ -68,3 +68,23 @@ $kSai = DocKq 'ti_sai'; Kiem (@($kSai.loi).Count -eq 3 -and (TiGon $ti2) -eq (Ti
 $tiMoi = @($ti5 | Where-Object { $_.h -notin @($ti2 | ForEach-Object { $_.h }) })
 Kiem ($tiMoi.Count -eq 2 -and $tkL.dem.BC_KHOI -eq 7 -and @($tiMoi | Where-Object { $m5 = $_; @($ti6 | Where-Object { $_.h -eq $m5.h -and $_.p -eq $m5.p }).Count -eq 1 }).Count -eq 2) "to_in goi lai giu dau bao, chu nguoi dung ve them tren to: $(@($tiMoi | ForEach-Object { $_.k + ' ' + $_.p }) -join '; '), dem $($tkL.dem.BC_KHOI)"
 $ti7c = @($ti7 | Where-Object { $_.h -in $tiH0 }); Kiem ($tkV.ok -and (TiGon $ti7c) -eq (TiGon $ti0) -and $ti7.Count -eq $ti0.Count + 2 -and (TiNen 'ti_x7') -eq 0) "to_in tra_ve: thiet bi ve dung cho goc, to xoa het ($($ti7.Count) net, $(TiNen 'ti_x7') khoi nen)"
+
+# Khung cua nguoi dung (A2, the TEN_BV, SO_BV, CONG_TY co chu san), chi he BC, dau so FA; goi lai khong tham so phai nho; trung ten; o dai qua khung.
+$tiKhung = @('(entmake (list (cons 0 "BLOCK") (cons 2 "KHUNG_NHA") (cons 70 2) (list 10 0 0 0)))',
+  '(entmake (list (cons 0 "LWPOLYLINE") (cons 100 "AcDbEntity") (cons 100 "AcDbPolyline") (cons 90 4) (cons 70 1) (list 10 0 0) (list 10 840 0) (list 10 840 594) (list 10 0 594)))',
+  '(entmake (list (cons 0 "ATTDEF") (list 10 700 90 0) (cons 40 5) (cons 1 "") (cons 3 "ten") (cons 2 "TEN_BV") (cons 70 0)))', '(entmake (list (cons 0 "ATTDEF") (list 10 700 60 0) (cons 40 5) (cons 1 "") (cons 3 "so") (cons 2 "SO_BV") (cons 70 0)))',
+  '(entmake (list (cons 0 "ATTDEF") (list 10 700 30 0) (cons 40 5) (cons 1 "CTY MAU") (cons 3 "don vi") (cons 2 "DON_VI") (cons 70 0)))', '(entmake (list (cons 0 "ENDBLK")))')
+function TiThe($ten) {
+  '(progn (setq fTi (open "' + ($T -replace '\\', '/') + "/$ten.txt" + '" "w") sTi (ssget "_X" (list (cons 2 "KHUNG_NHA"))) iTi 0) (repeat (if sTi (sslength sTi) 0) (setq eTi (entnext (ssname sTi iTi)) iTi (1+ iTi)) ' +
+  '(while (= "ATTRIB" (cdr (assoc 0 (entget eTi)))) (princ (strcat (cdr (assoc 2 (entget eTi))) "=" (cdr (assoc 1 (entget eTi))) "|") fTi) (setq eTi (entnext eTi))) (princ "\n" fTi)) (close fTi) (princ))'
+}
+$tiHop = '"hop":[[-1000,-4000,31000,18000],[59000,-4000,91000,18000]]'
+TiGhi 'ti_trung' @("{`"op`":`"to_in`",$tiHop,`"ten`":[`"T\u1ea6NG 1`",`"T\u1ea6NG 1`"]}")
+TiGhi 'ti_khung' @("{`"op`":`"to_in`",`"khung`":`"KHUNG_NHA`",`"o_ve`":[20,20,690,580],`"he`":[`"BC`"],`"dau_so`":{`"BC`":`"FA`"},$tiHop,`"ten`":[`"T\u1ea6NG A`",`"T\u1ea6NG B`"]}", '{"op":"dem"}')
+TiGhi 'ti_dai' @(('{"op":"to_in","khung":"TKPCCC_KHUNG_A3","cong_trinh":{"ten":"' + ('CONG TRINH CO TEN RAT DAI ' * 12) + '"}}'))
+[void](ChayKb 'tikb2' ((TiGoi 'ti_ve') + (TiXuat 'ti_y0') + $tiKhung + (TiGoi 'ti_trung') + (TiXuat 'ti_y1') + (TiGoi 'ti_khung') + (TiThe 'ti_t1') + (TiGoi 'ti_lai') + (TiThe 'ti_t2') + (TiXuat 'ti_y2') + (TiGoi 'ti_dai')))
+$kTr = DocKq 'ti_trung'; Kiem (-not $kTr.ok -and $kTr.loi[0].ly_do -match 'BC\|' -and (TiGon (TiDoc 'ti_y0')) -eq (TiGon (TiDoc 'ti_y1'))) "to_in hai tang trung ten: bao loi, khong ve: $($kTr.loi[0].ly_do)"
+$tiT1 = @(Get-Content "$T\ti_t1.txt" | Sort-Object); $tiT2 = @(Get-Content "$T\ti_t2.txt" | Sort-Object); $kKh = DocKq 'ti_khung'
+Kiem ($kKh.ok -and $tiT1.Count -eq 2 -and ($tiT1 -join ' ') -match 'SO_BV=FA-01\|DON_VI=CTY MAU' -and ($tiT1 -join ' ') -match 'SO_BV=FA-02' -and ($tiT1 -join ' ') -notmatch 'TEN_BV=\|') "to_in khung nguoi dung: dien ten, so; chu san cua khung con nguyen: $($tiT1 -join ' ') $($kKh.loi | ConvertTo-Json -Compress)"
+Kiem (($tiT1 -join ' ') -eq ($tiT2 -join ' ') -and @(TiDoc 'ti_y2' | Where-Object { $_.n -match '^SPR' -and $_.d -eq '' }).Count -eq @(TiDoc 'ti_y0' | Where-Object { $_.n -match '^SPR' }).Count) "to_in goi lai nho khung, he, dau so da khai"
+$kD = DocKq 'ti_dai'; Kiem ($kD.ok -and (@($kD.doc)[0].canh_bao -join ' ') -match (TiU 'd\u00e0i qu\u00e1 khung')) "to_in bao chu tran o khung ten"

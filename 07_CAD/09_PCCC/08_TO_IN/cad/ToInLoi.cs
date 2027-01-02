@@ -90,6 +90,7 @@ namespace TKPCCC.ToIn
             foreach (char c in Goc(s)) r += HEP.IndexOf(c) >= 0 ? 0.42 : RONG_HOA.IndexOf(c) >= 0 ? 1.15 : char.IsDigit(c) ? 0.78 : 0.95;
             return r;
         }
+        static readonly Regex LIEN = new Regex(@"(?<=(^|\s)(TẦNG|LẦU|HẦM|KHỐI|NHÀ|TRỤC)) (?=\S+)"); // "TẦNG 1" không tách đôi
         /// Ngắt s thành tối đa soDong dòng rộng w, chữ cao h. Không vừa thì ép hẹp chữ tới 0,7; vẫn không vừa: tran = true.
         public static List<string> Ngat(string s, double w, double h, int soDong, out double hep, out bool tran)
         {
@@ -98,13 +99,14 @@ namespace TKPCCC.ToIn
             {
                 double k = h * hep;
                 ds.Clear();
-                foreach (string doan in (s ?? "").Replace("\r", "").Split('\n'))
+                foreach (string doan in LIEN.Replace((s ?? "").Replace("\r", ""), "\u00A0").Split('\n'))
                 {
                     string d = "";
                     foreach (string tu in doan.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
                         if (d != "" && Rong(d + " " + tu) * k > w) { ds.Add(d); d = tu; } else d = d == "" ? tu : d + " " + tu;
                     if (d != "") ds.Add(d);
                 }
+                ds = ds.Select(x => x.Replace('\u00A0', ' ')).ToList();
                 if (ds.Count <= soDong && ds.All(x => Rong(x) * k <= w)) return ds;
                 if (hep <= 0.7) break;
             }

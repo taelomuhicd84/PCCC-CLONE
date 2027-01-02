@@ -20,9 +20,9 @@ namespace TKPCCC
         // Dấu riêng của to_in, không ghi chung app TKPCCC_TT: thiết bị chuyển đi vẫn giữ nguyên dấu của thao tác đã vẽ nó.
         // loai: "khung" | "nen" | "hinh" (máy vẽ, gọi lại thì xoá) | "chuyen" (thiết bị của người dùng đã dời) | "rieng" (nét người dùng vẽ thêm trên tờ)
         const string TI_APP = "TKPCCC_TO", TI_NEN = "TKPCCC_NEN_";
-        const double TI_HO_GOM = 1.0; // m, hai nét cách nhau dưới mức này là cùng một mặt bằng
+        const double TI_HO_GOM = 0.5; // m, hai nét cách nhau dưới mức này là cùng một mặt bằng; 1 m thì kéo cả bảng, ghi chú, khung tên cũ vào hình
 
-        class TI_Vat { public Entity E; public double[] H; public Dictionary<string, string> D; public string He, Ma; }
+        class TI_Vat { public Entity E; public double[] H; public Dictionary<string, string> D; public string He, Ma; public bool KhungCu; }
         class TI_Tang { public string Ten; public double[] Hop, Hinh; public bool Khai; public List<TI_Vat> Nen = new List<TI_Vat>(); public Dictionary<string, List<TI_Vat>> He = new Dictionary<string, List<TI_Vat>>(); public int TyLe; public ObjectId Khoi; }
         /// Một tờ: mặt bằng của một tầng (T) hoặc hình chép nguyên (T null: sơ đồ, chi tiết).
         class TI_To
@@ -64,6 +64,7 @@ namespace TKPCCC
         {
             List<TI_Vat> ds = new List<TI_Vat>();
             foreach (ObjectId id in g.Ms) { Entity e = g.Tr.GetObject(id, OpenMode.ForRead) as Entity; if (e != null) ds.Add(new TI_Vat { E = e, H = TI_HopCua(e), D = TI_Doc(e) }); }
+            double m = HeSoMet(g.Db); foreach (TI_Vat v in ds) v.KhungCu = v.H != null && TI_LaKhungCu(g, v, m);
             return ds;
         }
 
@@ -109,6 +110,8 @@ namespace TKPCCC
                 TI_SoDem(g, truoc, cuaNguoi, kq, bao); kq["tra_ve"] = veTruoc; if (bao.Count > 0) kq["canh_bao"] = bao; return kq;
             }
 
+            o = TI_NhoKhai(o, biaCu);
+
             // --- 2. hệ của từng nét; tầng; hình đưa thẳng vào tờ ---
             TI_PhanHe(g, vat, bao);
             List<TI_To> hinh = TI_DocHinh(g, o, cu); List<TI_Tang> tang = TI_DocTang(g, o, cu, vat, m, bao);
@@ -137,7 +140,7 @@ namespace TKPCCC
 
             // --- 4. khung, tỉ lệ, chỗ bảng ký hiệu ---
             IList ov = Lay(o, "o_ve") as IList; if (ov != null && ov.Count != 4) throw new System.Exception("\"o_ve\" phải là [x0,y0,x1,y1]");
-            TI_Khung k = TI_ChonKhung(g, LayChu(o, "khung", null), LayChu(o, "kho", cu.Select(d => TI_Lay(d, "kho")).FirstOrDefault(x => x != "") ?? "A3"), ov == null ? null : ov.Cast<object>().Select(x => D(x, "o_ve")).ToArray());
+            TI_Khung k = TI_ChonKhung(g, LayChu(o, "khung", null), LayChu(o, "kho", "A3"), ov == null ? null : ov.Cast<object>().Select(x => D(x, "o_ve")).ToArray());
             foreach (TI_Tang t in tang) if (to.Exists(x => x.T == t)) TI_ChonTyLe(g, k, to.FindAll(x => x.T == t), mm, bao);
             foreach (TI_To t in to.Where(x => x.T == null)) t.TyLe = LoiTo.TyLe((t.Hinh[2] - t.Hinh[0]) / mm, (t.Hinh[3] - t.Hinh[1]) / mm, k.O[2] - k.O[0], (k.O[3] - k.O[1]) * (TI_CoTen(t) ? 1 : 0.9));
             TI_To qua = to.Find(t => t.TyLe == 0); if (qua != null) throw new System.Exception("to_in: " + qua.Ten + " rộng quá, không tỉ lệ nào lọt tờ: xem lại \"hop\"");
@@ -161,7 +164,7 @@ namespace TKPCCC
                 if (bo.Count > 1) dm.Add(new[] { new[] { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" }[i], bo[i][0].He.Ten });
                 foreach (TI_To t in bo[i]) dm.Add(new[] { (++stt).ToString(), t.So, t.Ten, t.T == null ? "–" : "1/" + t.TyLe });
             }
-            TI_DanhDau(TI_Bia(g, cho3(0, 0), ub, LayChu(o, "ho_so", "HỒ SƠ THIẾT KẾ PHÒNG CHÁY VÀ CHỮA CHÁY"), LayChu(o, "hang_muc", bo.Count > 1 ? "PHÒNG CHÁY CHỮA CHÁY" : bo[0][0].He.Ten), ct, lop, lopTen), "bia", k);
+            TI_DanhDau(TI_Bia(g, cho3(0, 0), ub, LayChu(o, "ho_so", "HỒ SƠ THIẾT KẾ PHÒNG CHÁY VÀ CHỮA CHÁY"), LayChu(o, "hang_muc", bo.Count > 1 ? "PHÒNG CHÁY CHỮA CHÁY" : bo[0][0].He.Ten), ct, lop, lopTen), "bia", k, TI_GhiKhai(o));
             TI_DanhDau(TI_DanhMuc(g, cho3(0, 1), ub, dm, lop, lopTen, bao), "danh_muc", k);
             for (int i = 0; i < bo.Count; i++)
             {
@@ -258,6 +261,22 @@ namespace TKPCCC
 
         // ---------- đầu vào ----------
 
+        static readonly string[] TI_NHO = { "he", "kho", "khung", "o_ve", "dau_so", "ho_so", "hang_muc", "bia_he", "so_do_truoc" };
+        /// Ô đã khai lần trước, cất trong dấu của tờ bìa, để gọi lại không tham số ra đúng bộ tờ cũ. Chuỗi dài cắt khúc vì một dòng XData chỉ chứa 255 byte.
+        static string[] TI_GhiKhai(Dictionary<string, object> o)
+        {
+            string s = new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(TI_NHO.Where(k => Lay(o, k) != null).ToDictionary(k => k, k => Lay(o, k))); List<string> kq = new List<string>();
+            for (int i = 0; i * 80 < s.Length; i++) { kq.Add("khai" + i); kq.Add(s.Substring(i * 80, Math.Min(80, s.Length - i * 80))); }
+            return kq.ToArray();
+        }
+        static Dictionary<string, object> TI_NhoKhai(Dictionary<string, object> o, TI_Vat bia)
+        {
+            string s = ""; for (int i = 0; bia != null && bia.D.ContainsKey("khai" + i); i++) s += bia.D["khai" + i];
+            Dictionary<string, object> cu = s == "" ? null : new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(s) as Dictionary<string, object>, kq = new Dictionary<string, object>(o);
+            if (cu != null) foreach (string k in cu.Keys) if (!kq.ContainsKey(k)) kq[k] = cu[k];
+            return kq;
+        }
+
         /// Chữ của một nét theo Unicode; "" = không phải chữ. Font mã cũ (VNI, TCVN3) đổi theo kiểu chữ, kiểu không nói thì thử cả hai khi chữ có vẻ là tên mặt bằng.
         static string TI_ChuCua(GoiSpec g, Entity e)
         {
@@ -306,7 +325,7 @@ namespace TKPCCC
             {
                 // mỗi cụm thiết bị nới ra mọi nét gần nó là một mặt bằng; khung tờ cũ (chữ nhật đúng tỉ lệ khổ giấy, khối trùm) không nối hai mặt bằng
                 // hai tờ kề nhau hay dính nhau qua nét dài, nền trùm: mỗi mặt bằng chỉ nới trong ô đất của tên nó
-                List<double[]> net = vat.Where(v => v.H != null && v.He != LoiTo.BO && !TI_LaKhungCu(v, m)).Select(v => v.H).ToList();
+                List<double[]> net = vat.Where(v => v.H != null && v.He != LoiTo.BO && !v.KhungCu).Select(v => v.H).ToList();
                 List<double[]> ten0 = mb.Select(q => new[] { q.P.X, q.P.Y, q.So, vat.Where(v => v.H != null && !(v.E is BlockReference) && LoiTo.Trong(new[] { q.P.X, q.P.Y, q.P.X, q.P.Y }, v.H) > 0 && TI_ChuCua(g, v.E) != "").Select(v => v.H[3] - v.H[1]).DefaultIfEmpty(0).Max() }).ToList();
                 List<int> chinh = LoiTo.TenChinh(ten0, 60 / m); mb = chinh.Select(i => mb[i]).ToList(); ten0 = chinh.Select(i => ten0[i]).ToList();
                 List<double[]> o3 = Enumerable.Range(0, mb.Count).Select(i => LoiTo.ODat(ten0, i, TEN_XA_M / m)).ToList();
@@ -336,17 +355,29 @@ namespace TKPCCC
             return ten != null ? kq : kq.OrderBy(t => so[t]).ToList(); // người dùng khai tên thì giữ thứ tự khai
         }
 
-        static bool TI_LaKhungCu(TI_Vat v, double m)
+        /// Khung tờ cũ: chữ nhật kín đúng tỉ lệ khổ giấy, hoặc khối có viền chạm đủ bốn mép mà giữa trống. Khối kiến trúc cả tầng cũng hay có tỉ lệ đó.
+        static bool TI_LaKhungCu(GoiSpec g, TI_Vat v, double m)
         {
-            double w = (v.H[2] - v.H[0]) * m, h = (v.H[3] - v.H[1]) * m, t = h > 0 ? w / h : 0; Polyline p = v.E as Polyline;
-            return Math.Min(w, h) >= 10 && t >= 1.34 && t <= 1.49 && (v.E is BlockReference || p != null && p.NumberOfVertices <= 5);
+            double w = (v.H[2] - v.H[0]) * m, h = (v.H[3] - v.H[1]) * m, t = h > 0 ? w / h : 0; if (Math.Min(w, h) < 10 || t < 1.34 || t > 1.49) return false;
+            Polyline p = v.E as Polyline; if (p != null) return p.NumberOfVertices <= 5;
+            return v.E is BlockReference && TI_VienTrong(g, ((BlockReference)v.E).BlockTableRecord, 0);
+        }
+        static bool TI_VienTrong(GoiSpec g, ObjectId khoi, int sau)
+        {
+            List<TI_Vat> con = ((BlockTableRecord)g.Tr.GetObject(khoi, OpenMode.ForRead)).Cast<ObjectId>().Select(id => g.Tr.GetObject(id, OpenMode.ForRead) as Entity).Where(e => e != null && !(e is AttributeDefinition)).Select(e => new TI_Vat { E = e, H = TI_HopCua(e) }).Where(x => x.H != null).ToList();
+            if (con.Count == 0 || sau > 4) return false;
+            double[] c = con.Select(x => x.H).Aggregate(LoiTo.Hop); double w = c[2] - c[0], h = c[3] - c[1], s = 0.02 * w; Func<TI_Vat, bool> ngang = x => x.H[2] - x.H[0] >= 0.96 * w, doc = x => x.H[3] - x.H[1] >= 0.96 * h;
+            TI_Vat ruot = con.Find(x => x.E is BlockReference && ngang(x) && doc(x)); if (ruot != null) return TI_VienTrong(g, ((BlockReference)ruot.E).BlockTableRecord, sau + 1);
+            List<TI_Vat> net = con.Where(x => x.E is Line || x.E is Polyline && ((Polyline)x.E).NumberOfVertices <= 5).ToList();
+            bool vien = net.Exists(x => ngang(x) && doc(x)) || net.Count(x => ngang(x) && (x.H[1] - c[1] < s || c[3] - x.H[3] < s)) >= 2 && net.Count(x => doc(x) && (x.H[0] - c[0] < s || c[2] - x.H[2] < s)) >= 2;
+            return vien && con.Count(x => !(ngang(x) && doc(x)) && Math.Abs(x.H[0] + x.H[2] - c[0] - c[2]) < 0.5 * w && Math.Abs(x.H[1] + x.H[3] - c[1] - c[3]) < 0.5 * h) <= 3;
         }
 
         /// Nét của một tầng: nền (bỏ tên hình cũ, tỉ lệ cũ, gạch chân tên) và nét từng hệ; nét riêng của tờ cũ về đúng tờ.
         static void TI_LayTang(GoiSpec g, TI_Tang t, List<TI_Vat> vat, double m, List<string> bao)
         {
             List<TI_Vat> trong = vat.Where(v => v.H != null && TI_Lay(v.D, "loai") == "" && LoiTo.Trong(v.H, t.Hop) >= 0.5 && !LoiTo.Trum(v.H, t.Hop)).ToList();
-            TI_Vat to = vat.Find(v => v.H != null && v.He == LoiTo.NEN && v.E is BlockReference && LoiTo.Trum(v.H, t.Hop) && !TI_LaKhungCu(v, m)); if (to != null) bao.Add(t.Ten + ": nền nằm trong khối \"" + ((BlockReference)to.E).Name + "\" lớn hơn mặt bằng, chưa chép được: bung khối đó hoặc khai \"hop\" trùm cả khối.");
+            TI_Vat to = vat.Find(v => v.H != null && v.He == LoiTo.NEN && v.E is BlockReference && LoiTo.Trum(v.H, t.Hop) && !v.KhungCu); if (to != null) bao.Add(t.Ten + ": nền nằm trong khối \"" + ((BlockReference)to.E).Name + "\" lớn hơn mặt bằng, chưa chép được: bung khối đó hoặc khai \"hop\" trùm cả khối.");
             List<TI_Vat> ten = trong.Where(v => v.He == LoiTo.NEN && !double.IsNaN(SoTang(TI_ChuCua(g, v.E)))).ToList();
             Func<TI_Vat, bool> phu = v => ten.Exists(x =>
             {
@@ -354,9 +385,10 @@ namespace TKPCCC
                 bool duoi = v.H[1] >= x.H[1] - 2.5 * c && v.H[3] <= x.H[3] + 0.5 * c && v.H[0] < x.H[2] + r * 0.3 && v.H[2] > x.H[0] - r * 0.3;
                 return v == x || duoi && (s != "" ? LoiTo.LaTyLe(s) : v.H[3] - v.H[1] < 0.2 * c && v.H[2] - v.H[0] > 0.5 * r && v.H[2] - v.H[0] < 1.5 * r);
             });
+            TI_Vat cu = trong.Find(v => v.KhungCu && v.He == LoiTo.NEN); if (cu != null) bao.Add(t.Ten + ": không chép khung tờ cũ" + (cu.E is BlockReference ? " (khối \"" + ((BlockReference)cu.E).Name + "\")" : "") + " sang tờ mới.");
             foreach (TI_Vat v in trong)
             {
-                if (v.He == LoiTo.BO) continue;
+                if (v.He == LoiTo.BO || v.KhungCu) continue;
                 if (v.He == LoiTo.NEN) { if (ten.Count == 0 || !phu(v)) t.Nen.Add(v); continue; }
                 if (!t.He.ContainsKey(v.He)) t.He[v.He] = new List<TI_Vat>(); t.He[v.He].Add(v);
             }
@@ -366,6 +398,7 @@ namespace TKPCCC
                 if (!t.He.ContainsKey(h.Ma)) t.He[h.Ma] = new List<TI_Vat>(); t.He[h.Ma].AddRange(r);
             }
             if (t.Nen.Count == 0) bao.Add(t.Ten + ": không có nét nền kiến trúc trong hộp.");
+            else if (t.Nen.Count < 30 && !t.Nen.Exists(v => v.E is BlockReference && (v.H[2] - v.H[0]) * m > 5)) bao.Add(t.Ten + ": nền chỉ có " + t.Nen.Count + " nét, có thể kiến trúc nằm trong khối lớn hoặc ngoài hộp: nhìn lại tờ.");
             t.Hinh = TI_HopChung(t.Nen.Concat(t.He.Values.SelectMany(x => x).Where(v => TI_Lay(v.D, "loai") == "")).ToList(), t.Hop);
         }
         static double[] TI_HopChung(List<TI_Vat> ds, double[] hop)
@@ -474,7 +507,7 @@ namespace TKPCCC
 
         // ---------- vẽ ----------
 
-        static void TI_DanhDau(List<Entity> ds, string khoa, TI_Khung k) { for (int i = 0; i < ds.Count; i++) TI_Ghi(ds[i], "loai", i == 0 ? "khung" : "hinh", "khoa", khoa, "kho", k.Kho < 1.2 ? "A3" : k.Kho < 1.9 ? "A2" : "A1"); }
+        static void TI_DanhDau(List<Entity> ds, string khoa, TI_Khung k, params string[] them) { for (int i = 0; i < ds.Count; i++) TI_Ghi(ds[i], new[] { "loai", i == 0 ? "khung" : "hinh", "khoa", khoa }.Concat(i == 0 ? them : new string[0]).ToArray()); }
 
         /// Khối nền của tầng: chép nguyên nét theo đúng thứ tự vẽ, giữ toạ độ thật (chèn ở v = dời đi v).
         static ObjectId TI_TaoNen(GoiSpec g, TI_Tang t)
@@ -494,7 +527,7 @@ namespace TKPCCC
             Vector3d doi = new Vector3d(t.P.X + cho[0] * u - t.Hinh[0], t.P.Y + cho[1] * u - t.Hinh[1], 0);
             Dictionary<string, string> dl = new Dictionary<string, string>(ct); dl["TENBV"] = t.Ten; dl["HANGMUC"] = t.He.Ten; dl["SOHIEU"] = t.So; dl["TYLE"] = t.T == null ? "" : "TỈ LỆ: 1/" + t.TyLe; if (!k.MayDung && t.T != null) dl["TYLE"] = "1/" + t.TyLe;
             BlockReference kh = TI_ChenKhung(g, k, t.P, u, dl, lop, t.So, bao);
-            TI_Ghi(kh, "loai", "khung", "khoa", t.Khoa, "kieu", t.T == null ? "hinh" : "mb", "x", TI_So(kh.Position.X - doi.X), "y", TI_So(kh.Position.Y - doi.Y), "hop", TI_GhiHop(t.Hop), "tang", t.T == null ? "" : t.T.Ten, "khai", t.T != null && t.T.Khai ? "1" : "", "kho", k.Kho < 1.2 ? "A3" : k.Kho < 1.9 ? "A2" : "A1");
+            TI_Ghi(kh, "loai", "khung", "khoa", t.Khoa, "kieu", t.T == null ? "hinh" : "mb", "x", TI_So(kh.Position.X - doi.X), "y", TI_So(kh.Position.Y - doi.Y), "hop", TI_GhiHop(t.Hop), "tang", t.T == null ? "" : t.T.Ten, "khai", t.T != null && t.T.Khai ? "1" : "");
             if (t.T != null)
             {
                 BlockReference b = new BlockReference(Point3d.Origin + doi, t.T.Khoi) { LayerId = lop0, ColorIndex = 256 }; Them(g, b); nen.Add(b.ObjectId); TI_Ghi(b, "loai", "nen", "khoa", t.Khoa);

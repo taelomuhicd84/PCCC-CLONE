@@ -28,12 +28,12 @@ namespace TKPCCC
             new TI_O { The = "CHUTRI", Nhan = "Chủ trì và thiết kế", X = 388.8, Y = 115.5, Cao = 1.8, Rong = 39 },
             new TI_O { The = "THEHIEN", Nhan = "Thể hiện", X = 388.8, Y = 93, Cao = 1.8, Rong = 39 },
             new TI_O { The = "DUAN", Nhan = "Tên dự án", X = 388.8, Y = 80, Cao = 1.9, Rong = 39, Dong = 4 },
-            new TI_O { The = "DIACHI", Nhan = "Địa chỉ", X = 369.5, Y = 63.5, Cao = 1.5, Rong = 39, Dong = 3, Trai = true },
+            new TI_O { The = "DIACHI", Nhan = "Địa chỉ", X = 369.5, Y = 63.5, Cao = 1.8, Rong = 39, Dong = 3, Trai = true },
             new TI_O { The = "TENBV", Nhan = "Tên bản vẽ", X = 388.8, Y = 44.5, Cao = 1.9, Rong = 39, Dong = 3 },
-            new TI_O { The = "TYLE", Nhan = "Tỉ lệ", X = 388.8, Y = 31, Cao = 1.5, Rong = 39 },
+            new TI_O { The = "TYLE", Nhan = "Tỉ lệ", X = 388.8, Y = 31, Cao = 1.8, Rong = 39 },
             new TI_O { The = "HANGMUC", Nhan = "Hạng mục", X = 388.8, Y = 20, Cao = 1.9, Rong = 39 },
             new TI_O { The = "SOHIEU", Nhan = "Kí hiệu bản vẽ", X = 378.4, Y = 10, Cao = 2.2, Rong = 19 },
-            new TI_O { The = "NGAY", Nhan = "Ngày hoàn thành", X = 399.3, Y = 10, Cao = 1.6, Rong = 19 } };
+            new TI_O { The = "NGAY", Nhan = "Ngày hoàn thành", X = 399.3, Y = 10, Cao = 1.8, Rong = 19 } };
         static readonly string[] TI_MUC_DICH = { "THÔNG TIN / FOR INFORMATION", "DỰ TOÁN / FOR ESTIMATE", "CHẤP THUẬN / FOR APPROVAL", "ĐẤU THẦU / FOR TENDER", "ĐIỀU CHỈNH / FOR RESUBMISSION" };
         /// Thẻ của khung người dùng tự đưa (thẻ bỏ dấu cách, gạch) ứng với ô nào; đếm trên 29 khung có thuộc tính.
         static readonly string[,] TI_THE_KHAC = { { "^(SOHIEU|SOBV|SOBANVE|KYHIEU|KIHIEU|KHBV)", "SOHIEU" }, { "^(TENBV|TENBANVE|BANVE)", "TENBV" }, { "^HANGMUC", "HANGMUC" }, { "^(TYLE|TILE|SCALE|TL$)", "TYLE" }, { "^(NGAY|DATE)", "NGAY" },
@@ -77,18 +77,18 @@ namespace TKPCCC
             them(TI_Hop(lop, 0, 0, TI_A3R, TI_A3C)); them(TI_Hop(lop, 13.7, 7, 411, 290.5, 0.35)); ke(367, 7, 367, 290.5);
             double[] y = { 290, 270, 216.5, 135, 89.5, 54, 28.5, 17, 7.5 }; // mép các ô từ trên xuống: 20, 53, 81, 45, 35, 25, 11, 9 mm, hở 0,5
             for (int i = 0; i + 1 < y.Length; i++) them(TI_Hop(lop, 368, y[i + 1] + (i + 2 < y.Length ? 0.5 : 0), 410, y[i]));
-            chu("MỤC ĐÍCH PHÁT HÀNH / ISSUED FOR", 389, 287.5, 1.6, false); ke(368, 285, 410, 285);
+            chu("MỤC ĐÍCH PHÁT HÀNH / ISSUED FOR", 389, 287.5, 1.8, false); ke(368, 285, 410, 285);
             for (int i = 0; i < 5; i++)
             {
                 double yd = 285 - 2.9 * (i + 1); if (i < 4) ke(368, yd, 410, yd);
-                them(TI_Hop(lop, 369.6, yd + 0.7, 371.1, yd + 2.2)); chu(TI_MUC_DICH[i], 373.5, yd + 0.85, 1.2, true);
+                them(TI_Hop(lop, 369.6, yd + 0.7, 371.1, yd + 2.2)); chu(TI_MUC_DICH[i], 373.5, yd + 0.55, 1.8, true);
             }
             ke(372.7, 285, 372.7, 270.5);
             chu("CHỦ ĐẦU TƯ", 389, 265.5, 2.3, false); ke(368, 261, 410, 261); ke(368, 240, 410, 240);
             chu("ĐƠN VỊ TƯ VẤN THIẾT KẾ", 389, 212.3, 2.1, false); ke(368, 208.5, 410, 208.5); ke(368, 172, 410, 172); chu("GIÁM ĐỐC", 389, 169, 1.8, false);
-            chu("CHỦ TRÌ & THIẾT KẾ:", 369.5, 130.5, 1.5, true); ke(368, 112, 410, 112); chu("THỂ HIỆN:", 369.5, 108, 1.5, true);
+            chu("CHỦ TRÌ & THIẾT KẾ:", 369.5, 130.5, 1.8, true); ke(368, 112, 410, 112); chu("THỂ HIỆN:", 369.5, 108, 1.8, true);
             chu("TÊN DỰ ÁN", 369.5, 85.5, 1.9, true); chu("TÊN BẢN VẼ", 369.5, 50, 1.9, true); chu("HẠNG MỤC", 369.5, 24.5, 1.9, true);
-            ke(389, 7.5, 389, 17); chu("KÍ HIỆU.BV", 378.4, 14.6, 1.6, false); chu("NGÀY HOÀN THÀNH", 399.3, 14.6, 1.6, false);
+            ke(389, 7.5, 389, 17); chu("KÍ HIỆU.BV", 378.4, 14.6, 1.8, false); them(TI_Chu(db, tr, lop, "NGÀY HOÀN THÀNH", 399.4, 14.6, 1.8, false, 19));
             Action<string, string, double, double, double, bool> the = (ten, nhan, x, yc, cao, trai) =>
             {
                 AttributeDefinition a = new AttributeDefinition { Tag = ten, Prompt = nhan, TextString = "", TextStyleId = kieu, Height = cao, LayerId = lop, Position = new Point3d(x, yc, 0), ColorIndex = 256 };
@@ -147,7 +147,7 @@ namespace TKPCCC
                 if (ad == null || ad.Constant) continue;
                 AttributeReference ar = new AttributeReference(); ar.SetAttributeFromBlock(ad, br.BlockTransform);
                 string ten = k.MayDung ? ad.Tag : TI_TheChuan(ad.Tag), v; double ep;
-                ar.TextString = the.TryGetValue(ten, out v) ? v : k.MayDung ? "" : ad.TextString;
+                ar.TextString = the.TryGetValue(ten, out v) && (k.MayDung || v != "") ? v : k.MayDung ? "" : ad.TextString;
                 if (hep.TryGetValue(ten, out ep)) ar.WidthFactor = ep;
                 br.AttributeCollection.AppendAttribute(ar); g.Tr.AddNewlyCreatedDBObject(ar, true);
                 if (ar.TextString != "") ar.AdjustAlignment(g.Db);

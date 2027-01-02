@@ -31,6 +31,7 @@ Layer: khung, bìa, danh mục `PCCC_TO`; tên `PCCC_TO_TEN`; bảng như thao t
 - Sửa kiến trúc ở bản gốc: gọi lại `to_in`, nền trên mọi tờ đổi theo. Đừng sửa trong khối `TKPCCC_NEN_*`, gọi lại là mất.
 - Rải lại, đi lại ống bằng thao tác khác: gọi `{"op":"to_in","tra_ve":true}` trước, vì bản gốc lúc này không còn thiết bị.
 - Chữ, nét vẽ thêm trên tờ: gọi lại vẫn còn, đi theo tờ đó.
+- Gọi lại không tham số thì nhớ các ô đã khai (`hop`, `ten`, `hinh`, `he`, `khung`, `kho`, `dau_so`, khung tên); khai lại ô nào thì ô đó đổi.
 - Dời, xoay cả tờ: thiết bị vẫn về đúng chỗ, vì mốc là khối nền.
 
 ## Giới hạn
