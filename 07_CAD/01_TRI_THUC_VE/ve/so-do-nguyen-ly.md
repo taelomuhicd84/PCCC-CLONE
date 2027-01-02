@@ -1,7 +1,7 @@
 # Sơ đồ nguyên lý (thao tác spec `so_do`, G5)
 
-Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/` (`SoDo.cs` chung và `bc`, `SoDoCcNuoc.cs` `spr`, `SoDoDiaChi.cs` `bc_dc`). Từ vựng: `07_CAD/01_TRI_THUC_VE/TU_VUNG.md` (dòng `so_do`). Ví dụ: `07_CAD/01_TRI_THUC_VE/vi_du/so_do.json` (chữa cháy nước), `07_CAD/01_TRI_THUC_VE/vi_du/so_do_bc.json` (báo cháy).
-Có hệ CHỮA CHÁY BẰNG NƯỚC (`he:"spr"`), BÁO CHÁY HỆ THƯỜNG (`he:"bc"`) và BÁO CHÁY ĐỊA CHỈ (`he:"bc_dc"`, mục cuối). Vạch tầng + cao độ có ở `spr` và `bc_dc` (tên tầng, cao độ ghi trên vạch); `bc` không vẽ tầng (theo hồ sơ thật).
+Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/` (`SoDo.cs` chung và `bc`, `SoDoCcNuoc.cs` `spr`, `SoDoDiaChi.cs` `bc_dc`, `SoDoGio.cs` `gio`). Từ vựng: `07_CAD/01_TRI_THUC_VE/TU_VUNG.md` (dòng `so_do`). Ví dụ: `07_CAD/01_TRI_THUC_VE/vi_du/so_do.json` (chữa cháy nước), `07_CAD/01_TRI_THUC_VE/vi_du/so_do_bc.json` (báo cháy).
+Có hệ CHỮA CHÁY BẰNG NƯỚC (`he:"spr"`), BÁO CHÁY HỆ THƯỜNG (`he:"bc"`) và BÁO CHÁY ĐỊA CHỈ (`he:"bc_dc"`), HÚT KHÓI, BÙ KHÍ, TĂNG ÁP (`he:"gio"`, mục cuối). Vạch tầng + cao độ có ở `spr` và `bc_dc` (tên tầng, cao độ ghi trên vạch); `bc` không vẽ tầng (theo hồ sơ thật).
 
 ## Chữa cháy bằng nước (`he:"spr"`)
 Hình dựng ở `19_TINH_TOAN_PCCC/10_THUY_LUC/cad/HinhTang.cs` (phần tầng, trục) nối vào `HinhBom.cs` (trạm bơm), cùng bộ ký hiệu `PCCC_SD_*` và layer `PCCC_TT_SD_*` với sơ đồ bơm, sơ đồ không gian: người dùng thay ký hiệu ở `MAU_SO_DO.dwg` thì ba sơ đồ đổi theo.
@@ -88,3 +88,28 @@ Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDoDiaChi.cs`. Chữ viết tắt t
 - Dây loop mặc định `DAY_LOOP` (chống nhiễu): TCVN 7568-14:2025, 5.14.10.2 cho phép không chống cháy khi nối mạch vòng; muốn chống cháy thì `"day":"DAY_LOOP_FR"`.
 - Bộ cách ly chỉ vẽ khi khai `iso`. Không có điều nào trong bản chép TCVN 7568-14 của repo quy định số lượng, vị trí: lấy theo hãng tủ.
 - Kết quả trả số địa chỉ từng loop (mỗi thiết bị địa chỉ, mỗi module một địa chỉ; bộ cách ly không tính) để đối chiếu sức chứa loop của hãng tủ. Plugin không kiểm sức chứa.
+
+## Hút khói, bù khí, tăng áp (`he:"gio"`)
+Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDoGio.cs`. Trị số, điều khoản: `03_DU_LIEU/bo_tri_chuong_exit.json` (khoá `gio_*`) và dữ liệu phép tính 14. Ca thử: `07_CAD/04_KIEM_THU/ca_so_do_gio.ps1`.
+Đã tính hút khói, tăng áp trên bản vẽ đang mở: `{"op":"so_do","he":"gio","p":[x,y]}`. Chưa tính thì khai từng hệ:
+`{"op":"so_do","he":"gio","p":[x,y],"tang":["TẦNG 1","TẦNG 2","TẦNG MÁI"],"quat":[{"loai":"hut","ten":"SEF-01","tang":["TẦNG 1"],"q":20000,"pa":400,"ong":"800x400","nhanh":"800x200","mieng":"500x500","so_mieng":2},{"loai":"lam","mieng":"1000x1200"}]}`
+
+| Chi tiết | Nguồn |
+|---|---|
+| Vạch sàn cách đều 42 mm trên giấy, tên tầng 3,5 mm trên vạch ở đầu trái, chữ nhãn 1,8 mm; cao độ chỉ ghi khi khai `cot` | đề xuất, đo trên hồ sơ mẫu |
+| Ống một nét, mỗi hệ một cột, quạt nhìn ngang trong khung, bảng tên quạt + m³/h + Pa; nhiều quạt giống nhau vẽ một, ghi `x4` | hồ sơ mẫu |
+| Nhánh tầng của hệ hút có trục đứng: một van MFD sát trục; van EI 30 (hành lang), 45 (phòng), 60 (gara) | QCVN 06:2022/BXD, D.9 c |
+| Ống hút EI 30 (hành lang), trục của phòng EI 45, gara EI 60 | QCVN 06:2022/BXD, D.9 b |
+| Nhánh bù khí, nhánh khoang đệm có van MFD; EI khoang đệm theo `diem` | QCVN 06:2022/BXD, D.13 b, d |
+| Hệ chỉ một khoang đệm không có van; buồng thang mỗi tầng một miệng, không van | QCVN 06:2022/BXD, D.13 e; hồ sơ mẫu |
+| Giếng thang máy một miệng ở đỉnh | hồ sơ mẫu |
+| Lam bù khí ở phần thấp của tường; tầng được hút mà không có bù khí thì cảnh báo | QCVN 06:2022/BXD, D.14.5 |
+| Quạt hút chịu nhiệt 300 °C / 2 giờ | đề xuất theo hồ sơ mẫu; nhiệt độ tính toán: D.9 a |
+| Mỗi quạt một cáp chống cháy riêng về tủ, lồng nhau không cắt; cáp cắt ống đứng thì nhảy cung | quy ước theo hồ sơ mẫu |
+| Tủ quạt ở hàng thấp nhất: điện lưới, máy phát, tín hiệu báo cháy, nút tay ở phòng trực | quy ước theo hồ sơ mẫu |
+
+- Dây của van MFD chưa vẽ: chưa chốt đấu về tủ điều khiển quạt hay tủ báo cháy. Kết quả luôn nhắc số van.
+- Quạt đặt tại một tầng (`dat`) và hệ chỉ phục vụ tầng đó thì không có trục đứng, không có van MFD.
+- Quạt gắn mái, nắp thoát khói chỉ vẽ khi khai `mai`, `nap`.
+- Thư viện chưa có ký hiệu nhìn ngang của miệng hút, miệng cấp, lam, quạt gắn mái, đầu ống ngoài trời có lưới, mũi tên gió: mã vẽ bằng nét.
+- Chưa vẽ van xả áp của khoang đệm, buồng thang; chưa kiểm vận tốc trong ống (phép tính 13, 14 kiểm).
