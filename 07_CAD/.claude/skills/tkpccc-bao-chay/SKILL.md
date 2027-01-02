@@ -71,7 +71,7 @@ Lần 1 không có `loi_ra`: máy chỉ trả các lối ra nó thấy. Mục n�
 **Bước 6. Dây.** Chia zone trước (LUAT BC-04; người dùng: không quá 25 đầu báo một zone, zone theo khu vực, không lấn sang khu khác). Luật dây: `01_TRI_THUC_VE/ve/bao_chay/day_zone.md`.
 Mỗi zone MỘT `day_bc`: `hop` (hoặc `h`) chọn đúng thiết bị của zone đó, `tu` = tủ hoặc điểm dây đi về, `he` "thuong" | "dia_chi", `ten`. Plugin tự đi vuông góc qua mọi thiết bị, né chỗ ngoài `PCCC_VUNG` (nên chạy trước bước 8; tường giữa hai phòng kề nhau vẫn đi xuyên), tự đặt `BC_DTCD` ở thiết bị xa tủ nhất, chuông một đường riêng.
 Hệ địa chỉ: mạch vòng tủ → thiết bị, module → tủ. Đầu báo, nút thường cần `BC_ZM`; chuông, còi đèn thường cần `BC_CM`; chuông địa chỉ cần `BC_R2ML`: `dat` module trước, thiếu thì báo lỗi và không vẽ.
-Đọc kết quả: `khong_noi` phải rỗng, `canh_bao` thì nêu cho người dùng. Gọi lại thì dây cũ của chính nó được thay; gặp dây vẽ tay thì báo lỗi kèm handle để `xoa`. Plugin không đếm số đầu báo tối đa một zone.
+Đọc kết quả: `khong_noi` phải rỗng (trừ `BC_HOP_MODULE`: hộp không đấu dây), `canh_bao` thì nêu cho người dùng. Gọi lại thì dây cũ của chính nó được thay; gặp dây vẽ tay thì báo lỗi kèm handle để `xoa`. ZM không có thiết bị, hay quá `toi_da_zm` đầu báo (`03_DU_LIEU/so_do_dia_chi.json`) thì có `canh_bao`.
 Nét đầu báo sang đèn báo phòng do `chuong_nut_den` vẽ sẵn; đặt đèn tay thì nối bằng `tuyen` `tia`, được đi xiên.
 ```json
 {"ops":[{"op":"day_bc","hop":[0,0,15000,15000],"tu":[17000,7300],"he":"thuong","ten":"ZONE 1"},{"op":"chu","l":"PCCC_NHAN","p":[17100,7300],"t":"VỀ ZONE 1 TỦ TTBC","cao":250},{"op":"dem"},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}

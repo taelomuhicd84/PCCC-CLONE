@@ -156,7 +156,8 @@ Co 'goc C: mau cu doi sang block moi tai cho' 'C block \[A\$C0LECH_GIUA\] p=1000
 Co 'goc C: ban goc doi sang block moi, hinh khong nhay cho' 'C block \[A\$C0LECH_GIUA\] p=17100,1050 [^\r\n]* tam=17100,1050 '
 Co 'goc C: dem du 3' 'C dem BC_KHOI=3[\r\n]'
 Co 'goc D: goc o canh hinh thi giu nguyen block' 'D block \[TREO_TUONG\] p=9000,5000 '
-Co 'goc E: tra loi Khong thi giu ten, doi tren ban ve hinh van dung cho' 'E block \[A\$C0XA\] p=[^\r\n]* tam=1000,9000 '
+# ky hieu BC_CHUONG ve lai 02/01: tam hinh cao hon diem chen 12,5 mm, khoi thay phai nam dung tam hinh cu
+Co 'goc E: tra loi Khong thi giu ten, doi tren ban ve hinh van dung cho' 'E block \[A\$C0XA\] p=[^\r\n]* tam=1000,9012\.5 '
 Kiem (-not ($script:out -match '\[THU\] LOI|FATAL|\[TKPCCC\] L.i: ')) 'goc: khong loi' "$T\goc.out.txt"
 
 # ===== Lan 5: hai block cua nguoi dung cung chua block con ten CON, hinh khac nhau (100x100 va 100x20) =====
