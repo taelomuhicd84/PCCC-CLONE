@@ -163,6 +163,10 @@ public class Thu13_Tuyen
         ThoHk chuL = Mot(k, "hành lang chữ L nhánh xiên", 16.83, 11.78, 6, Vung("HÀNH LANG", 4, D(8.25, 2.15, 8.25, 2.325, 19.805, 2.326, 19.649, 5.149, 18.521, 14.677, 16.62, 14.571, 17.118, 8.05, 17.4, 8.05, 17.4, 3.95, 10.5, 3.95, 10.5, 4.05, 10.4, 4.05, 10.4, 4.35, 8.6, 4.35, 8.25, 3.95, 0, 3.95, 0, 2.15, 6.05, 2.15, 6.05, 2.326, 6.4, 2.326, 6.4, 2.15, 6.2, 2.15, 6.2, 0, 10.861, 0, 10.861, 2.15)));
         k.Dung("  không phần nào bị bỏ trống", chuL != null && chuL.Sot.Count == 0, chuL == null ? "" : string.Join(" ", chuL.Sot.Select(s => s[1].ToString("0.0") + "@" + s[2].ToString("0.0") + ";" + s[3].ToString("0.0")).ToArray()));
         k.Dung("  cả hai nhánh đều có miệng", chuL != null && chuL.Mieng.Exists(m => m.X < 8) && chuL.Mieng.Exists(m => m.Y > 7), chuL == null ? "" : string.Join(" ", chuL.Mieng.Select(m => m.X.ToString("0.0") + ";" + m.Y.ToString("0.0")).ToArray()));
+        // gõ 1 miệng thì chỉ một trục, nhánh kia của chữ L bỏ trống: phải báo đúng diện tích, kèm điểm nằm trong nhánh đó
+        VungHk go1 = Vung("HÀNH LANG", 1, D(0, 0, 30, 0, 30, 2, 2, 2, 2, 20, 0, 20)); ThamSo vn1 = Hk.Tim(go1.Ts, "HK_VN"); vn1.GiaTri = "1"; vn1.Nguon = NguonSo.Nhap;
+        ThoHk bo = DeXuatHk.Tao(new List<VungHk> { go1 }, new double[] { 31, 1 }, 0.5, new List<string>(), new List<string>());
+        k.Dung("HK-DX nhánh không trục nào phủ: báo một chỗ sót, đúng nhánh, 30 tới 40 m²", bo != null && bo.Sot.Count == 1 && bo.Sot[0][1] > 30 && bo.Sot[0][1] < 40 && bo.Sot[0][2] < 2 && bo.Sot[0][3] > 5, bo == null ? "" : string.Join(" ", bo.Sot.Select(s => s[1].ToString("0.0") + "@" + s[2].ToString("0.0") + ";" + s[3].ToString("0.0")).ToArray()));
         Mot(k, "phong_5x4", 6, 2, 1, Vung("P", 2, Hcn(0, 0, 5, 4)));
         Mot(k, "ham_25x40", 9.5, 28, 5, Vung("HẦM XE", 6, D(0, 0, 18, 0, 25, 8, 25, 40, 0, 40), Hcn(8, 16, 6, 8), Hcn(8, 26, 4, 4)));
         Mot(k, "ham_25x40_xoay_guong", 9.5, 28, 5, p1 => Xoay(-12)(new double[] { -p1[0], p1[1] }), Vung("HẦM XE", 6, D(0, 0, 18, 0, 25, 8, 25, 40, 0, 40), Hcn(8, 16, 6, 8), Hcn(8, 26, 4, 4)));
@@ -187,10 +191,21 @@ public class Thu13_Tuyen
         k.Dung("HK-DX ống 850 trong hành lang vòng: hai chỗ rẽ cách nhau từ 1 m, đủ chỗ cho hai phụ kiện", ganNhat >= 0.99, ganNhat.ToString("0.###"));
         // Quạt ở tường bên nhánh đứng hành lang chữ L, trục ống chỉ cách quạt 0,9 m: miệng từng nằm ngay dưới hộp quạt
         VungHk canh = Vung("HÀNH LANG", 4, D(0, 0, 19.2, 0, 19.2, 14, 17.4, 14, 17.4, 1.8, 0, 1.8));
-        ThoHk sat = DeXuatHk.Tao(new List<VungHk> { canh }, new double[] { 17.4, 7.5 }, 1.05, new List<string>(), new List<string>());
-        List<double[]> dinhSat = sat == null ? new List<double[]>() : sat.Ong.SelectMany(o => o).Concat(sat.Mieng.Select(m => new double[] { m.X, m.Y })).ToList();
-        k.Dung("HK-DX miệng cách quạt từ 2,5 m, không nút nào cách nhau dưới 0,75 m", sat != null && sat.Mieng.Count == 4 && sat.Mieng.TrueForAll(m => Math.Sqrt((m.X - 17.4) * (m.X - 17.4) + (m.Y - 7.5) * (m.Y - 7.5)) >= 2.49)
-            && dinhSat.SelectMany(p1 => dinhSat.Select(p2 => Math.Sqrt((p1[0] - p2[0]) * (p1[0] - p2[0]) + (p1[1] - p2[1]) * (p1[1] - p2[1])))).Where(x => x > 1e-3).Min() >= 0.74, string.Join(" ", dinhSat.Select(x => x[0].ToString("0.00") + ";" + x[1].ToString("0.00")).ToArray()));
+        List<string> satLoi = new List<string>();
+        for (int lan = 0; lan < 76; lan++)
+        {
+            double yq = 4 + lan % 19 * 0.5; int soM = 3 + lan / 19; canh.SoMieng = soM;
+            ThoHk sat = DeXuatHk.Tao(new List<VungHk> { canh }, new double[] { 17.4, yq }, 1.05, new List<string>(), new List<string>());
+            List<double[]> dinhSat = sat == null ? new List<double[]>() : sat.Ong.SelectMany(o => o).Concat(sat.Mieng.Select(m => new double[] { m.X, m.Y })).ToList();
+            double ganQuat = sat == null ? 0 : sat.Mieng.Min(m => DungTuyenHk.Cach(m.X, m.Y, 17.4, yq)), ganNut = dinhSat.SelectMany(a1 => dinhSat.Select(a2 => DungTuyenHk.Cach(a1[0], a1[1], a2[0], a2[1]))).Where(x => x > 1e-3).DefaultIfEmpty(0).Min();
+            if (sat == null || sat.Mieng.Count != soM || ganQuat < 2.3 || ganNut < 0.74) satLoi.Add(soM + " miệng, quạt y = " + yq + ": miệng cách quạt " + ganQuat.ToString("0.##") + ", hai nút cách " + ganNut.ToString("0.##") + " [" + string.Join(" ", dinhSat.Select(a1 => a1[0].ToString("0.00") + ";" + a1[1].ToString("0.00")).ToArray()) + "]");
+        }
+        k.Dung("HK-DX miệng cách quạt 2,5 m (bớt tới 0,2 m khi phải dời khỏi tê), không nút nào cách nhau dưới 0,75 m, 3 tới 6 miệng, quạt ở 19 chỗ dọc nhánh đứng", satLoi.Count == 0, string.Join("; ", satLoi.ToArray()));
+        foreach (double yq in new double[] { 6, 7, 8, 9 })
+        {
+            ThoHk motBen = DeXuatHk.Tao(new List<VungHk> { Vung("HÀNH LANG", 4, D(0, 0, 32, 0, 32, 14, 30.2, 14, 30.2, 1.8, 0, 1.8)) }, new double[] { 30.2, yq }, 1.05, new List<string>(), new List<string>());
+            k.Dung("HK-DX nhánh đứng có một miệng, quạt y = " + yq + ": miệng ở phía các miệng còn lại, ống vào quạt không thành chạc ba", motBen != null && motBen.Mieng.Count(m => m.Y > 2) == 1 && motBen.Mieng.TrueForAll(m => m.Y < yq), motBen == null ? "" : string.Join(" ", motBen.Mieng.Select(m => m.X.ToString("0.00") + ";" + m.Y.ToString("0.00")).ToArray()));
+        }
         NhanhHep(k);
         NgauNhien(k);
 

@@ -340,7 +340,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                     int v = vungO[O(t.D, t.Hang, t.A)], dem = 0; double tam = 0;
                     for (int i = 0; i < n; i++) if (vungO[i] == v) { tam += t.D == 0 ? i % nx : i / nx; dem++; }
                     int dau1 = tam / dem >= p ? 1 : -1;
-                    for (int k = 0; k <= 4 * xa; k++) foreach (int q in new int[] { p + dau1 * k, p - dau1 * k }) if (trong(q) && toiQuat(q) >= XA_MIENG_QUAT) return q;
+                    foreach (int b in new int[] { dau1, -dau1 }) for (int k = 0; k <= 6 * xa; k++) if (trong(p + b * k) && toiQuat(p + b * k) >= XA_MIENG_QUAT) return p + b * k;
                 }
                 for (int k = 0; k <= 4 * xa; k++) { if (trong(p + k)) return p + k; if (trong(p - k)) return p - k; }
                 return -1;
@@ -405,10 +405,13 @@ namespace TKPCCC.TinhToan.HutKhoi
                 for (int i = 0; i < kc.Length; i++) kc[i] = int.MaxValue;
                 hang.So = 0;
                 long he = 4L * n;
+                bool[] khuc = Khuc(); int sat = (int)Math.Round(GAN_MIENG / o);
                 for (int i = 0; i < n; i++)
                 {
                     if (cha[i] == -2) continue;
-                    for (int h = 0; h < 4; h++) { kc[4 * i + h] = xa[i] * XA_QUAT + (huong[i] < 0 || huong[i] == h % 2 ? 0 : re); truoc[4 * i + h] = -1; hang.Them(kc[4 * i + h] * he + 4 * i + h); }
+                    // rẽ nhánh cách một co, tê dưới 1 m: không đủ chỗ cho hai phụ kiện, thà rẽ ngay tại chỗ đó
+                    int chat = !khuc[i] && Enumerable.Range(1, sat - 1).Any(k => new int[] { i - k, i + k, i - k * nx, i + k * nx }.Any(j => j >= 0 && j < n && khuc[j])) ? re : 0;
+                    for (int h = 0; h < 4; h++) { kc[4 * i + h] = xa[i] * XA_QUAT + chat + (huong[i] < 0 || huong[i] == h % 2 ? 0 : re); truoc[4 * i + h] = -1; hang.Them(kc[4 * i + h] * he + 4 * i + h); }
                 }
                 while (hang.So > 0 && ++lay <= MAX_LAY)
                 {
@@ -441,16 +444,23 @@ namespace TKPCCC.TinhToan.HutKhoi
                 return false;
             }
 
-            /// Miệng sát co, tê, quạt thì dời dọc trục tới chỗ gần nhất cách 1 m; không có chỗ thì để nguyên.
-            void DoiMieng()
+            /// Ô đang có co, tê, chạc của cây ống.
+            bool[] Khuc()
             {
                 bool[] khuc = new bool[n]; int[] soCon = new int[n];
-                khuc[oQuat] = true;
                 for (int i = 0; i < n; i++)
                 {
                     int c = cha[i];
                     if (c >= 0 && (++soCon[c] > 1 || (cha[c] >= 0 && c - i != cha[c] - c))) khuc[c] = true;
                 }
+                return khuc;
+            }
+
+            /// Miệng sát co, tê, quạt thì dời dọc trục tới chỗ gần nhất cách 1 m; không có chỗ thì để nguyên.
+            void DoiMieng()
+            {
+                bool[] khuc = Khuc();
+                khuc[oQuat] = true;
                 int xaO = (int)Math.Round(GAN_MIENG / o);
                 foreach (int[] g in mieng)
                 {

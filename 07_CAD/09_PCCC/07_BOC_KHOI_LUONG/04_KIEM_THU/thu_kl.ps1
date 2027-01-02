@@ -160,7 +160,7 @@ Kiem ($napDll.Count -ge 2 -and @($napDll | Where-Object { $_ -ine "$T\TKPCCC.Cad
 $sai = @(($o1 + $o2 + $o3 + $o4) -split "`r?`n" | Where-Object { $_ -match '\[TKPCCC\] L|Unknown command|Invalid|Exception' })
 Kiem ($sai.Count -eq 0) "khong lenh nao bao loi, kich ban khong lech dau nhac $($sai -join ' | ')"
 Kiem ($o1 -notmatch '\n0 found') 'ban ve thu: chon du net de tao block DAU_LA, SO_TT, MUI_TEN'
-Kiem ($o1 -match 'THU_KL_CHEN=36\$') 'ban ve thu: chen du 9 doi tuong ong gio, 1 net dai 0, 10 DAU_LA, 8 SO_TT, 8 MUI_TEN'
+Kiem ($o1 -match 'THU_KL_CHEN=40\$') 'ban ve thu: chen du 13 doi tuong ong gio, 1 net dai 0, 10 DAU_LA, 8 SO_TT, 8 MUI_TEN'
 # phien.dwg: P1 [0,0]-[20000,10000] co 2 BC_KHOI, P2 [0,50000]-[40000,60000] co 5, hai duong bao khong co chu nen cung ten "Khu 1"; 3 nut an tren day 10 m; 1 block DAU_LA
 '{"ops":[{"op":"net","l":"0","p":[[0,0],[20000,0],[20000,10000],[0,10000]],"kin":true},{"op":"net","l":"0","p":[[0,50000],[40000,50000],[40000,60000],[0,60000]],"kin":true},
 {"op":"dat","ma":"BC_KHOI","p":[[5000,5000],[9000,5000],[5000,55000],[10000,55000],[15000,55000],[20000,55000],[25000,55000]]},{"op":"ong","ma":"DAY_BC_10","p":[[100000,0],[110000,0]]},{"op":"dat","ma":"BC_NUTAN","p":[[100000,0],[105000,0],[110000,0]]}]}' | Set-Content -Encoding ascii "$T\phien.json"
