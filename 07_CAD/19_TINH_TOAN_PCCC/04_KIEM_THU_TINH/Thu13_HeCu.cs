@@ -51,6 +51,8 @@ public class Thu13_HeCu
         const string P1 = "HK-T1-P", P2 = "HK-T2-P";
         k.Chu("HK-HC bản vẽ chưa có hệ nào", Ra(new[] { He(P1, 1) }), P1 + " |  | ");
         k.Chu("  chạy lại: giữ tên", Ra(new[] { He(P1, 1), He(P2, 2) }, Cu(P1, 1), Cu(P2, 2)), P1 + " " + P2 + " |  | ");
+        HeTd[] khoi = { He("HK-T1-K-K1", 1), He("HK-T1-K-K2", 1, 20) };
+        k.Chu("  phòng chia vùng khói, chạy lại: mỗi vùng khói giữ đúng hệ của nó", Ra(khoi, Cu("HK-T1-K-K2", 1, true, true, 0, 20), Cu("HK-T1-K-K1", 1)) + HeCuHk.LaMay("HK-T1-P-K2-2"), "HK-T1-K-K1 HK-T1-K-K2 |  | True");
         k.Chu("  copy mặt bằng, quét một bản: bản trong cửa sổ đổi tên, bản kia không đụng", Ra(new[] { He(P1, 1) }, Cu(P1, 1), Cu(P1, NG)), P1 + "-2 | " + P1 + "@1>" + P1 + "-2 | ");
         k.Chu("  quét lại bản đã đổi tên: dùng đúng tên đó", Ra(new[] { He(P1, 1) }, Cu(P1 + "-2", 1), Cu(P1, NG)), P1 + "-2 |  | ");
         k.Chu("  quét trùm cả gốc lẫn bản sao: hai hệ", Ra(new[] { He(P1, 1), He("HK-T1.2-P", 2) }, Cu(P1, 1), Cu(P1, 2)), P1 + " HK-T1.2-P | " + P1 + "@2>HK-T1.2-P | ");

@@ -358,12 +358,10 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (ve != null && ve.Quat != null) KhoiChu(h, chu, net, new List<string> { "LOUVER + LƯỚI CÔN TRÙNG" }, cao, new double[] { nut[0].X, nut[0].Y, 0, rq0, rq0 }, Hk.LOP_NHAN, true, false);
             if (ve != null && ve.Van != null) KhoiChu(h, chu, net, new List<string> { "MFD " + Hk.VietCo((int)ve.Van[5], (int)ve.Van[6]) + " " + EiVan(kq).Replace(" ", "") }, cao, ve.Van, Hk.LOP_NHAN, true, false);
             // Đoạn ngắn trong hành lang không chứa nổi nhãn: đưa ra chỗ trống gần nhất kèm nét dẫn, ưu tiên phía ngoài nhà sau lưng quạt
-            for (int i = 1; i < nut.Count && hep != null; i++)
+            Action<ChuPhang, double, double> danRa = delegate(ChuPhang t, double x0, double y0)
             {
-                ChuPhang t = nhan[i];
-                if (t == null || chu.Find(x => x.X == t.U && x.Y == t.V).Lot(hep)) continue;
-                NutHk a = nut[dauKhuc[khuc[i]]], b = nut[cuoiKhuc[khuc[i]]];
-                double x0 = (a.X + b.X) / 2, y0 = (a.Y + b.Y) / 2, w = HinhPhang.RongChu(t.Chu, cao), ra = Huong(nut, 1), cx = Math.Cos(ra), cy = Math.Sin(ra);
+                if (hep == null || chu.Find(x => x.X == t.U && x.Y == t.V).Lot(hep)) return;
+                double w = HinhPhang.RongChu(t.Chu, cao), ra = Huong(nut, 1), cx = Math.Cos(ra), cy = Math.Sin(ra);
                 chu.RemoveAll(x => x.X == t.U && x.Y == t.V);
                 List<double[]> cho = new List<double[]>();
                 for (int k = 0; k < 24; k++)
@@ -377,6 +375,11 @@ namespace TKPCCC.TinhToan.HutKhoi
                 Dat(new HinhPhang(), chu, net, t, w, 1.8 * cao, cho.OrderBy(q => DungTuyenHk.Cach(q[0], q[1], x0, y0) + (q.Length > 2 ? q[2] : 0)), false);
                 double gan = t.U + (x0 > t.U ? w : -w) / 2;
                 Net(h, Hk.LOP_NHAN, false, new double[] { x0, y0 }, new double[] { gan, t.V - 0.8 * cao }, new double[] { 2 * t.U - gan, t.V - 0.8 * cao });
+            };
+            for (int i = 1; i < nut.Count; i++)
+            {
+                NutHk a = nut[dauKhuc[khuc[i]]], b = nut[cuoiKhuc[khuc[i]]];
+                if (nhan[i] != null) danRa(nhan[i], (a.X + b.X) / 2, (a.Y + b.Y) / 2);
             }
             List<List<int[]>> cum = new List<List<int[]>>();            // miệng cùng cỡ thẳng hàng, sát nhau hơn bề dài nhãn: chung một nhãn kèm số lượng. {nút, miệng}
             Func<MiengHk, string> nhanMieng = x => "SEAG " + (x.Rong > 0 ? Hk.VietCo(x.Rong, x.Cao) + " " : "") + "+ OBD";
@@ -408,6 +411,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                     for (int k = 0; k < 20; k++)
                         foreach (int p in new int[] { 1, -1 }) { double doc = p * (w / 2 + (0.3 + 0.5 * k) * cao + x.Rong / 2000.0); cho.Add(new double[] { x0 + doc * cs, y0 + doc * sn }); }
                 Dat(h, chu, net, t, w, 1.4 * cao, cho, false, hep);
+                danRa(t, x.X, x.Y);
             }
             for (int i = 0; i < nut.Count; i++)
             {

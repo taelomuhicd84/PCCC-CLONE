@@ -297,6 +297,7 @@ Block động có đúng tên tham số như block mẫu thì đổi cỡ theo �
 ### 11.6 Hình trên mặt bằng
 - Ống hai nét, màu 6. `RỘNGxCAO EInn` nằm giữa lòng ống, xoay theo ống; đoạn dài ghi lặp; lòng hẹp hơn chữ thì đặt sát ngoài ống. Trên một dãy miệng, cứ hai miệng ống mới đổi một nấc cỡ, theo lưu lượng lớn nhất trong nấc (đề xuất từ bản vẽ mẫu).
 - Ống quá 4:1 ở cao 500 mà ô Cao ống lớn nhất chưa gõ thì máy nâng lên 600, rồi 700, kèm câu nhắc soát khoảng trống trên trần. Đã gõ ô đó thì máy giữ số gõ, chỉ cảnh báo.
+- Hành lang hẹp: nhãn nằm trong lòng hành lang; không đủ chỗ thì đưa ra chỗ trống gần nhất kèm nét dẫn, gần quạt tường thì ra phía ngoài nhà.
 - Các đoạn thẳng hàng cùng cỡ, chỉ bị miệng hút cắt ra, chung một nhãn in; sửa nhãn đó là đổi cỡ cả khúc thẳng. Chỉ đổi một đoạn thì kéo bề rộng ống, hoặc sửa nhãn của đoạn đó ở layer `PCCC_TT_HK_SOAT`. Cạnh miệng: `SEAG <cỡ> + OBD`; các miệng sát nhau hơn bề dài nhãn thì chung nhãn, vd `4 x SEAG 400x400 + OBD`.
 - EI ống theo D.9 b: gara kín 60, còn lại trong khoang cháy 30, ống đứng 45. EI van theo D.9 c: gara 60, hút thẳng từ phòng 45, hành lang, sảnh 30. Ống ra ngoài khoang cháy (EI 120) máy không tự biết, phải chọn lại ô Giới hạn chịu lửa.
 - Quạt ở tường ngoài: thân quạt nằm dọc ống ở đoạn thẳng đầu tiên đủ chỗ kể từ tường, côn và nối mềm hai đầu, khung bao, khung số liệu, louver + lưới côn trùng ở tường. Không đoạn nào đủ dài thì chỉ vẽ ký hiệu quạt và nhắc kèm toạ độ. Hệ này không qua giếng thu khói nên không vẽ van MFD; gõ ô Số van chặn lửa thì máy vẽ.

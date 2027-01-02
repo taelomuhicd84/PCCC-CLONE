@@ -158,6 +158,7 @@ namespace TKPCCC.ThuTinh
                 if (ca == "HKRANH" || ca == "HKQUATXA") { KeoHk(ca == "HKRANH"); return; }
                 if (ca.StartsWith("HKQUATT3")) { bool nga = ca[8] == 'X'; int xa = int.Parse(ca.Substring(nga ? 9 : 8)); KeoHk(false, "HK-T3-HL", nga ? 0 : xa, nga ? xa : 0); return; }
                 if (ca == "HKTL") { NhapHk("HK_TL", "200"); return; }
+                if (ca == "HKMIENG") { foreach (VungHk v in PhienHutKhoi.Vung) { ThamSo a = Hk.Tim(v.Ts, "HK_VAM"); a.GiaTri = ""; a.Nguon = NguonSo.Nhap; } return; } // kho chia theo 5.000 m³/h một miệng cho có dãy miệng
                 if (ca == "HKTENTD") { NhapHk("HK_TEN", "HK-T2-HL"); return; }
                 if (ca == "HKMOTD") { TKPCCC.Lenh.TT_HkMoHe("HK-T1-P"); ed.WriteMessage("\n[THU] MOHE " + string.Join(" ", PhienHutKhoi.Tinh().Loi.ToArray())); return; }
                 if (ca.StartsWith("HKTEN")) { NhapHk("HK_TEN", "HK-0" + ca[5]); if (ca == "HKTEN2") NhapHk("HK_H", "850"); return; }

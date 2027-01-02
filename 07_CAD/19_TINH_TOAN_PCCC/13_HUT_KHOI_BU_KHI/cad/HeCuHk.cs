@@ -15,7 +15,7 @@ namespace TKPCCC.TinhToan.HutKhoi
     {
         public const int NGOAI = int.MinValue;                          // không thuộc mặt bằng nào của lượt này
         const double GAN = 15;                                          // m, quy ước: quạt ngoài cửa sổ xa hơn thế là của bản khác
-        static readonly Regex TU_DONG = new Regex(@"^HK-.+-(HL|P|G|K|KG|TM|AN|HOC|TL)(-\d+)?$"); // tên của TachHeHk; tên khác là hệ người dùng bấm tay
+        static readonly Regex TU_DONG = new Regex(@"^HK-.+-(HL|P|G|K|KG|TM|AN|HOC|TL)(-K\d+)?(-\d+)?$"); // -K1: vùng khói của phòng quá 3.000 m². tên của TachHeHk; tên khác là hệ người dùng bấm tay
 
         static string Duoi(string ten) { return TU_DONG.Match(ten).Groups[1].Value; }
         /// Tên do lượt tự động đặt; tên khác là hệ người dùng bấm tay.

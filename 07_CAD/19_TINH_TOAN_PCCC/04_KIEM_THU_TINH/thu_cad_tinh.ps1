@@ -574,10 +574,10 @@ if ($vu.Count -eq 1 -and $ty.Count -eq 11 -and $ve.Count -eq 7 -and $k.Count -eq
   Kiem ($vu[0] -match 'vung=2 lo=1 a=323\.04 quat=1$') "HK quet: 2 vung, loi thang thanh lo (240 - 12,96 + 96 m2), bam trung bo qua" $vu[0]
   Kiem ($chu -match 'V.ng 1: H.M XE, 227,04 m' -and $chu -match 'V.ng 2: KHO, 96,00 m') "HK ten phong theo chu trong phong, bo chu dien tich" (@($chu -split "`r?`n") -match 'V.ng \d: ' -join ' | ')
   Kiem ($q[0].q_tinh -eq 51201 -and $q[0].q_quat -eq 51201 -and $null -eq $q[0].h_can) "HK Q = 30.143 + 21.058 m3/h, chua co tuyen thi chua co cot ap" $k[0]
-  Kiem ($ty[0] -match ' mieng=12 nhan=0 bo=0 loi=0$' -and @($q[1].loi).Count -eq 0 -and $q[1].h_can -gt 0) "HK de xuat: 7 + 5 mieng, dung cay khong loi, ra cot ap" "$($ty[0]); $($k[1])"
+  Kiem ($ty[0] -match ' mieng=8 nhan=0 bo=0 loi=0$' -and @($q[1].loi).Count -eq 0 -and $q[1].h_can -gt 0) "HK de xuat: 7 mieng ham xe + 1 mieng kho (600 m2 mot mieng), dung cay khong loi, ra cot ap" "$($ty[0]); $($k[1])"
   Kiem ($ty[1] -eq $ty[0] -and $k[2] -eq $k[1] -and $k[3] -eq $k[1]) "HK quet lai tuyen da co, ve ket qua: ra y so cu" "$($k[2]); $($k[3])"
   $n = [int](Truong $ve[0] 'nhan')
-  Kiem ($n -ge 12 -and (Truong $ve[0] 'bang') -eq '2' -and $kb[0] -match " mieng=12 quat=1 .* nhan=$n tay=0 .* vong=0 bang=2 .* x=0 y=-5000 ") "HK ve ket qua: du nhan, hai bang dung cho bam" "$($ve[0]); $($kb[0])"
+  Kiem ($n -ge 12 -and (Truong $ve[0] 'bang') -eq '2' -and $kb[0] -match " mieng=8 quat=1 .* nhan=$($n + 1) tay=0 .* vong=0 bang=2 .* x=0 y=-5000 ") "HK ve ket qua: du nhan (khuc dai hon 10 m ghi lai co mot lan), hai bang dung cho bam" "$($ve[0]); $($kb[0])"
   Kiem ($kb[1] -eq $kb[0] -and (Truong $ve[1] 'xoa') -eq (Truong $kb[0] 'phu')) "HK ve lan hai: khong nhan doi thu gi" "$($kb[1]); $($ve[1])"
   Kiem ((Gan ([double](Truong $kb[2] 'dai') - [double](Truong $kb[1] 'dai')) 0.5 0.011) -and $q[5].h_can -gt $q[4].h_can) "HK keo dai ong cung mieng 0,5 m: L, H tang theo" "$($kb[2]); $($q[4].h_can) -> $($q[5].h_can)"
   Kiem ($kb[2] -match ' bang=2 .* x=1000 y=-7000 ') "HK doi bang roi ve lai: bang o cho moi" $kb[2]
@@ -643,7 +643,7 @@ if ($vu.Count -eq 4 -and $ty.Count -eq 6 -and $ve.Count -eq 2 -and $kb.Count -eq
 
 # hk5: ti le in 1/200, nhan nam cach tim ong hon 1 m: sua chu o nhan van duoc nhan
 $d21 = Chay 'hk5' (@('OSMODE', '0', 'THU_TT_DUNG', 'HK', 'THU_TT_DUNG', 'HKTL') +
-  @('PCCC_TT_HUTKHOI', '24000,6000', '', '29500,6000', 'PCCC_TT_HK_DEXUAT', 'PCCC_TT_HK_VE', '0,-9000') +                # 3: kho, Enter, quat; 0; 1
+  @('PCCC_TT_HUTKHOI', '24000,6000', '', '29500,6000', 'THU_TT_DUNG', 'HKMIENG', 'PCCC_TT_HK_DEXUAT', 'PCCC_TT_HK_VE', '0,-9000') +                # 3: kho, Enter, quat; 0; 1
   @('THU_TT_DUNG', 'HKNHAN', 'PCCC_TT_HK_VE', '', 'PCCC_TT_HK_VE', '', 'THU_TT_DUNG', 'KIEMHK'))                         # 1, 1
 $kb = DongThu $d21 'KIEMHK'; $k = Dong $d21 'HUTKHOI_KQ'
 Kiem ($kb.Count -eq 1 -and $kb[0] -match ' tay=5 .* chu=(\|600x300){5} ' -and $k.Count -ge 2 -and @((Kq $k[-1]).co) -contains '600x300') "HK5 ti le 1/200: sua nhan in thanh 600x300 thi ca khuc thang nam doan doi theo, ve hai lan van giu" "$($kb -join ' / ')"

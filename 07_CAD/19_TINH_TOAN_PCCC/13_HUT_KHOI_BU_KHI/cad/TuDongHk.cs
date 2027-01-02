@@ -1321,13 +1321,13 @@ namespace TKPCCC
                         Line l = new Line(TT_HkRa(d[0], d[1], m), TT_HkRa(d[2], d[3], m));
                         TT_HkThem(db, tr, l, Hk.LOP_RANH, TT_HkDau("hkphu", TT_HK_MIEN));
                         double mau = ((LinetypeTableRecord)tr.GetObject(((LayerTableRecord)tr.GetObject(l.LayerId, OpenMode.ForRead)).LinetypeObjectId, OpenMode.ForRead)).PatternLength * db.Ltscale;
-                        if (mau > 0) l.LinetypeScale = 6 * cao / m / mau; // nét đứt đọc được ở cỡ in của chữ, không theo LTSCALE của bản vẽ
+                        if (mau > 0) l.LinetypeScale = (db.MsLtScale ? 0.015 : 6 * cao) / m / mau; // một nhịp nét đứt 15 mm trên giấy; MSLTSCALE = 1 thì AutoCAD tự nhân tỉ lệ in
                     }
                     foreach (VungTd v in ds.Concat(khoi))
                     {
                         KiemEsc();
                         string[] dong = v.Khoi > 0 ? new string[] { "VÙNG KHÓI K" + v.Khoi + " " + SoVn.Viet(v.V.A, 0) + " m²" } : new string[] { "KHÔNG HÚT KHÓI", v.Ngan, "(" + v.Dieu + ")" };
-                        double w = dong.Max(s => HinhPhang.RongChu(s, cao)) / 2, c = (0.8 + 0.5 * (dong.Length - 1) * 1.5) * cao;
+                        double w = dong.Max(s => HinhPhang.RongChu(s, cao)) / 2, c = (v.Khoi > 0 ? 2 : 0.8 + 0.5 * (dong.Length - 1) * 1.5) * cao; // tên vùng khói: chừa thêm một dòng trống trên, dưới
                         double[] p = TrinhBayHk.ChoTrongVung(v.V).Find(q => new double[] { -1, 0, 1 }.All(i => DungTuyenHk.TrongVung(v.V, q[0] + i * w, q[1] - c) && DungTuyenHk.TrongVung(v.V, q[0] + i * w, q[1] + c))
                             && !chu.Exists(k => q[0] - w < k[2] && q[0] + w > k[0] && q[1] - c < k[3] && q[1] + c > k[1]));
                         if (p == null && v.Khoi > 0) p = TrinhBayHk.ChoTrongVung(v.V)[0];
