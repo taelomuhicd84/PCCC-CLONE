@@ -99,6 +99,9 @@ namespace TKPCCC.TinhToan
             foreach (string[] c in new[] { new[] { "VAN ĐIỆN TỪ", "VAN_DIEN_TU" }, new[] { "VAN CỔNG ĐỘNG CƠ ĐIỆN", "VAN_DONG_CO" }, new[] { "VAN CHẶN THƯỜNG ĐÓNG", "VAN_THUONG_DONG" }, new[] { "KÍNH QUAN SÁT DÒNG CHẢY", "KINH_QUAN_SAT" }, new[] { "RẮC CO DN50", "PK_RAC_CO" },
                 new[] { "CÔN THU DN100x80", "PK_CON_THU" }, new[] { "BỒN NƯỚC MỒI", "NUOC_BON_MOI" }, new[] { "TỦ HIỂN THỊ TRẠNG THÁI BƠM", "NUOC_TU_HT" }, new[] { "HỌNG KHÔ DN65", "HVT_HONG_KHO" }, new[] { "VAN CHẶN LỬA ĐỘNG CƠ ĐIỆN", "VAN_MFD" }, new[] { "TỦ ĐIỀU KHIỂN BƠM", "NUOC_TU_DK" } }) tenTb(c[0], c[1], true);
             k.Chu("van gió động cơ, côn thu ống gió: không phải van, côn của ống nước", n.LuatTen("VAN GIO DONG CO") + "|" + n.LuatTen("CON THU ONG GIO"), "|");
+            // phòng kho, vận chuyển, vân gỗ, ô kính: chữ bỏ dấu trùng HỌNG KHÔ, VAN, KÍNH QUAN SÁT
+            foreach (string s in new[] { "PHONG_KHO", "CUA_PHONG_KHO", "THANG_VAN_CHUYEN_DONG_CO", "CUA_THEP_VAN_GO_THUONG_DONG", "O KINH QUAN SAT" }) blk(s, "", "", 9, "", 0);
+            blk("BINH_KHI_N2_VAN_DIEN_TU", "", "", 9, "KHI_BINH", 0.85); blk("CUA CHONG CHAY CO KINH QUAN SAT", "", "", 9, "CUA_CC", 0.85);
             tenTb("KHỐI LƯỢNG THÉP", "", false); tenTb("FS", "", false); tenTb("EM", "", false);
 
             // đường kính ngoài: 42,4 ⇒ DN32; 114,3 ⇒ DN100; 76,1 ⇒ DN65. Ø16, D20, C10 là thép

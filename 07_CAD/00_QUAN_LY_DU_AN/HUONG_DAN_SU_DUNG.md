@@ -219,7 +219,7 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 
 | Lệnh | Việc | Cách dùng |
 |---|---|---|
-| `PCCC_LIB` | Nạp, cập nhật block từ `PCCC_Blocks.dwg` | Gõ lệnh; Taomoi = tạo lại thư viện mặc định |
+| `PCCC_LIB` | Nạp, cập nhật block từ `PCCC_Blocks.dwg` | Gõ lệnh; Taomoi = tạo lại thư viện mặc định. Thư viện từ 01/2027 chèn `SPR_VAN_XK`, `VAN_AN_TOAN`, `NUOC_LAY` bằng chân: bản vẽ cũ nạp lại thì dời các ký hiệu này cho chân chạm ống |
 | `PCCC_THEMBLOCK` | Thêm block của bạn (kể cả block động) vào thư viện | Chọn block, nhập mã, tên, hệ, đơn vị |
 | `PCCC_NAPBLOCK` | Nạp hàng loạt block từ bản vẽ mẫu vào `PCCC_SUU_TAM.dwg` | Nhập đường dẫn tệp JSON danh sách block do `gom.py nap` lập; cách lập: bước 9 của `07_CAD/.claude/skills/tkpccc-hoc-ban-ve/SKILL.md` |
 | `PCCC_GAN` | Gán block có sẵn trong bản vẽ vào mã vật tư | Chọn block, nhập mã (Rieng / Chung cho từng trạng thái Visibility) |

@@ -820,9 +820,9 @@ namespace TKPCCC
             int ngoai = pk.RemoveAll(x => !ong.Contains(x.Handle)); // ống ngoài vùng chọn, ống không tính vào khối lượng
             Dictionary<string, string> khu = g.Net.Where(n => n.Ngoai).ToDictionary(n => n.M.Handle, n => n.M.Khu); // X, Y của phụ kiện theo hệ chung của mạng ống: khu lấy theo ống
             foreach (Mon x in pk) { x.X /= g.M; x.Y /= g.M; x.Khu = khu[x.Handle]; mon.Add(x); }
-            // côn thu vẽ bằng block và côn thu suy từ chỗ đổi cỡ là một cái: giữ cái suy ra vì có cỡ
-            foreach (IGrouping<string, Mon> k in pk.Where(x => x.Ma == "PK_CON_THU").GroupBy(x => x.Khu).ToList())
-                foreach (Mon x in mon.Where(y => y.Ma == "PK_CON_THU" && y.Khu == k.Key && !pk.Contains(y)).Take(k.Count()).ToList()) mon.Remove(x);
+            // côn thu vẽ bằng block trong 1 m quanh chỗ đổi cỡ và côn thu suy ra ở đó là một cái: giữ cái suy ra vì có cỡ
+            foreach (Mon x in pk.Where(x => x.Ma == "PK_CON_THU"))
+                mon.Remove(mon.Where(y => y.Ma == "PK_CON_THU" && !pk.Contains(y) && Math.Max(Math.Abs(y.X - x.X), Math.Abs(y.Y - x.Y)) * g.M <= 1).OrderBy(y => Math.Abs(y.X - x.X) + Math.Abs(y.Y - x.Y)).FirstOrDefault());
             if (ngoai == 0) g.CanhBao.AddRange(cbPk);
             else if (pk.Count(x => x.Ngo) > 0) g.CanhBao.Add(pk.Count(x => x.Ngo) + " phụ kiện ống cần xem lại (đầu cụt, thập, góc lẻ).");
         }
