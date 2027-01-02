@@ -50,11 +50,12 @@ namespace TKPCCC
             return ((IList)BtTri(khoa)).Cast<string>().Any(k => Regex.IsMatch(t, @"\b" + k + @"\b"));
         }
 
-        /// Mã block ba thao tác có thể chèn: Spec.cs nạp thư viện trước khi mở transaction vẽ.
+        /// Mã block các thao tác có thể chèn: Spec.cs nạp thư viện trước khi mở transaction vẽ.
         static IEnumerable<string> BtMa(Dictionary<string, object> o)
         {
             if (Lay(o, "loi_ra") == null) return new string[0];
             if (LayChu(o, "op", "") == "hong_nuoc") return new string[] { HN_TU };
+            if (LayChu(o, "op", "") == "binh") return BI_MA;
             return LayChu(o, "op", "") == "den_exit" ? new string[] { EX_CUA, EX_HUONG, EX_SUCO, EX_SODO }
                 : new string[] { LayChu(o, "ma", "BC_NUTAN"), LayChu(o, "ma_chuong", "BC_COI_DEN"), LayChu(o, "ma_chuong_phong", "BC_CHUONG"), LayChu(o, "ma_den", "BC_CHI_THI") };
         }
@@ -452,7 +453,7 @@ namespace TKPCCC
         /// Quãng đường đi của cả tầng trên MỘT lưới ô; mũi tên, chỗ cần biển, khoảng cách giữa các biển, các nút đều đọc từ đây. Điểm = {x, y, số phòng}.
         /// Trong phòng đi được mọi chỗ không có tường, kính, ranh phòng chắn; sang phòng khác qua cửa, ô trống; hai vùng hành lang, sảnh giáp nhau không có gì chắn thì thông thẳng.
         /// Giữa đường chỉ đi hành lang, sảnh; không còn lối nào như thế mới xuyên phòng khác (ít phòng nhất).
-        class BtDuong
+        partial class BtDuong // đường đi giữa lối đi để vẽ tuyến thoát nạn: DuongTam.cs
         {
             const double PHAT = 1e6;                 // m cộng thêm cho mỗi phòng phải xuyên qua
             const double O = 0.25, KHE = 0.6;        // m: cạnh ô; hai vùng hành lang, hay hai mảnh của cùng một hành lang, hở nhau tới thế (bề dày tường) vẫn là giáp nhau
@@ -1032,8 +1033,8 @@ namespace TKPCCC
         }
 
         // ---------- vẽ, kết quả ----------
-        /// Vẽ các thiết bị mới của mọi tầng, trả kết quả bước 2.
-        static Dictionary<string, object> BtVe(GoiSpec g, List<BtNen> ds)
+        /// Vẽ các thiết bị mới của mọi tầng, trả kết quả bước 2. dau: khoá XData ghi vào block để gọi lại thì thay (bỏ = không ghi).
+        static Dictionary<string, object> BtVe(GoiSpec g, List<BtNen> ds, string dau = null)
         {
             List<object> dat = new List<object>(); SortedDictionary<string, int> so = new SortedDictionary<string, int>(StringComparer.Ordinal); int coSan = 0;
             foreach (BtNen n in ds)
@@ -1046,6 +1047,7 @@ namespace TKPCCC
                         double[] w = n.Wcs(d.X, d.Y); Point3d p = new Point3d(w[0], w[1], 0);
                         ObjectId id = ChenThietBi(g.Db, g.Tr, d.Co.V, p, 0.001 / n.Mb.M, d.Goc);
                         if (d.Bien != "") ((BlockReference)g.Tr.GetObject(id, OpenMode.ForWrite)).BlockTableRecord = BtBienTheHuong(g, d.Bien);
+                        if (dau != null) TT_GhiXData(g.Db, g.Tr, (Entity)g.Tr.GetObject(id, OpenMode.ForWrite), new Dictionary<string, string> { { dau, "1" } });
                         g.Ve++; MoHop(g, new Extents3d(p, p));
                         int c; so.TryGetValue(d.Ma, out c); so[d.Ma] = c + 1;
                         k["goc"] = Math.Round(d.Goc * 180 / Math.PI, 1);

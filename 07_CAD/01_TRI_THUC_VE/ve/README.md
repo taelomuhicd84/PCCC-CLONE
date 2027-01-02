@@ -8,6 +8,7 @@ Cú pháp thao tác spec: `07_CAD/01_TRI_THUC_VE/TU_VUNG.md`. Nhận dạng bả
 | `truc_tuong_cua.md` | vẽ trục, tường, vách, cột, cửa, tên phòng: thao tác + tiêu chí đạt |
 | `bao_chay/` | rải đầu báo, chuông / nút / đèn, dây zone (mục lục ở `bao_chay/README.md`) |
 | `den-exit-su-co.md` | EXIT trên cửa, EXIT chỉ hướng, đèn sự cố, sơ đồ chỉ dẫn thoát nạn (thao tác `den_exit`) |
+| `binh-thoat-nan.md` | bình chữa cháy, tiêu lệnh, bảng thống kê bình; tuyến thoát nạn, mũi tên, chiều dài (thao tác `binh`, `duong_thoat`) |
 | `tu-duy-di-day-di-ong.md` | tư duy chung: phân khu, chia zone, đi dây, đi ống sprinkler (người dùng dạy 11/11) |
 | `so-do-nguyen-ly.md` | sơ đồ nguyên lý sprinkler, báo cháy, hút khói + tăng áp (thao tác `so_do`) |
 | `so-do-chua-chay.md` | sơ đồ chữa cháy: sơ đồ không gian + sơ đồ nguyên lý bơm theo bản mẫu đã duyệt, mái kèo / giật cấp, block và layer mẫu (thao tác `so_do_chua_chay`, `mai`) |

@@ -302,17 +302,7 @@ namespace TKPCCC
             // Còn lại: tường hành lang, phòng lớn, phòng có lối ra; mặt cột trong phòng lớn
             HashSet<int> phong = new HashSet<int>(Enumerable.Range(0, mb.Phong.Count).Where(i => BtLoiDi(mb.Phong[i]) || mb.Phong[i].LyDoBo == "" && BtDiDuoc(mb.Phong[i]) && (mb.Phong[i].A() >= lon || n.Ra.Exists(r => r.Trong == i))));
             List<double[]> cho = can.Where(p => phong.Contains((int)p[2])).Select(p => BtDiemTuong(n, (int)p[2], p[0], p[1])).GroupBy(p => new { X = Math.Round(p[0]), Y = Math.Round(p[1]), I = p[2] }).Select(x => x.First()).ToList();
-            foreach (Vach v in mb.Vach.Ds.Where(v => v.Kin && v.Loai == LoaiVach.Tuong))
-            {
-                List<double[]> d = v.Vong[0]; double x0 = d.Min(q => q[0]), x1 = d.Max(q => q[0]), y0 = d.Min(q => q[1]), y1 = d.Max(q => q[1]); if (x1 - x0 > 1.5 || y1 - y0 > 1.5) continue;
-                int i = phong.Where(j => mb.Phong[j].A() >= lon && TrongBien(mb.Phong[j], (x0 + x1) / 2, (y0 + y1) / 2) > 1).DefaultIfEmpty(-1).First(); if (i < 0) continue;
-                for (int a = 0; a < d.Count; a++)
-                {
-                    double[] p = d[a], q = d[(a + 1) % d.Count]; double l = TinhDoRoi.Cach(p, q); if (l < 0.15) continue;
-                    double mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, nx = -(q[1] - p[1]) / l, ny = (q[0] - p[0]) / l; if (nx * (mx - (x0 + x1) / 2) + ny * (my - (y0 + y1) / 2) < 0) { nx = -nx; ny = -ny; }
-                    cho.Add(new double[] { mx + nx * 0.3, my + ny * 0.3, i, nx, ny });
-                }
-            }
+            cho.AddRange(HnMatCot(n, phong.Where(j => mb.Phong[j].A() >= lon)));
             Dictionary<int, double> ng = can.GroupBy(p => (int)p[2]).ToDictionary(x => x.Key, x => x.All(p => cho.Exists(c => TinhDoRoi.Cach(c, p) <= 0.92 * max)) ? 0 : 0.02);
             BtPhu(n, tu, can, max, gan, dat, soTia, toi, cho.FindAll(c => BtLoiDi(mb.Phong[(int)c[2]])), i => ng[(int)i], false); // tường hành lang trước, còn thiếu mới vào phòng
             List<double[]> con = BtPhu(n, tu, can, max, gan, dat, soTia, toi, cho, i => ng[(int)i], false);
@@ -337,6 +327,23 @@ namespace TKPCCC
                     + (cuon == 1 ? "; hoặc \"cuon\":2, vòi nối sẵn dài tới " + SoVn.VietGon(BtSo("hn_voi_max"), 0) + " m (" + BtCanCu("hn_voi_max") + ")" : ""));
             }
             return can;
+        }
+        /// Chỗ gắn thiết bị ở mặt các cột đứng giữa những phòng đã cho: {x, y, phòng, nx, ny}, điểm cách mặt cột 0,3 m, n hướng ra ngoài cột.
+        static List<double[]> HnMatCot(BtNen n, IEnumerable<int> phong)
+        {
+            MatBangMp mb = n.Mb; List<double[]> cho = new List<double[]>();
+            foreach (Vach v in mb.Vach.Ds.Where(v => v.Kin && v.Loai == LoaiVach.Tuong))
+            {
+                List<double[]> d = v.Vong[0]; double x0 = d.Min(q => q[0]), x1 = d.Max(q => q[0]), y0 = d.Min(q => q[1]), y1 = d.Max(q => q[1]); if (x1 - x0 > 1.5 || y1 - y0 > 1.5) continue;
+                int i = phong.Where(j => TrongBien(mb.Phong[j], (x0 + x1) / 2, (y0 + y1) / 2) > 1).DefaultIfEmpty(-1).First(); if (i < 0) continue;
+                for (int a = 0; a < d.Count; a++)
+                {
+                    double[] p = d[a], q = d[(a + 1) % d.Count]; double l = TinhDoRoi.Cach(p, q); if (l < 0.15) continue;
+                    double mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, nx = -(q[1] - p[1]) / l, ny = (q[0] - p[0]) / l; if (nx * (mx - (x0 + x1) / 2) + ny * (my - (y0 + y1) / 2) < 0) { nx = -nx; ny = -ny; }
+                    cho.Add(new double[] { mx + nx * 0.3, my + ny * 0.3, i, nx, ny });
+                }
+            }
+            return cho;
         }
         static double TrongBien(PhongMp p, double x, double y) { return PhongMp.TrongDaGiac(p.Bien, x, y) ? Enumerable.Range(0, p.Bien.Count).Min(i => { double[] a = p.Bien[i], b = p.Bien[(i + 1) % p.Bien.Count]; double l = Math.Max(1e-9, TinhDoRoi.Cach(a, b)); return BtToiDoan((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (b[0] - a[0]) / l, (b[1] - a[1]) / l, l / 2, x, y); }) : -1; } // m từ điểm trong phòng tới biên ngoài, không kể lỗ
 
