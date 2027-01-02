@@ -223,9 +223,14 @@ namespace TKPCCC
         }
 
         /// Gắn b lên tường tại q = {x, y, nx, ny} của ranh phòng. nhe: chỉ đòi có mặt tường phẳng và không đè thứ gì, không xét nét lạ trong bề dày tường.
+        static readonly double[] KB_DO = { -1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1 }; // chỗ dò nét trong bề dày tường, phần của nửa bề rộng
         static BtDo KbThu(BtNen n, int i, double[] q, BtCo b, bool nhe, bool neChu = true)
         {
-            double x = q[0] + q[2] * 0.3, y = q[1] + q[3] * 0.3; if (!nhe) return BtThu(n, i, x, y, q[2], q[3], b, 0.9, 0, true, false);
+            double x = q[0] + q[2] * 0.3, y = q[1] + q[3] * 0.3; 
+            if (!nhe) // BtThu chỉ dò hai mép và giữa: khối rộng đứng trước cửa sổ nhiều ô lọt qua khe đố cửa
+            {
+                BtDo r = BtThu(n, i, x, y, q[2], q[3], b, 0.9, 0, true, false); return r != null && KB_DO.Any(a => double.IsNaN(BtMat(n, x - q[3] * a * b.A, y + q[2] * a * b.A, q[2], q[3], 0.9))) ? null : r;
+            }
             PhongMp p = n.Mb.Phong[i]; double[] d = new double[] { 0, -b.A, b.A }.Select(s => BtMat(n, x - q[3] * s, y + q[2] * s, q[2], q[3], 0.9, false)).ToArray(); if (d.Any(s => !(Math.Abs(s - d[0]) <= 0.03))) return null;
             BtDo t = BtGan(i, x - q[2] * d[0], y - q[3] * d[0], q[2], q[3], b);
             if (new double[] { -1, 1 }.Any(a => new double[] { 0.05, 2 * b.B }.Any(s => { double u = t.Fx - q[3] * a * (b.A - 0.01) + q[2] * s, v = t.Fy + q[2] * a * (b.A - 0.01) + q[3] * s; return !p.Trong(u, v) || n.Mb.Vach.TrongTuong(u, v, LoaiVach.TatCa); }))) return null;
@@ -244,7 +249,7 @@ namespace TKPCCC
         }
 
         /// Số nét trong bề dày tường sau lưng d: tường đặc hai nét, cửa sổ ba, bốn nét.
-        static int KbNetTuong(BtNen n, BtDo d) { return new double[] { -d.Co.A, 0, d.Co.A }.Max(s => { double x = d.Fx + d.Nx * 0.03 - d.Ny * s, y = d.Fy + d.Ny * 0.03 + d.Nx * s; return new CoVach[] { n.Net, n.Thuong }.Sum(w => w.Cat(x, y, x - d.Nx * 0.4, y - d.Ny * 0.4, LoaiVach.TatCa | LoaiVach.LoMo).Count); }); }
+        static int KbNetTuong(BtNen n, BtDo d) { return KB_DO.Max(a => { double s = a * d.Co.A, x = d.Fx + d.Nx * 0.03 - d.Ny * s, y = d.Fy + d.Ny * 0.03 + d.Nx * s; return new CoVach[] { n.Net, n.Thuong }.Sum(w => w.Cat(x, y, x - d.Nx * 0.4, y - d.Ny * 0.4, LoaiVach.TatCa | LoaiVach.LoMo).Count); }); }
 
         // ---------- bình ----------
         /// Dãy bình sát một mặt tường, xa cửa nhất; một hàng không đủ thì hai, ba hàng.
@@ -316,10 +321,10 @@ namespace TKPCCC
                 for (double s = 0; s < vg[1] && (!nhe || tot == null || long_); s += 0.1)
                 {
                     double[] q = BtTaiVien(n, i, (int)vg[0], s); double d = muon != null ? TinhDoRoi.Cach(q, muon) : tu != null ? TinhDoRoi.Cach(q, new double[] { tu.X, tu.Y }) : 0; if (d >= diem) continue;
-                    BtDo b = KbThu(n, i, q, gop, nhe); if (b == null || k.Cot.Exists(t => BtCham(b.K, t, 0.02))) continue;
+                    BtDo b = KbThu(n, i, q, gop, nhe); if (b == null) continue; d += 4 * k.Cot.Count(t => BtCham(b.K, t, 0.02)); // HnCot nhận nhầm cả món đồ cỡ cột: chỉ phạt, mặt cột thật thì KbThu đã loại
                     if (muon == null && n.Mb.PhongTai(b.Fx - b.Nx * 0.6, b.Fy - b.Ny * 0.6) >= 0) d += 20; if (nhe) d += 6 * Math.Max(0, KbNetTuong(n, b) - 2); if (d < diem) { diem = d; tot = b; long_ = nhe; }
                 }
-            if (tot == null || muon != null && diem > 3) return null;
+            if (tot == null || muon != null && TinhDoRoi.Cach(new double[] { tot.Fx, tot.Fy }, muon) > 3) return null; if (long_) n.Bao.Add("cụm van xả " + n.O(tot.Fx, tot.Fy) + " đứng trước mảng tường có nét lạ trong bề dày (có thể là cửa sổ): soát lại, khai \"van\" [x,y] để dời");
             KbVan v = new KbVan { Phong = i, Fx = tot.Fx, Fy = tot.Fy, Nx = tot.Nx, Ny = tot.Ny, Dai = dai }; n.Chan.Add(tot.K); double t0 = 0.15, t1 = t0 + lo + 0.05, t2 = t1 + cao + 0.05;
             double ngang = Math.Atan2(v.Ny, v.Nx); while (ngang > Math.PI / 2 + 0.02) ngang -= Math.PI; while (ngang <= -Math.PI / 2 + 0.02) ngang += Math.PI;
             Func<BtCo, double, BtDo> nam = (b, t) => KbDatVan(b, v, t + lo / 2, ngang, 0, 0); v.Osy.Add(nam(osy, t0)); v.Osy.Add(nam(osy, t2));
@@ -365,7 +370,7 @@ namespace TKPCCC
             Func<BtKhoi, BtKhoi, double[], double[], double> phat = (k1, k2, a, b) =>
             {
                 if (TinhDoRoi.Cach(a, b) < 0.01) return 0; HnOng o = new HnOng { X1 = a[0], Y1 = a[1], X2 = b[0], Y2 = b[1] }; BtKhoi q = HnKhoi(o);
-                return 1.5 * n.Mb.Vach.Cat(a[0], a[1], b[0], b[1], LoaiVach.Tuong | LoaiVach.Kinh).Count + 3 * k.Cot.Count(t => BtCham(q, t, 0)) + 8 * k.Tb.Count(t => t.K != k1 && t.K != k2 && !(t.K == tu && k1 == ra) && BtCham(q, t.K, 0.03)) + 3 * k.Chu.Count(t => BtCham(q, t, 0.02))
+                return 1.5 * n.Mb.Vach.Cat(a[0], a[1], b[0], b[1], LoaiVach.Tuong | LoaiVach.Kinh).Count + 3 * k.Cot.Count(t => BtCham(q, t, 0)) + 20 * k.Tb.Count(t => t.K != k1 && t.K != k2 && !(t.K == tu && k1 == ra) && BtCham(q, t.K, 0.03)) + 3 * k.Chu.Count(t => BtCham(q, t, 0.02))
                     + ngoai((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) * o.L + day.Concat(moi).Sum(t => Math.Abs((o.X2 - o.X1) * (t.Y2 - t.Y1) - (o.Y2 - o.Y1) * (t.X2 - t.X1)) < 0.05 * o.L * t.L ? BtCham(q, HnKhoi(t), 0.08) ? 10 : 0 : KhiBotLoi.Cat(a, b, new double[] { t.X1, t.Y1 }, new double[] { t.X2, t.Y2 }) ? 2.0 : 0);
             };
             Action<BtKhoi, BtKhoi> noi = (a, b) =>
