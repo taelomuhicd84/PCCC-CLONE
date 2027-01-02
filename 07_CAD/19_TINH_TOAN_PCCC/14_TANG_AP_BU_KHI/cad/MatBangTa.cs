@@ -208,9 +208,10 @@ namespace TKPCCC
                 v.Chan.Add(b.Concat(new double[] { hk && chu == null ? 3 : 10 }).ToArray());
                 if (hk && br != null) v.Ban.Add(b);
             }
-            List<Extents3d> kt = new List<Extents3d>(); List<KeyValuePair<string, Point3d>> bong = new List<KeyValuePair<string, Point3d>>(); TT_TaKichThuoc((BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead), tr, Matrix3d.Identity, 0, kt, bong);
+            List<Extents3d> kt = new List<Extents3d>(), dac = new List<Extents3d>(); List<KeyValuePair<string, Point3d>> bong = new List<KeyValuePair<string, Point3d>>(); TT_TaKichThuoc((BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead), tr, Matrix3d.Identity, 0, kt, bong, dac);
             TT_TaLuoi(v, bong);
             foreach (Extents3d k in kt) if (TT_HkTrong(mb.H, new Point2d(k.MinPoint.X, k.MinPoint.Y))) v.Chan.Add(cb(k.MinPoint.X, k.MinPoint.Y, k.MaxPoint.X, k.MaxPoint.Y).Concat(new double[] { 5 }).ToArray());
+            foreach (Extents3d k in dac) { double a = (k.MaxPoint.X - k.MinPoint.X) * m, c = (k.MaxPoint.Y - k.MinPoint.Y) * m; if (Math.Min(a, c) > 0.15 && Math.Max(a, c) < 1.5 && TT_HkTrong(mb.H, new Point2d(k.MinPoint.X, k.MinPoint.Y))) v.Ban.Add(cb(k.MinPoint.X, k.MinPoint.Y, k.MaxPoint.X, k.MaxPoint.Y)); } // cột tô đặc mà bộ nhận tường bỏ sót
             return v;
         }
         static bool TT_TaLaHop(PhongMp p) { return p.LyDoBo.Contains("hộp") || p.Ten != "" && TT_HK_TRUC.IsMatch(ChuVn.BoDau(p.Ten).ToUpperInvariant()); }
@@ -264,18 +265,18 @@ namespace TKPCCC
             return w(a, b, c) * w(a, b, d) < 0 && w(c, d, a) * w(c, d, b) < 0;
         }
 
-        /// Kích thước (nhãn phải né) và chữ của bóng trục, kể cả trong block kiến trúc.
-        static void TT_TaKichThuoc(BlockTableRecord b, Transaction tr, Matrix3d tf, int sau, List<Extents3d> ra, List<KeyValuePair<string, Point3d>> bong)
+        /// Kích thước (nhãn phải né), mảng tô đặc và chữ của bóng trục, kể cả trong block kiến trúc.
+        static void TT_TaKichThuoc(BlockTableRecord b, Transaction tr, Matrix3d tf, int sau, List<Extents3d> ra, List<KeyValuePair<string, Point3d>> bong, List<Extents3d> dac)
         {
             foreach (ObjectId id in b)
             {
                 Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead); BlockReference br = e as BlockReference; DBText t = e as DBText; MText mt = e as MText;
-                if (br != null && sau < 3 && !br.BlockTableRecord.IsNull) TT_TaKichThuoc((BlockTableRecord)tr.GetObject(br.BlockTableRecord, OpenMode.ForRead), tr, tf * br.BlockTransform, sau + 1, ra, bong);
+                if (br != null && sau < 3 && !br.BlockTableRecord.IsNull) TT_TaKichThuoc((BlockTableRecord)tr.GetObject(br.BlockTableRecord, OpenMode.ForRead), tr, tf * br.BlockTransform, sau + 1, ra, bong, dac);
                 if (br != null) foreach (ObjectId ia in br.AttributeCollection) TT_TaBong(tr.GetObject(ia, OpenMode.ForRead) as DBText, tf, bong);
                 if (t != null && !(t is AttributeDefinition)) TT_TaBong(t, tf, bong);
                 if (mt != null && TT_TA_BONG.IsMatch(mt.Text.Trim())) bong.Add(new KeyValuePair<string, Point3d>(mt.Text.Trim(), mt.Location.TransformBy(tf)));
-                if (!(e is Dimension)) continue;
-                try { Extents3d x = e.GeometricExtents; x.TransformBy(tf); ra.Add(x); } catch (System.Exception) { }
+                if (!(e is Dimension || e is Hatch && ((Hatch)e).PatternName == "SOLID")) continue;
+                try { Extents3d x = e.GeometricExtents; x.TransformBy(tf); (e is Hatch ? dac : ra).Add(x); } catch (System.Exception) { }
             }
         }
         static readonly Regex TT_TA_BONG = new Regex(@"^(\d{1,2}|[A-Z])'{0,2}$"), TT_TA_CHOT = new Regex(@"^\s*(?:trục\s+)?([0-9A-Z']+)\s*-\s*([0-9A-Z']+)\D*?([+-]?[\d.]+)\s*;\s*([+-]?[\d.]+)\s*$", RegexOptions.IgnoreCase);

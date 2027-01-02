@@ -1007,6 +1007,38 @@ if ((Test-Path "$T\tamb1.kq.json") -and (Test-Path "$T\tamb2.kq.json") -and (Tes
   Kiem ($t2[1].xoa -gt 0 -and $t2[1].xoa -lt $t2[0].ve -and @($t2[1].he | Where-Object { $_.loai -eq 'KhoangDem' -and @($_.hinh | Where-Object { $_.tai }).Count -eq 1 }).Count -eq 1 -and (Dem $c2[1] '^MFD') -eq @($t2[1].he | Where-Object { $_.loai -eq 'BuKhi' } | ForEach-Object { $_.hinh } | Where-Object { $_.truc }).Count) "TAMB cua so mot tang, he mot khoang dem: khong MFD tang ap, chi thay hinh trong cua so" "$((@($c2[1].ds) | ForEach-Object { $_.t }) -join ' | ') $(& $mo $t2[1])"
   Kiem (-not $m3.ok -and ($m3.loi | ConvertTo-Json -Compress) -match 'TA_KHONGCO') "TAMB ma o sai trong dat: bao loi" ($m3.loi | ConvertTo-Json -Compress)
 } else { Kiem $false "TAMB" "khong co ket qua spec: $T\tamb.out.txt" }
+# tamh: hut_khoi roi tang_ap MOT lan; ten to chu VNI duoi cua so; khong ten to; o truc chot tim; quat nam trong duong bao mai
+$cs = '"cua_so":[-3000,-5000,56000,11000]'
+('{"ops":[{"op":"hut_khoi",CS},{"op":"tang_ap",CS}]}').Replace('CS', $cs) | Set-Content -Encoding ascii "$T\tamh1.json"
+$hk = '{"op":"hut_khoi","cua_so":[298000,-3000,322000,12000]},{"op":"tang_ap","cua_so":[298000,-3000,322000,12000]}]}'
+('{"ops":[{"op":"tuong","p":[[299900,-100],[320100,-100],[320100,10100],[299900,10100]],"d":200,"kin":true},{"op":"chu","l":"CHU","p":[306000,5000],"t":"GARA","cao":300},' + $hk) | Set-Content -Encoding ascii "$T\tamh2.json"
+('{"ops":[{"op":"chu","l":"CHU","p":[304000,-9000],"t":"MA\u00cbT BA\u00c8NG TA\u00c0NG HA\u00c0M","cao":500},' + $hk) | Set-Content -Encoding ascii "$T\tamh3.json"
+# nha: tang 1 o goc x, mai o x + 20000; #n la hoanh do x + n
+$nha = '{"ops":[{"op":"tuong","p":[[#-100,-100],[#14100,-100],[#14100,5300],[#-100,5300]],"d":200,"kin":true},{"op":"tuong","p":[[#3100,0],[#3100,5200]],"d":200},{"op":"tuong","p":[[#3200,3100],[#14000,3100]],"d":200},{"op":"tuong","p":[[#6300,0],[#6300,3000]],"d":200},' +
+  '{"op":"cua","p":[#4700,3100],"w":1000,"ve":[#4700,4000]},{"op":"cua","p":[#3100,1500],"w":900,"ve":[#2000,1500]},{"op":"chu","l":"CHU","p":[#3500,1300],"t":"KHOANG \u0110\u1ec6M","cao":200},{"op":"chu","l":"CHU","p":[#7000,4000],"t":"H\u00c0NH LANG","cao":200},{"op":"chu","l":"CHU","p":[#9000,1200],"t":"PH\u00d2NG H\u1eccP","cao":200},' +
+  '{"op":"chu","l":"CHU","p":[#3000,-4000],"t":"M\u1eb6T B\u1eb0NG T\u1ea6NG 1","cao":500},{"op":"tuong","p":[[#19900,-100],[#34100,-100],[#34100,5300],[#19900,5300]],"d":200,"kin":true},{"op":"tuong","p":[[#23100,0],[#23100,5200]],"d":200},THEM{"op":"cua","p":[#23100,2000],"w":900,"ve":[#24000,2000]},' +
+  '{"op":"chu","l":"CHU","p":[#20300,600],"t":"BU\u1ed2NG THANG B\u1ed8","cao":200},{"op":"chu","l":"CHU","p":[#23000,-4000],"t":"M\u1eb6T B\u1eb0NG T\u1ea6NG M\u00c1I","cao":500},{"op":"net","l":"PCCC_VUNG","p":[[#20000,0],[#23000,0],[#23000,5200],[#20000,5200]],"kin":true},TRUC' +
+  '{"op":"tang_ap","cua_so":[#-2500,-5000,#36000,8000],"truc":{"KHOANG \u0110\u1ec6M":[#5850,400]}},{"op":"tang_ap","cua_so":[#-2500,-5000,#36000,8000],"truc":{"KHOANG \u0110\u1ec6M":"tr\u1ee5c 1-A, l\u1ec7ch +5.850; +2.600"}}]}'
+$luoi = (@(@(0, 'A'), @(2600, 'B'), @(5200, 'C')) | ForEach-Object { $y = $_; 0, 20000 | ForEach-Object { '{"op":"chu","l":"TRUC","p":[#' + ($_ - 1500) + ',' + $y[0] + '],"t":"' + $y[1] + '","cao":300,"can":"giua"},' } }) + (@(@(0, '1'), @(3100, '2'), @(14000, '3')) | ForEach-Object { $y = $_; 0, 20000 | ForEach-Object { '{"op":"chu","l":"TRUC","p":[#' + ($_ + $y[0]) + ',6500],"t":"' + $y[1] + '","cao":300,"can":"giua"},' } })
+foreach ($r in @(@(4, 400000, ''), @(5, 450000, '{"op":"tuong","p":[[#28000,0],[#28000,5200]],"d":200},{"op":"tuong","p":[[#23200,4000],[#28000,4000]],"d":200},'))) {
+  [regex]::Replace($nha.Replace('THEM', $r[2]).Replace('TRUC', ($luoi -join '')).Replace('"l":"",', '"l":"TRUC_CHU",'), '#(-?\d+)', { param($m) [string]($r[1] + [int]$m.Groups[1].Value) }) | Set-Content -Encoding ascii "$T\tamh$($r[0]).json" }
+$d43 = Chay 'tamh' (@('OSMODE', '0', 'THU_TT_DUNG', 'TA', '_.ZOOM', '_E') + @(1..5 | ForEach-Object { 'PCCC_SPEC'; "$T\tamh$_.json" }))
+$th = @(1..5 | ForEach-Object { $f = "$T\tamh$_.kq.json"; if (Test-Path $f) { $j = Get-Content -Raw -Encoding UTF8 $f | ConvertFrom-Json; , @($j.doc | Where-Object { $_.op -eq 'tang_ap' }) } else { , @() } })
+if ($t1.Count -eq 3 -and $th[0].Count -eq 1 -and $th[1].Count -eq 1 -and $th[2].Count -eq 1 -and $th[3].Count -eq 2 -and $th[4].Count -eq 2) {
+  $kieu = { param($x) (@($x.he | ForEach-Object { "$($_.loai):$(@($_.hinh | Where-Object { $_.tai -or $_.lam -or $_.truc }).Count)" }) | Sort-Object) -join ' ' }
+  Kiem ((& $kieu $th[0][0]) -eq (& $kieu $t1[2])) "TAMH hut_khoi roi tang_ap mot lan: du he nhu goi tang_ap, hut_khoi, tang_ap" "$(& $kieu $th[0][0]) / $(& $kieu $t1[2])"
+  $hoi = 'l\u00e0 t\u1ea7ng m\u1ea5y, t\u1ea7ng h\u1ea7m hay t\u1ea7ng n\u1ed5i\?'
+  Kiem (($th[1][0].luu_y -join ' ') -match $hoi -and ($th[1][0].he | ConvertTo-Json -Depth 6) -notmatch '"lam"') "TAMH khong doc duoc ten to: hoi lai, khong khoet lam" (& $mo $th[1][0])
+  Kiem (($th[2][0].luu_y -join ' ') -match 't\u1ea7ng h\u1ea7m, t\u01b0\u1eddng ngo\u00e0i gi\u00e1p \u0111\u1ea5t' -and ($th[2][0].luu_y -join ' ') -notmatch $hoi) "TAMH ten to chu VNI nam duoi cua so: nhan ra tang ham, bu bang quat" (& $mo $th[2][0])
+  $k = @($th[3] | ForEach-Object { , @($_.he | Where-Object { $_.loai -eq 'KhoangDem' }) })
+  Kiem ($k[0][0].hinh[0].tai -eq '405850,400' -and $k[0][0].hinh[0].truc_tai -match '^tr\u1ee5c 2-A, l\u1ec7ch \+2\.7\d\d; \+(39|40|41)\d$') "TAMH o truc la toa do: tim truc dung cho, in theo luoi truc" ($k[0] | ConvertTo-Json -Depth 6 -Compress)
+  $q = "$($k[1][0].hinh[0].tai)" -split ','
+  Kiem ($q.Count -eq 2 -and [math]::Abs([double]$q[0] - 405850) -lt 40 -and [math]::Abs([double]$q[1] - 2600) -lt 40) "TAMH o truc la chu theo luoi truc: dat trung cho" "$q"
+  $q = "$($k[0][0].quat_tai)" -split ','
+  Kiem ($q.Count -eq 2 -and [double]$q[0] -gt 423200 -and [double]$q[0] -lt 434000 -and [double]$q[1] -gt 0 -and [double]$q[1] -lt 5200) "TAMH quat, cua lay gio nam tren san mai" "$q $($th[3][0].luu_y -join ' / ')"
+  $k = @($th[4][0].he | Where-Object { $_.loai -eq 'KhoangDem' })
+  Kiem (-not $k[0].quat_tai -and ($th[4][0].luu_y -join ' ') -match 'trong \u0111\u01b0\u1eddng bao') "TAMH san mai khong du cho: khong ve quat ra ngoai, bao lai" ($k | ConvertTo-Json -Depth 6 -Compress)
+} else { Kiem $false "TAMH" "so lan tang_ap $(@($th | ForEach-Object { $_.Count }) -join ' '): $T\tamh.out.txt" }
 }
 # ===== dr: phep tinh 17 (QuetDr.cs, VeDr.cs, LenhDr.cs, BanDoDr.cs): quet, tinh, de xuat den, ve hai lan, quet lai =====
 if (Can 'dr') {
