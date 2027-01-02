@@ -80,15 +80,23 @@ namespace TKPCCC.TinhToan.ThuyLuc
             for (int i = 0; i < s.Tang.Count; i++)
             {
                 TangCc t = s.Tang[i]; double y = GocY + i * s.Buoc;
+                if (t.Dau > 0) for (int j = 0; j < n; j++) { dinh[j] = i; cao[j] = y + (j == 0 ? Y_TREN : Y_DUOI); }
+                if (t.Tu > 0 && !s.Treo(t)) for (int j = s.HaiNhanh(t) ? 0 : n - 1; j < n; j++) { dinh[j] = i; cao[j] = Math.Max(cao[j], y + (j < n - 1 ? Y_TU_1 : Y_TU)); }
+            }
+            bool[] xk = new bool[n]; b.ngon = new double[n]; // đỉnh trục có van xả khí thì nhô quá mạch vòng, không thì dừng ở nhánh trên cùng của nó
+            for (int j = 0; j < n; j++) { xk[j] = dinh[j] < 0 || s.Tang[dinh[j]].Xk == 0; b.ngon[j] = !xk[j] ? cao[j] : dinh[j] < 0 ? GocY : GocY + dinh[j] * s.Buoc + Y_TREN + 2; }
+            for (int i = 0; i < s.Tang.Count; i++)
+            {
+                TangCc t = s.Tang[i]; double y = GocY + i * s.Buoc;
                 b.NetL("NHAN", false, xl, y, xr, y); b.NetL("NHAN", true, xl + 2.5, y, xl + 1, y + 2.5, xl + 4, y + 2.5);
                 b.Chu("NHAN", xl + 5.5, y + 2.2, (t.Cot == 0 ? "±" : t.Cot > 0 ? "+" : "-") + Math.Abs(t.Cot / 1000).ToString("0.000", CultureInfo.InvariantCulture), -1);
                 b.Chu("NHAN", xl, y - 2.4, t.Ten, -1);
-                if (t.Dau > 0) { b.VongTang(s, t, y); for (int j = 0; j < n; j++) { dinh[j] = i; cao[j] = y + (j == 0 ? Y_TREN : Y_DUOI); } }
-                if (t.Tu > 0 && !b.TuTang(s, t, y, i == tiep)) for (int j = s.HaiNhanh(t) ? 0 : n - 1; j < n; j++) { dinh[j] = i; cao[j] = Math.Max(cao[j], y + (j < n - 1 ? Y_TU_1 : Y_TU)); }
+                if (t.Dau > 0) b.VongTang(s, t, y);
+                if (t.Tu > 0) b.TuTang(s, t, y, i == tiep);
                 List<string> dem = DongDem(t);
                 for (int q = 0; q < dem.Count; q++) b.Chu("GHI_CHU", X_CHU, y + Y_TREN - 4.2 * q, dem[q], -1);
             }
-            for (int j = 0; j < n; j++) { bool xk = dinh[j] < 0 || s.Tang[dinh[j]].Xk == 0; b.TrucDung(s, j, !xk ? cao[j] : dinh[j] < 0 ? GocY : GocY + dinh[j] * s.Buoc + Y_TREN + 2, xk); }
+            for (int j = 0; j < n; j++) b.TrucDung(s, j, b.ngon[j], xk[j]);
             if (s.Bom == null) b.Chu("GHI_CHU", (GocX + XTruc(n - 1)) / 2, 19.6, "TỪ TRẠM BƠM", 0);
             if (tiep >= 0) // như mặt bằng: vào thẳng mạch vòng, sau cụm van
             {
@@ -114,6 +122,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         static double XTruc(int j) { return GocX + j * BUOC_TRUC; }
+        double[] ngon; // cao độ đỉnh mỗi trục: nhánh ngang chỉ vượt trục còn đi lên quá nó
         static string LopOng(int dn) { return SD + (dn > 0 ? "ONG_DN" + dn : "ONG_THIEU_DN"); }
 
         /// Nhánh vào (van giám sát + công tắc dòng chảy hoặc van báo động), mạch vòng, đầu phun, nhánh xả ở cuối vòng của một tầng; y = vạch sàn.
@@ -122,8 +131,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             int n = s.Truc.Length; bool kin = n == 2 || t.DnVong >= s.DnTreo || t.DnVong == 0; double yd = kin ? Y_DUOI : Y_TREN;
             for (int j = 0; j < n; j++)
             {
-                List<double> qua = new List<double>(); for (int q = j + 1; q < n; q++) qua.Add(XTruc(q));
-                string cong = !s.BdTang ? "CONG_TAC_DONG" : j < t.Bd ? "VAN_BAO_DONG" : "VAN_1_CHIEU"; double yn = y + (j == 0 ? Y_TREN : Y_DUOI); string osy = j < t.Osy - n ? "VAN_GIAM_SAT" : null; // van cổng thứ hai, sau van báo động
+                string cong = !s.BdTang ? "CONG_TAC_DONG" : j < t.Bd ? "VAN_BAO_DONG" : "VAN_1_CHIEU"; double yn = y + (j == 0 ? Y_TREN : Y_DUOI);
+                List<double> qua = new List<double>(); for (int q = j + 1; q < n; q++) if (ngon[q] > yn + 1e-6) qua.Add(XTruc(q));
+                string osy = j < t.Osy - n ? "VAN_GIAM_SAT" : null; // van cổng thứ hai, sau van báo động
                 if (s.BdTang && t.Fs > 0) Ngang(s.Truc[j], XTruc(j), X1, yn, qua.ToArray(), "VAN_GIAM_SAT", X_VAN - 3.5, cong, cong == "VAN_BAO_DONG" ? X_CONG - 7.1 : X_CONG - 4.6, "CONG_TAC_DONG", X_CONG, osy, X_CONG + 5.5); // tầng có cả hai: công tắc sau van
                 else Ngang(s.Truc[j], XTruc(j), X1, yn, qua.ToArray(), "VAN_GIAM_SAT", X_VAN, cong, cong == "VAN_BAO_DONG" ? X_CONG - 2.5 : X_CONG, osy, X_CONG + 5.5);
             }
@@ -150,13 +160,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Chu("CHU_DN", X_CHU, y + 3.4, "DN" + s.DnXa + XA, -1);
         }
 
-        /// Tủ chữa cháy (vẽ tối đa ba). Trả true khi tủ lấy nước từ mạch vòng của tầng, không thì từ trục cuối, hai trục mà tầng chỉ có tủ thì mỗi trục một nhánh.
-        bool TuTang(SoDoCc s, TangCc t, double y, bool tiep)
+        /// Tủ chữa cháy (vẽ tối đa ba): lấy nước từ mạch vòng của tầng (Treo), không thì từ trục cuối, hai trục mà tầng chỉ có tủ thì mỗi trục một nhánh.
+        void TuTang(SoDoCc s, TangCc t, double y, bool tiep)
         {
             bool treo = s.Treo(t); int so = Math.Min(t.Tu, 3), cuoi = s.HaiNhanh(t) ? (so + 1) / 2 : so; double[] xs = { 378, 384, 390 };
             double yo = y + (treo ? Y_DUOI : Y_TU), yt = y + (treo ? Y_TU_VONG : Y_TU_TRUC);
             if (!treo) Ngang(50, XTruc(s.Truc.Length - 1), xs[cuoi - 1], yo, tiep ? new double[] { X_TIEP } : new double[0], "VAN_KHOA", 322.0);
-            if (cuoi < so) Ngang(50, XTruc(0), xs[so - 1], y + Y_TU_1, new double[] { XTruc(1) }, "VAN_KHOA", 322.0);
+            if (cuoi < so) Ngang(50, XTruc(0), xs[so - 1], y + Y_TU_1, ngon[1] > y + Y_TU_1 + 1e-6 ? new double[] { XTruc(1) } : new double[0], "VAN_KHOA", 322.0);
             for (int q = 0; q < so; q++)
             {
                 double yn = q < cuoi ? yo : y + Y_TU_1;
@@ -168,7 +178,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 else Ong(50, xs[q], yn, xs[q], yt);
                 Ky("TU_1", xs[q], yt, 0);
             }
-            return treo;
         }
 
         /// Trục j từ tuyến ra của trạm bơm (không trạm: từ chân trục có van giám sát) lên yDinh; xk = đỉnh trục có van xả khí.

@@ -19,6 +19,7 @@ public class Thu10_SoDo
         TachTang(k);
         HaiChoVao(k);
         HaiMach(k);
+        TuSatNhau(k);
         ViTriVe(k);
         TrucTuNoi(k);
         MangLon(k);
@@ -240,6 +241,34 @@ public class Thu10_SoDo
         Ong(q, 0, 0, 20, 30, 20, 65); HongTho t = new HongTho(); t.Handle = "T0"; t.X = 15; t.Y = 20; t.Dn = 50; q.Hong.Add(t); q.NguonHong = new double[] { 0, 20, 0 };
         return q;
     }
+
+    // xưởng 36 × 20 m, hai nguồn, cặp tủ hai bên ống chính (lệch 1,2 m) và tủ sát trục cấp: không ống nào xuyên hình tủ, hình tủ không đè nhau.
+    // Trên mặt bằng van xả khí và đồng hồ áp cách nhau 0,26 m: trên sơ đồ hai ký hiệu không đè nhau
+    static void TuSatNhau(ThuKiem k)
+    {
+        DuLieuQuet q = new DuLieuQuet(); Tang(q, 0, 0); double[,] vong = { { 0, 0, 36, 0 }, { 36, 0, 36, 20 }, { 36, 20, 0, 20 }, { 0, 20, 0, 0 } }; for (int i = 0; i < 4; i++) Ong(q, 0, vong[i, 0], vong[i, 1], vong[i, 2], vong[i, 3], 125);
+        for (int i = 1; i < 12; i++) { Ong(q, 0, 3 * i, 0, 3 * i, 8, 25); Ong(q, 0, 3 * i, 20, 3 * i, 12, 25); foreach (double y in new double[] { 2, 5, 8, 12, 15, 18 }) { DauTho d = new DauTho(); d.Handle = "D" + q.Dau.Count; d.X = 3 * i; d.Y = y; d.Huong = 1; q.Dau.Add(d); } }
+        q.Nguon = new double[] { 10, 0, 0 }; q.NguonThem.Add(new double[] { 11.5, 0, 0 });
+        foreach (double x in new double[] { 2, 7, 10.5, 13, 20, 31 }) foreach (int b in new int[] { 1, -1 }) foreach (double y in new double[] { 0, 20 })
+        {
+            HongTho t = new HongTho(); t.Handle = "T" + q.Hong.Count; t.X = x; t.Y = y + 0.6 * b; t.Dn = 50; q.Hong.Add(t); Ong(q, 0, x, y, x, t.Y, 50);
+        }
+        MangOng m = DungDoThi.Dung(q, Dv()); m.VanMb.Add(new double[] { 33, 7.5, 0, 1 }); m.VanMb.Add(new double[] { 33, 7.24, 0, 2 }); HinhPhang h = SoDoKg.Dung(m, null, null, PhepChieu.TrucDoDeu(), 0, 0.25);
+        List<double[]> tu = h.Khoi.FindAll(x => x.Ten == "TU_1").ConvertAll(HopKh); string xuyen = "", de = "";
+        for (int i = 0; i < tu.Count; i++)
+        {
+            double e = 0.04 * (tu[i][2] - tu[i][0]), a = tu[i][0] + e, b = tu[i][1] + e, c = tu[i][2] - e, f = tu[i][3] - e;
+            foreach (NetPhang n in h.Net.FindAll(x => x.Lop.Contains("_ONG_"))) for (int j = 1; j < n.Dinh.Count; j++) for (int g = 0; g <= 400; g++)
+            { double u = n.Dinh[j - 1][0] + (n.Dinh[j][0] - n.Dinh[j - 1][0]) * g / 400, v = n.Dinh[j - 1][1] + (n.Dinh[j][1] - n.Dinh[j - 1][1]) * g / 400; if (u > a && u < c && v > b && v < f) { xuyen += i + ":" + n.Lop.Substring(13) + " "; break; } }
+            for (int j = 0; j < i; j++) if (GiaoHop(tu[i], tu[j], e)) de += i + "-" + j + " ";
+        }
+        k.Dung("SD cặp tủ, tủ sát trục cấp: không ống nào xuyên hình tủ, tủ không đè nhau", tu.Count >= 25 && xuyen == "" && de == "", tu.Count + " tủ; xuyên " + xuyen + "; đè " + de);
+        List<KhoiPhang> xk = h.Khoi.FindAll(x => x.Ten == "VAN_XA_KHI"), dh = h.Khoi.FindAll(x => x.Ten == "DONG_HO");
+        k.Dung("SD van xả khí, đồng hồ áp sát nhau trên mặt bằng: ký hiệu không đè nhau", xk.Count == 2 && dh.Count == 2 && !GiaoHop(HopKh(xk[0]), HopKh(dh[0]), 0.01), xk.Count + " " + dh.Count);
+        string t2 = Environment.GetEnvironmentVariable("HINHTANG_PNG"); if (!string.IsNullOrEmpty(t2)) System.IO.File.WriteAllBytes(System.IO.Path.Combine(t2, "tu_sat_nhau.png"), VeGdi.Png(h, 3000, 2400));
+    }
+    static double[] HopKh(KhoiPhang x) { double[] b = KyHieuSd.Lay(x.Ten).Hop, p = KyHieuSd.Dat(x, b[0], b[1]), q = KyHieuSd.Dat(x, b[2], b[3]); return new double[] { Math.Min(p[0], q[0]), Math.Min(p[1], q[1]), Math.Max(p[0], q[0]), Math.Max(p[1], q[1]) }; }
+    static bool GiaoHop(double[] a, double[] b, double e) { return a[0] + e < b[2] && b[0] + e < a[2] && a[1] + e < b[3] && b[1] + e < a[3]; }
 
     static void HaiMach(ThuKiem k)
     {

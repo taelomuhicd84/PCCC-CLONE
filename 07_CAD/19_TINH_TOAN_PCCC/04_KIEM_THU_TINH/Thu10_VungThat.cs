@@ -109,27 +109,37 @@ public class Thu10_VungThat
         }
     }
     // PB lớn nhất khi lấy vùng N đầu theo C07 từ LẦN LƯỢT mọi đầu (có hoành độ từ x0 trở đi), mỗi vùng giải riêng: không qua bước chọn vùng của bộ giải
-    static double NangNhat(M b, DauVaoMang dv, KetQuaMang kq, double x0 = -999, bool mang = false) // mang: trả PB giải mạng của vùng có PB lớn nhất
+    static double NangNhat(M b, DauVaoMang dv, KetQuaMang kq, double x0 = -999, bool mang = false) // mang: quy ước ½Q đã bị giải mạng bác ⇒ vùng nào giải mạng ra áp cao hơn bơm, hoặc nặng hơn vùng đã chọn ở cả hai cách, mới là thiếu
     {
-        double pm = 0;
         List<int> dau = b.Dau(); double lon = 0, q1 = dv.Q1; dv.Q1 = kq.Q1; dv.CachVung = "DaGiac"; dv.DaGiac = new List<double[]> { new double[] { -999, -999 }, new double[] { 999, -999 }, new double[] { 999, 999 }, new double[] { -999, 999 } };
         foreach (int h in dau.FindAll(delegate(int d) { return b.m.Nut[d].X > x0; }))
         {
             HashSet<int> vung = new HashSet<int>(VungTinh.ThuTuC07(b.m, h, dau, b.m.NutNguon).GetRange(0, kq.N));
             foreach (int d in dau) b.m.Nut[d].Loai = vung.Contains(d) ? LoaiNut.DauPhun : LoaiNut.Thuong;
-            KetQuaMang r = GiaiMang.Giai(b.m, dv); if (r.PB > lon) { lon = r.PB; pm = r.PBMang; }
+            KetQuaMang r = GiaiMang.Giai(b.m, dv); lon = Math.Max(lon, mang && !double.IsNaN(r.PBMang) ? Math.Max(r.PBMang, Math.Min(r.PB, r.PBMang / kq.PBMang * kq.PB)) : r.PB);
         }
         foreach (int d in dau) b.m.Nut[d].Loai = LoaiNut.DauPhun;
-        dv.Q1 = q1; dv.CachVung = "TuDong"; dv.DaGiac = null; return mang ? pm : lon;
+        dv.Q1 = q1; dv.CachVung = "TuDong"; dv.DaGiac = null; return lon;
     }
     static void LuoiVong(ThuKiem k)
     {
+        // vòng DN80 16 × 12 m, 5 cột nhánh cụt DN32, 50 đầu: vùng nặng nhất theo ½Q không hơn khi giải mạng, vùng nặng kế tiếp thì hơn ở cả hai cách: không được bỏ
+        for (int vao = 0; vao < 5; vao++)
+        {
+            M b = new M(); b.m.NutNguon = b.Nut(3 * vao, -30, 0, LoaiNut.Nguon); int[] d = new int[5], t = new int[5]; double[] d1 = { 1.5 };
+            for (int i = 0; i < 5; i++) { d[i] = b.Nut(3 * i, 0); t[i] = b.Nut(3 * i, 12); if (i > 0) { b.Ong(d[i - 1], d[i], 80); b.Ong(t[i - 1], t[i], 80); } }
+            foreach (int p in new int[] { 0, 4 }) { int x = p == 0 ? -2 : 14, e = b.Nut(x, 0), f = b.Nut(x, 12); b.Ong(d[p], e, 80); b.Ong(e, f, 80); b.Ong(f, t[p], 80); }
+            b.Ong(b.m.NutNguon, d[vao], 100);
+            for (int i = 0; i < 5; i++) { b.Nhanh(d[i], 3 * i, 0, 0, -1, D4, 32); b.Nhanh(d[i], 3 * i, 0, 0, 1, d1, 32); b.Nhanh(t[i], 3 * i, 12, 0, -1, d1, 32); b.Nhanh(t[i], 3 * i, 12, 0, 1, D4, 32); }
+            DauVaoMang dv = Dv(90, 5); KetQuaMang kq = GiaiMang.Giai(b.m, dv); double lon = NangNhat(b, dv, kq, -999, true); string pa = string.Join(" | ", kq.PhuongAnDauChuDao.ToArray());
+            k.Dung("vùng (c): vòng 50 đầu, nguồn ở nhánh " + vao + ": không vùng nào nặng hơn ở cả hai cách, bơm đủ áp mọi vùng theo giải mạng", kq.Loi.Count == 0 && kq.CachGiai == "b212" && lon > 0 && kq.PB >= lon * (1 - 1e-6), Loi(kq) + " " + kq.PB + " / " + lon + " " + pa);
+        }
         // nhánh của lưới được cấp từ hai phía: đầu bất lợi nhất ở giữa nhánh, không phải đầu mút của cây đường ngắn nhất
         foreach (bool gm in new bool[] { false, true }) foreach (int[] c in new int[][] { new int[] { 12, 8, 40, 80 }, new int[] { 12, 8, 32, 80 }, new int[] { 10, 10, 32, 100 } })
         {
             string g = " lưới " + c[0] + " nhánh DN" + c[2] + " × " + c[1] + " đầu, ống góp DN" + c[3] + (gm ? ", giải mạng" : ", ½ Q"); M b = new M(); b.m.NutNguon = b.Nut(-5, 0, 0, LoaiNut.Nguon); Luoi(b, b.m.NutNguon, c[0], c[1], c[2], c[3], 1);
-            DauVaoMang dv = Dv(60, 5); dv.LuonGiaiMang = gm; KetQuaMang kq = GiaiMang.Giai(b.m, dv); bool giu = kq.PhuongAnDauChuDao.Exists(delegate(string s) { return s.Contains("giữ đầu đã chọn"); }); double lon = NangNhat(b, dv, kq, -999, giu), pb = giu ? kq.PBMang : kq.PB; // quy ước ½Q cho vùng gần nặng hơn nhưng giải mạng thì không: giữ đầu xa nhất
-            k.Dung("vùng (c): không vùng nào nặng hơn," + g, kq.Loi.Count == 0 && lon > 0 && pb >= lon * (1 - 1e-6) && kq.VungChuaThu == 0, Loi(kq) + " " + pb + " / " + lon + (giu ? " giải mạng" : "") + ", chưa thử " + kq.VungChuaThu);
+            DauVaoMang dv = Dv(60, 5); dv.LuonGiaiMang = gm; KetQuaMang kq = GiaiMang.Giai(b.m, dv); bool bac = kq.PhuongAnDauChuDao.Exists(delegate(string s) { return s.Contains("giải mạng thật thì"); }); double lon = NangNhat(b, dv, kq, -999, bac), pb = kq.PB;
+            k.Dung("vùng (c): không vùng nào nặng hơn," + g, kq.Loi.Count == 0 && lon > 0 && pb >= lon * (1 - 1e-6) && kq.VungChuaThu == 0, Loi(kq) + " " + pb + " / " + lon + (bac ? " cả hai cách" : "") + ", chưa thử " + kq.VungChuaThu);
         }
         {
             // 800 đầu, giải mạng chỉ thử được vài chục vùng: vẫn phải tìm ra đầu nặng ở giữa nhánh (đầu mút thấp hơn gần nửa), và nói rõ là chưa thử hết. Nhánh xa nhất của lưới đều là nhánh nặng nhất

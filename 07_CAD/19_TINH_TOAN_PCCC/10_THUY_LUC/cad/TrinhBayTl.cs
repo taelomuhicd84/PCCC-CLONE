@@ -198,8 +198,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 so.ThemBuoc(n1, "Diện tích vùng tính (hợp ô a_n × a_d)", "Stt = diện tích hợp các ô a_n × a_d tâm tại mỗi đầu hoạt động", "a_n, a_d m; Stt m²",
                     "a_n = " + G(kq.BuocN, 3) + "; a_d = " + G(kq.BuocD, 3) + "; n = " + kq.N, V(kq.Stt, 2), "m²", "quy tắc người dùng [KBT:11, 13]");
             so.ThemBuoc(n1, "Diện tích một đầu", "Ω = Stt/n", "Ω m²", G(kq.Stt, 2) + "/" + kq.N, V(kq.Omega, 3), "m²", "quy tắc người dùng 05/11 [KBT:13, 16] (C07)");
-            so.ThemBuoc(n1, "Lưu lượng đầu chủ đạo", double.IsNaN(dv.Q1) ? "q1 = Ω·i" : "q1 nhập (TL_Q1)", "q1 l/s",
-                double.IsNaN(dv.Q1) ? G(kq.Omega, 3) + "·" + G(kq.I, 4) : "nhập", V(kq.Q1, 4), "l/s", double.IsNaN(dv.Q1) ? "q1min [KBT:14]" : "người dùng nhập");
+            so.ThemBuoc(n1, "Lưu lượng đầu chủ đạo", double.IsNaN(dv.Q1) ? "q1 = Ω·i" : dv.Q1May ? "q1 = K·√Pmin" : "q1 nhập (TL_Q1)", "q1 l/s",
+                double.IsNaN(dv.Q1) ? G(kq.Omega, 3) + "·" + G(kq.I, 4) : dv.Q1May ? G(kq.K1, 5) + "·√" + G(dv.PMinHang, 3) : "nhập", V(kq.Q1, 4), "l/s", double.IsNaN(dv.Q1) ? "q1min [KBT:14]" : dv.Q1May ? CcQ1May(dv) : "người dùng nhập");
             so.ThemBuoc(n1, "Áp đầu chủ đạo", "P1 = (q1/K)²", "K l/(s·MPa^0,5) (= 10 × K của B.2.2)", "(" + G(kq.Q1, 4) + "/" + G(kq.K1, 5) + ")²", V(kq.P1, 5), "MPa",
                 T + "B.2.2; K đầu chủ đạo: " + KGhiChu.TenNguon(m.Nut[kq.DauChuDao].NguonK));
             bool khai = KhaiThuc(kq, dv);
@@ -571,6 +571,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // ===== Bốn bảng hồ sơ (BANG_HO_SO): khuôn tờ TÍNH TOÁN THỦY LỰC người dùng nộp thẩm định =====
 
         static BangKq BangMoi(SoTinh so, int i, params string[] cot) { BangKq b = new BangKq(); b.Ten = BANG_HO_SO[i]; b.Cot = cot; b.HoSo = true; so.Bang.Add(b); return b; }
+        static string CcQ1May(DauVaoMang dv) { return "Áp suất tối thiểu " + SoVn.VietGon(dv.PMinHang, 3) + " MPa của đầu phun (tài liệu kỹ thuật của nhà sản xuất); i·Stt/n nhỏ hơn"; }
         static void Hang(BangKq b, string noiDung, string kyHieu, string giaTri, string donVi, string canCu) { b.Them(MucDat.ThongTin, noiDung, kyHieu, giaTri, donVi, canCu); }
 
         static void BangHoSo(SoTinh so, KetQuaMang kq, MangOng m, DauVaoMang dv)
@@ -585,7 +586,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 Hang(t, "Diện tích vùng tính", "Stt", V(kq.Stt, 2), "m²", "Theo bố trí trên bản vẽ");
                 Hang(t, "Cường độ phun tối thiểu", "i", G(kq.I, 3), "l/(s·m²)", CcBang(dv));
                 Hang(t, "Số đầu phun hoạt động đồng thời", "n", kq.N.ToString(), "cái", "Theo bố trí trên bản vẽ");
-                Hang(t, "Lưu lượng đầu phun chủ đạo", double.IsNaN(dv.Q1) ? "q1 = i·Stt/n" : "q1", V(kq.Q1, 3), "l/s", double.IsNaN(dv.Q1) ? "Cường độ phun nhân diện tích một đầu bảo vệ" : "Người thiết kế chọn");
+                Hang(t, "Lưu lượng đầu phun chủ đạo", double.IsNaN(dv.Q1) ? "q1 = i·Stt/n" : dv.Q1May ? "q1 = K·√Pmin" : "q1", V(kq.Q1, 3), "l/s", double.IsNaN(dv.Q1) ? "Cường độ phun nhân diện tích một đầu bảo vệ" : dv.Q1May ? CcQ1May(dv) : "Người thiết kế chọn");
                 Hang(t, "Hệ số hiệu suất đầu phun", "K", V(kq.K1, 3) + "\n(" + G(kq.K1 / Bang7336.DoiK(1, "gpm"), 2) + " gpm/psi^0,5)", "l/(s·MPa^0,5)", "Tài liệu kỹ thuật của nhà sản xuất");
                 Hang(t, "Áp suất tại đầu phun chủ đạo", "P1 = (q1/K)²", V(kq.P1, 5), "MPa", T + "B.2.2");
                 Hang(t, "Lưu lượng sprinkler tối thiểu", kq.HeSoCt5 < 1 ? "Qsp = Q·" + G(kq.HeSoCt5, 3) : "Qsp", V(kq.Qyc, 2), "l/s", CcBang(dv) + (kq.HeSoCt5 < 1 ? "; Bảng 1 CHÚ THÍCH 5, Bảng 3 CHÚ THÍCH 4: diện tích bảo vệ nhỏ hơn S" : ""));

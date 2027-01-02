@@ -53,6 +53,9 @@ public class Thu10_HinhTang
         c.Tang.Add(Tang("TẦNG 1", 0, 0, 0, 0, 3, 0, 0)); c.Tang.Add(Tang("TẦNG 2", 4200, 0, 0, 0, 2, 0, 0)); h = Anh("chi_tu_hai_truc", c);
         List<KhoiPhang> xk = h.Khoi.FindAll(q => q.Ten == "VAN_XA_KHI"); int vanTang = h.Khoi.FindAll(q => q.Ten == "VAN_KHOA" && q.V > HinhBom.GocY).Count;
         k.Dung("HT chỉ có tủ, hai trục: mỗi tầng hai nhánh có van khoá, hai trục cùng lên tầng trên", vanTang == 4 && xk.Count == 3 && xk[0].V == xk[1].V && xk[0].V > HinhBom.GocY + c.Buoc, vanTang + " " + xk.Count + " " + xk[0].V + " " + xk[1].V);
+        // mặt bằng có van xả khí ở cuối vòng thì trục 2 hết ở cạnh dưới vòng: cạnh trên không còn gì để vượt
+        SoDoCc mt = new SoDoCc(); mt.Truc = new int[] { 100, 100 }; mt.Tang.Add(Tang("TẦNG 1", 0, 12, 3, 0, 3, 80, 0)); int cau = Cau(HinhBom.Phang(mt)); mt.Tang[0].Xk = 1;
+        k.Chu("HT nhánh chỉ vẽ cầu vượt ở chỗ có trục đi qua", cau + " " + Cau(Anh("mot_tang_van_xa_khi", mt)), "1 0");
         TangCc nhieu = Tang("T", 0, 0, 0, 0, 12, 0, 0), treo = Tang("T", 0, 9, 0, 0, 12, 65, 0);
         k.Chu("HT số tủ trên một nhánh cụt: hai trục chia đôi, treo dưới vòng thì không có nhánh cụt", c.TuMotNhanh(nhieu) + " " + c.TuMotNhanh(treo), "6 0");
     }
@@ -63,6 +66,7 @@ public class Thu10_HinhTang
         if (!string.IsNullOrEmpty(t)) System.IO.File.WriteAllBytes(System.IO.Path.Combine(t, ten + ".png"), VeGdi.Png(h, 3000, 3000));
         return h;
     }
+    static int Cau(HinhPhang h) { int so = 0; foreach (NetPhang n in h.Net) so += n.Dinh.FindAll(d => d[2] != 0).Count; return so; }
     static int TuTreo(HinhPhang h) { return h.Khoi.FindAll(q => q.Ten == "TU_1" && Math.Abs(q.V - HinhBom.GocY - 9) < 1e-6).Count; }
     static string Dem(HinhPhang h, params string[] ten) { return string.Join(" ", Array.ConvertAll(ten, t => h.Khoi.FindAll(q => q.Ten == t).Count.ToString())); }
     static bool Co(HinhPhang h, string chu) { return h.Chu.Exists(c => c.Chu == chu); }

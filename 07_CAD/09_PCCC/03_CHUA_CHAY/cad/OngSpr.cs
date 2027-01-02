@@ -25,7 +25,7 @@ namespace TKPCCC
         const double OS_TRUNG = 0.1;              // m: lệch trong thế là cùng cột, cùng chỗ
         const double OS_DO = 0.25;                // m: bước dò dọc ống xem có qua tường, cột, buồng thang
 
-        class OsDau { public Point2d P; public int So, Phong; public bool Xong; }
+        class OsDau { public Point2d P; public int So, Phong; public bool Xong, Tren; } // Tren: nằm ngay trên ống chính, không có nhịp nhánh
         class OsCanh { public Point2d A, B; public double L { get { return A.GetDistanceTo(B); } } public Vector2d U { get { return (B - A).GetNormal(); } } public Point2d Tai(double s) { return A + U * s; } public double S(Point2d p) { return (p - A).DotProduct(U); } }
         /// Nút của ống nhánh; nút 0 là chân trên ống chính. Dau: số đầu phun tại nút.
         class OsNut { public Point2d P; public int Cha = -1, Dau, Phong = -1; }
@@ -338,7 +338,7 @@ namespace TKPCCC
             foreach (IGrouping<int, KeyValuePair<OsDau, int>> gc in ve.Where(x => x.Value >= 0).GroupBy(x => x.Value).OrderBy(x => x.Key))
             {
                 OsCanh c = cs[gc.Key]; Vector2d v = new Vector2d(-c.U.Y, c.U.X); Func<OsDau, double> lech = d => (d.P - c.A).DotProduct(v);
-                foreach (OsDau d in gc.Select(x => x.Key)) d.Xong = Math.Abs(lech(d)) <= OS_TRUNG; // nằm ngay trên ống chính
+                foreach (OsDau d in gc.Select(x => x.Key)) d.Xong = d.Tren = Math.Abs(lech(d)) <= OS_TRUNG;
                 foreach (int phia in new int[] { 1, -1 })
                 {
                     List<List<OsDau>> cot = OsGom(gc.Select(x => x.Key).Where(d => !d.Xong && lech(d) * phia > 0), d => c.S(d.P)).OrderByDescending(x => x.Count).ToList();
@@ -522,16 +522,15 @@ namespace TKPCCC
         {
             if (kq.Vong == 0)
             {
-                int t = nh.Where(d => d.Nhanh < 0 || kq.Nhanh[d.Nhanh].Nut[0].P == d.A).Sum(d => d.N);
+                int t = n.Dau.Sum(d => d.So) - kq.Sot.Sum(d => d.So); // một nguồn, không vòng: ống chính gánh mọi đầu đã nối
                 if (!kq.HaiDau && t > n.So("khu_nho")) n.Bao.Add("ống chính cụt gánh " + t + " đầu phun, quá " + n.So("khu_nho") + ": khai \"nguon\" hai điểm để nối hai đầu, hoặc \"truc\" khép vòng");
                 return;
             }
             List<Point2d> chan = kq.Nguon.ConvertAll(q => q[q.Count - 1]); double[] so = new double[nut.Count]; List<int[]> con = e.ToList();
             Dictionary<int[], int> cua = e.ToDictionary(x => x, x => 0);
-            foreach (OsDoan d in nh.Where(d => d.Nhanh < 0 || kq.Nhanh[d.Nhanh].Nut[0].P == d.A))
-            {
-                int[] x = e.OrderBy(y => OsToi(d.A, nut[y[0]], nut[y[1]])).First(); if (OsToi(d.A, nut[x[0]], nut[x[1]]) < 0.02) cua[x] += d.N;
-            }
+            Action<Point2d, double, int> cong = (p, xa, so1) => { int[] x = e.OrderBy(y => OsToi(p, nut[y[0]], nut[y[1]])).First(); if (OsToi(p, nut[x[0]], nut[x[1]]) < xa) cua[x] += so1; };
+            foreach (OsDoan d in nh.Where(d => d.Nhanh < 0 || kq.Nhanh[d.Nhanh].Nut[0].P == d.A)) cong(d.A, 0.02, d.N);
+            foreach (OsDau d in n.Dau.Where(d => d.Tren)) cong(d.P, OS_TRUNG + 0.01, d.So);
             for (bool doi = true; doi; )
             {
                 doi = false;
@@ -670,8 +669,8 @@ namespace TKPCCC
             }
         }
 
-        /// Mạng cũ của máy trong h. Nét chép lẻ (dưới 4 nét cùng một tâm) là của người dùng: giữ, báo chỗ.
-        static HashSet<ObjectId> OsCu(OsNen n, double[] h)
+        /// Mạng cũ của máy trong h. Nhóm chép (tâm lệch đi) tới 3 nét, hoặc tới nửa số nét gốc, là của người dùng: giữ, báo chỗ.
+        static HashSet<ObjectId> OsCu(OsNen n, double[] h, List<Point2d[]> moi)
         {
             List<KeyValuePair<Entity, string>> ds = new List<KeyValuePair<Entity, string>>();
             foreach (ObjectId id in n.G.Ms)
@@ -684,7 +683,13 @@ namespace TKPCCC
                     if (TT_HkTrong(h, new Point2d(c.X, c.Y))) ds.Add(new KeyValuePair<Entity, string>(t, (string)v[2].Value == t.Handle.ToString() ? "" : Math.Round(c.X * n.Mb.M, 2) + ";" + Math.Round(c.Y * n.Mb.M, 2)));
                 }
             }
-            ILookup<bool, Entity> chia = ds.GroupBy(x => x.Value).SelectMany(x => x.Select(y => new { Cu = x.Key == "" || x.Count() > 3, y.Key })).ToLookup(x => x.Cu, x => x.Key);
+            int goc = ds.Count(x => x.Value == "");
+            Func<Entity, bool> phu = t => // mảnh BREAK, bản chép nằm trọn trên ống mới
+            {
+                Polyline pl = t as Polyline; if (pl == null) return false; List<Point2d> d = DinhPl(pl).ConvertAll(p => OsCucBo(n, new Point3d(p.X, p.Y, 0)));
+                return Enumerable.Range(0, d.Count - 1).All(i => moi.Exists(x => OsToi(d[i], x[0], x[1]) < 0.03 && OsToi(d[i + 1], x[0], x[1]) < 0.03));
+            };
+            ILookup<bool, Entity> chia = ds.GroupBy(x => x.Value).SelectMany(x => x.Select(y => new { Cu = x.Key == "" || x.Count() > Math.Max(3, goc / 2) || phu(y.Key), y.Key })).ToLookup(x => x.Cu, x => x.Key);
             if (chia[false].Any()) n.Bao.Add(chia[false].Count() + " nét chép lẻ từ mạng của máy được giữ lại, thừa thì xoá tay: " + n.Ke(chia[false].Select(t => OsCucBo(n, HopBao(t).HasValue ? HopBao(t).Value.MinPoint : Point3d.Origin))));
             return new HashSet<ObjectId>(chia[true].Select(t => t.ObjectId));
         }
@@ -693,7 +698,8 @@ namespace TKPCCC
         {
             GoiSpec g = n.G; double m = n.Mb.M; Point3d tam = new Point3d((h[0] + h[2]) / 2, (h[1] + h[3]) / 2, 0);
             Func<Point2d, Point3d> wcs = p => { double[] w = n.Bt.Wcs(p.X, p.Y); return new Point3d(w[0], w[1], 0); };
-            bool theoOng = false; HashSet<ObjectId> cu = OsCu(n, h); List<Entity> conLai = new List<Entity>(); OsCho cho = new OsCho(); HashSet<string> lopOng = new HashSet<string>(g.Dm.vat_tu.Where(LaOngNuoc).Select(v => CaiDat.TenLop(v.ma)), StringComparer.OrdinalIgnoreCase);
+            List<Point2d[]> moi = kq.Canh.Select(c => new Point2d[] { c.A, c.B }).Concat(nh.Select(d => new Point2d[] { d.A, d.B })).Concat(kq.Nguon.SelectMany(q => Enumerable.Range(0, q.Count - 1).Select(i => new Point2d[] { q[i], q[i + 1] }))).ToList();
+            bool theoOng = false; HashSet<ObjectId> cu = OsCu(n, h, moi); List<Entity> conLai = new List<Entity>(); OsCho cho = new OsCho(); HashSet<string> lopOng = new HashSet<string>(g.Dm.vat_tu.Where(LaOngNuoc).Select(v => CaiDat.TenLop(v.ma)), StringComparer.OrdinalIgnoreCase);
             foreach (ObjectId id in g.Ms)
             {
                 Entity t = g.Tr.GetObject(id, OpenMode.ForRead) as Entity; if (t == null || cu.Contains(id)) continue;
@@ -720,7 +726,6 @@ namespace TKPCCC
                 { double[] a = p.Bien[i], b = p.Bien[(i + 1) % p.Bien.Count]; if (Math.Min(Math.Abs(a[0] - b[0]), Math.Abs(a[1] - b[1])) < 0.1) cho.Tuong.Add(new double[] { Math.Min(a[0], b[0]), Math.Min(a[1], b[1]), Math.Max(a[0], b[0]), Math.Max(a[1], b[1]) }); }
             foreach (BtKhoi q in HnCot(g, h, m, 0, 0)) { Point2d a = OsCucBo(n, new Point3d((q.X - q.A) / m, (q.Y - q.B) / m, 0)), b = OsCucBo(n, new Point3d((q.X + q.A) / m, (q.Y + q.B) / m, 0)); cho.Tuong.Add(new double[] { Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.X, b.X), Math.Max(a.Y, b.Y) }); }
             List<Point2d> cham = new List<Point2d>();
-            List<Point2d[]> moi = kq.Canh.Select(c => new Point2d[] { c.A, c.B }).Concat(nh.Select(d => new Point2d[] { d.A, d.B })).Concat(kq.Nguon.SelectMany(q => Enumerable.Range(0, q.Count - 1).Select(i => new Point2d[] { q[i], q[i + 1] }))).ToList();
             foreach (Entity t in conLai)
             {
                 List<Point2d> d = t is Line ? new List<Point2d> { OsCucBo(n, ((Line)t).StartPoint), OsCucBo(n, ((Line)t).EndPoint) } : DinhPl((Polyline)t).ConvertAll(p => OsCucBo(n, new Point3d(p.X, p.Y, 0)));

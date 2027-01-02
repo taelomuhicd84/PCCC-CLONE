@@ -315,7 +315,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             int soDoan = dq == null ? 0 : dq.Dau.FindAll(x => KGhiChu.LaDoan(x.NguonK)).Count;
             if (soDoan > 0)
                 dv.CanhBaoVao.Add(soDoan + " đầu phun lấy K đoán từ chữ trên bản vẽ (nhãn sát đầu, tên block, ghi chú chung; TCVN 7336:2021 B.2.2: lấy từ tài liệu kỹ thuật) — kiểm catalogue rồi nhập K ở thẻ Đầu phun (K)");
-            dv.Q1 = Doc(ds, "TL_Q1", false, loi);
+            dv.Q1 = Doc(ds, "TL_Q1", false, loi); ThamSo tq1 = Tim(ds, "TL_Q1"); dv.Q1May = tq1 != null && tq1.Nguon == NguonSo.MacDinh;
             dv.ChenhDau = Doc0(ds, "TL_CHENH_DAU", 0, loi);
             dv.PMinHang = Doc0(ds, "TL_P_MIN_HANG", dv.PMinHang, loi);
             dv.OmegaMax = Doc(ds, "TL_OMEGA_MAX", tra, loi);

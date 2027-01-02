@@ -150,12 +150,19 @@ OsGhi 'os6' @((OsVung 0 1 @(0, 0, 36000, 12000)), (OsVung 0 1 @(0, 12200, 36000,
   (OsVung 400000 1 @(0, 0, 45000, 6000)), (OsDat 400000 1 'SPR_DAU_UP' (OsLuoi 1500 15 3000 1500 2)), (OsTuyen 400000 1 @(-100, -100, 45100, 6100) @(, (-4000, 3000)) ''),
   (OsVung 600000 1 @(0, 0, 24000, 12000)), ((OsVung 600000 1 @(6000, 2800, 6400, 3200)) -replace 'PCCC_VUNG', 'KT_COT'), (OsDat 600000 1 'SPR_DAU_UP' (OsLuoi 1500 8 3000 1500 4)), (OsTuyen 600000 1 $osHN $osNN ',"cao_ong":3.2'),
   (OsVung 800000 1 @(0, 0, 21000, 12000)), (OsVung 800000 1 @(30000, 0, 51000, 12000)), (OsDat 800000 1 'SPR_DAU_UP' (OsLuoi 1500 7 3000 1500 4)), (OsDat 800000 1 'SPR_DAU_UP' (OsLuoi 31500 7 3000 1500 4)), (OsTuyen 800000 1 @(-100, -100, 51100, 12100) $osNN ''),
-  (OsVung 1000000 1 @(0, 0, 24000, 12000)), (OsDat 1000000 1 'SPR_DAU_UP' (OsLuoi 1500 8 3000 1500 4)), (OsTuyen 1000000 1 $osHN @((3000, -3000), (6000, -3000)) ''))
+  (OsVung 1000000 1 @(0, 0, 24000, 12000)), (OsDat 1000000 1 'SPR_DAU_UP' (OsLuoi 1500 8 3000 1500 4)), (OsTuyen 1000000 1 $osHN @((3000, -3000), (6000, -3000)) ''),
+  (OsVung 1200000 1 @(0, 0, 72000, 3000)), (OsDat 1200000 1 'SPR_DAU_UP' (OsLuoi 1500 24 3000 1500 1)), (OsTuyen 1200000 1 @(-100, -100, 72100, 3100) @(, (-4000, 1500)) ''),
+  (OsVung 1400000 1 @(0, 0, 12000, 12000)), (OsDat 1400000 1 'SPR_DAU_UP' (OsLuoi 1500 4 3000 1500 4)), (OsTuyen 1400000 1 @(-100, -100, 12100, 12100) @(, (-4000, 6000)) (',"qua":' + (OsP 1400000 1 @(, (3000, 3000))))),
+  (OsVung 1600000 1 @(0, 0, 24000, 28000)), (OsDat 1600000 1 'SPR_DAU_UP' (OsLuoi 1500 8 3000 1500 6)), (OsTuyen 1600000 1 @(-100, -100, 24100, 28100) @((-4000, 4000), (-4000, 8000)) ''),
+  (OsVung 1800000 1 @(0, 0, 60000, 12000)), (OsDat 1800000 1 'SPR_DAU_UP' ((OsLuoi 1500 8 3000 1500 4) + (OsLuoi 25500 12 3000 6000 1))), (OsTuyen 1800000 1 @(-100, -100, 60100, 12100) @(, (-4000, 6000)) (',"truc":[' + (OsP 1800000 1 @((500, 3000), (23500, 3000), (23500, 9000), (500, 9000), (500, 3000))) + ',' + (OsP 1800000 1 @((23500, 6000), (59000, 6000))) + ']')))
+OsGhi 'os9' @(, (OsTuyen 1600000 1 @(-100, -100, 24100, 28100) @((-4000, 4000), (-4000, 8000)) ''))
 OsGhi 'os7' @(, (OsTuyen 1000000 1 $osHN @((3000, -3000), (6000, -3000)) ''))
 OsGhi 'os8' @(, (OsTuyen 1000000 1 @(24900, -100, 49100, 12100) @((46000, -3000), (43000, -3000)) ''))
 $osRa3 = ChayKb 'osbac' @($osLisp, 'PCCC_SPEC', "$T\os6.json", 'OSMODE', '0', '_.ZOOM', '_E', '_.MIRROR', '_W', '998000,-4000', '1024200,13000', '', '1024500,0', '1024500,100', '_N',
   '(progn (setq s (ssget "X" (list (cons 2 "NUOC_MUI_TEN") (cons -4 ">=,*,*") (list 10 998000.0 0.0 0.0) (cons -4 "<=,*,*") (list 10 1024400.0 0.0 0.0)))) (command "_.COPY" (ssname s 0) "" "0,0" "700,1100") (princ))',
-  (OsLay 'osd6'), 'PCCC_SPEC', "$T\os7.json", (OsLay 'osd7'), 'PCCC_SPEC', "$T\os8.json", (OsLay 'osd8'))
+  '(progn (setq s (ssget "_W" ''(1606700.0 11300.0) ''(1608300.0 17000.0) ''((-3 ("TKPCCC_ONG_SPR"))))) (command "_.COPY" s "" "_D" "0,10000") (princ))',
+  '(progn (setq s (ssget "_C" ''(1603900.0 2990.0) ''(1604100.0 3010.0) ''((8 . "PCCC_ONG_DN80")))) (command "_.OFFSET" "700" (list (ssname s 0) (list 1604000.0 3000.0 0.0)) (list 1604000.0 9000.0 0.0) "") (command "_.BREAK" (list (ssname s 0) (list 1604000.0 3000.0 0.0)) (list 1604600.0 3000.0 0.0)) (princ))',
+  (OsLay 'osd6'), 'PCCC_SPEC', "$T\os7.json", (OsLay 'osd7'), 'PCCC_SPEC', "$T\os8.json", (OsLay 'osd8'), 'PCCC_SPEC', "$T\os9.json", (OsLay 'osd9'))
 $os6 = DocKq 'os6'; $osB6 = @($os6.tuyen)
 Kiem ($osB6[0].vong -eq 1 -and (@($osB6[0].ong_chinh | ForEach-Object { if ([Math]::Abs($_[0][1] - $_[1][1]) -lt 1) { $_[0][1] } } | Sort-Object) -join ',') -eq '6000,18200') "hai gian lech luoi: moi gian mot ong chinh ($($osB6[0].ong_chinh | ConvertTo-Json -Compress))"
 Kiem ($osB6[1].vong -eq 1 -and $osB6[1].chua_noi.Count -eq 0 -and "$($osB6[1].canh_bao)" -notmatch 'c\u1ee5t') '3 hang 48 dau, mot nguon: khep vong'
@@ -167,4 +174,8 @@ $osD7 = @(OsDoc 'osd7'); $osD8 = @(OsDoc 'osd8'); $osKG = @(-2000, -4000, 24400,
 $osDem = { param($ds, $k) $v = @(OsKhung $ds 1000000 $k); "$((OsOng $v).Count) $(@($v | Where-Object ten -eq 'NUOC_MUI_TEN').Count) $(@($v | Where-Object loai -eq 'MTEXT').Count)" }
 Kiem ((& $osDem $osD6 $osKL) -eq (& $osDem $osD7 $osKL) -and (& $osDem $osD7 $osKG) -eq (& $osDem $osD6 $osKG) -and "$((DocKq 'os7').tuyen[0].canh_bao)" -match '1 n\u00e9t ch\u00e9p l\u1ebb') "MIRROR nua nha roi goi lai nua goc: nua lat con nguyen, mui ten nguoi dung chep con nguyen ($(& $osDem $osD6 $osKL) / $(& $osDem $osD7 $osKL); $(& $osDem $osD6 $osKG) / $(& $osDem $osD7 $osKG))"
 Kiem ((OsOng (OsKhung $osD8 1000000 $osKL)).Count -eq (OsOng (OsKhung $osD6 1000000 $osKL)).Count -and (DocKq 'os8').tuyen[0].thay -gt 60) 'goi lai o nua lat: thay tron mang lat, khong con ong cu'
+Kiem ("$($osB6[5].canh_bao)" -match 'c\u1ee5t g\u00e1nh 24 ' -and "$($osB6[6].canh_bao)" -notmatch 'c\u1ee5t g\u00e1nh') "mot hang 24 dau nam tren ong chinh: bao 24; 16 dau co qua: khong bao ($($osB6[5].canh_bao) / $($osB6[6].canh_bao))"
+Kiem ($osB6[8].vong -eq 1 -and $osB6[8].chua_noi.Count -eq 0 -and "$($osB6[8].canh_bao)" -match '\u0111o\u1ea1n \u1ed1ng ch\u00ednh c\u1ee5t g\u00e1nh 12 ') "mang vong co duoi cut 12 dau nam tren ong: dem du ($($osB6[8].vong) $($osB6[8].canh_bao -join ' | '))"
+$osKC = @(-4500, -100, 24100, 28100); $osOc = OsOng (OsKhung $osD6 1600000 $osKC); $osOm = OsOng (OsKhung (OsDoc 'osd9') 1600000 $osKC)
+Kiem ($osOc.Count -eq 59 -and $osOm.Count -eq 58 -and (OsM (OsOng $osOm 'PCCC_ONG_DN80')) -eq 100000 -and (OsM (OsOng $osOm 'PCCC_ONG_DN25')) -eq 102000 -and "$((DocKq 'os9').tuyen[0].canh_bao)" -match '8 n\u00e9t ch\u00e9p l\u1ebb') "COPY mot nhanh, OFFSET mot ong: con nguyen, co bao; manh BREAK: thay cung mang cu ($($osOc.Count) $($osOm.Count) $(OsM (OsOng $osOm 'PCCC_ONG_DN80')) $(OsM (OsOng $osOm 'PCCC_ONG_DN25')) $((DocKq 'os9').tuyen[0].canh_bao))"
 } catch { Kiem $false "ong_spr: $($_.Exception.Message) (dong $($_.InvocationInfo.ScriptLineNumber))" }

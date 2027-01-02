@@ -65,6 +65,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // số lượt giải (vùng × tủ) cho một lần dò, và giới hạn số vùng khi phải giải mạng (mỗi lượt nặng hơn cách ½ Q nhiều lần): theo cỡ mạng, không theo đồng hồ, để cùng bản vẽ luôn thử cùng số vùng
             int luotThu = LUOT_THU, vungMang = int.MaxValue;
             bool hetGio;                // (c) dừng vì VungMs: không dò thêm vùng gọn
+            Dictionary<int, List<string>> cbVung = new Dictionary<int, List<string>>(); // cảnh báo của từng vùng (c)
             List<KeyValuePair<int, KetQuaMang>> daGiaiVung = new List<KeyValuePair<int, KetQuaMang>>();   // mọi vùng C07 đã giải: {đầu lấy vùng; kết quả}, để chọn đầu gốc của vùng gọn
             // họng
             HongTl hg; bool chung; double qvt = 0, pvt = double.NaN;
@@ -166,10 +167,18 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         {
                             KetQuaMang thua = kc;
                             bool lay = NangHon(kc, chon);
-                            if (lay && kc.CachGiai == "b212" && chon.CachGiai == "b212") // PB của (c) hơn chỉ vì quy ước ½Q mỗi nửa vòng thì giữ đầu xa nhất (TCVN 7336:2021 3.11)
+                            if (lay && kc.CachGiai == "b212" && chon.CachGiai == "b212") // PB của (c) hơn chỉ vì quy ước ½Q mỗi nửa vòng thì không lấy (TCVN 7336:2021 3.11): lấy vùng nặng nhất mà giải mạng cũng hơn, không có vùng nào thì giữ đầu xa nhất
                             {
                                 DoiChieuMang(kc); DoiChieuMang(chon);
-                                if (chon.PBMang >= kc.PBMang) { lay = false; dongC += "; giải mạng thật thì " + SoVn.Viet(kc.PBMang, 4) + " MPa, không hơn " + SoVn.Viet(chon.PBMang, 4) + " MPa của đầu đã chọn: giữ đầu đã chọn"; }
+                                if (!MangHon(kc, chon))
+                                {
+                                    dongC += "; giải mạng thật thì " + SoVn.Viet(kc.PBMang, 4) + " MPa, không hơn " + SoVn.Viet(chon.PBMang, 4) + " MPa của đầu đã chọn"; NapBang();
+                                    List<KeyValuePair<int, KetQuaMang>> hon = XepNang(daGiaiVung.FindAll(delegate(KeyValuePair<int, KetQuaMang> v) { return v.Value != kc && cbVung.ContainsKey(v.Key) && NangHon(v.Value, chon); })).ToList();
+                                    Parallel.ForEach(hon, BanSao, delegate(KeyValuePair<int, KetQuaMang> v, ParallelLoopState st, Bo b) { if (v.Value.CachGiai == "b212") b.DoiChieuMang(v.Value); return b; }, delegate(Bo b) { });
+                                    KeyValuePair<int, KetQuaMang> that = hon.Find(delegate(KeyValuePair<int, KetQuaMang> v) { return MangHon(v.Value, chon); });
+                                    if (that.Value == null) { lay = false; dongC += (hon.Count > 0 ? ", " + hon.Count + " vùng khác cũng vậy" : "") + ": giữ đầu đã chọn"; }
+                                    else { LayQLonHon(that.Value, kc); thua = kc = that.Value; cbC = cbVung[that.Key]; dongC += "; vùng nặng nhất mà giải mạng cũng hơn: " + Ten(that.Key) + PbQ(kc) + ", giải mạng " + SoVn.Viet(kc.PBMang, 4) + " MPa"; }
+                                }
                             }
                             if (lay) { thua = chon; chon = kc; cb = cbC; }
                             LayQLonHon(chon, thua); dong.Add(dongC);
@@ -278,7 +287,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 chuaThu = ds.Count - thu + soLoi; vungLoi = soLoi; hetGio = thu < gioiHan;
                 if (soLoi > 0) Bao("Tìm đầu bất lợi nhất: " + soLoi + " vùng không giải được, KHÔNG so được với vùng đã chọn — " + loi);
                 if (thu < ds.Count) Bao("Tìm đầu bất lợi nhất: chỉ giải đủ " + thu + " vùng nặng nhất theo ước lượng trong " + ds.Count + " đầu cuối nhánh, đầu trên vòng (giới hạn " + gioiHan + " vùng, " + VungMs / 1000 + " giây) — nghi vùng khác bất lợi hơn thì khoanh vùng tính bằng đa giác.");
-                daGiaiVung.AddRange(ra);
+                daGiaiVung.AddRange(ra); cbVung = raCb;
                 if (xep.Count == 0) return null;
                 int hc = xep[0]; foreach (int h in xep) if (NangHon(ra[h], ra[hc])) hc = h;
                 foreach (KetQuaMang r in ra.Values) LayQLonHon(ra[hc], r);
@@ -409,6 +418,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return !Hon(b.PB, a.PB, b.PBSp, a.PBSp + HOA_KQ) && VungTinh.KiemKhoangCach(m, a.DauHoatDong, dv.LMax).Count > VungTinh.KiemKhoangCach(m, b.DauHoatDong, dv.LMax).Count;
             }
 
+            // giải mạng cũng nặng hơn; không giải được mạng thì coi là hơn
+            static bool MangHon(KetQuaMang a, KetQuaMang b) { return double.IsNaN(a.PBMang) || double.IsNaN(b.PBMang) || Hon(a.PBMang, b.PBMang, a.PBSpMang, b.PBSpMang + HOA_KQ); }
+
             // nặng nhất trước, làm tròn để nhiễu số thực không xếp thay cho PB_sp
             static IEnumerable<KeyValuePair<int, KetQuaMang>> XepNang(IEnumerable<KeyValuePair<int, KetQuaMang>> v)
             {
@@ -436,7 +448,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     }, out bo);
                     if (r.Loi.Count > 0) { chon.LoiMang = r.Loi[0]; chon.PBMang = chon.QctMang = double.NaN; break; }
                     if (cacTu.Count == 1 || tu == chon.TuHong) chon.QctMang = r.Qct;
-                    if (!(r.PB <= chon.PBMang)) { chon.PBMang = r.PB; chon.TuMang = cacTu.Count == 1 || tu == chon.TuHong ? "" : Ten(tu); }      // PBMang ban đầu NaN
+                    if (!(r.PB <= chon.PBMang)) { chon.PBMang = r.PB; chon.PBSpMang = r.PBSp; chon.TuMang = cacTu.Count == 1 || tu == chon.TuHong ? "" : Ten(tu); }      // PBMang ban đầu NaN
                 }
                 rCStar = rc; if (chung && !tuAo) cStar = chon.TuHong;
             }
