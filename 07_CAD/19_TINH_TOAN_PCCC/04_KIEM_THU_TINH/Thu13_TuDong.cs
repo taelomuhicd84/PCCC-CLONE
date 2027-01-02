@@ -70,6 +70,22 @@ public class Thu13_TuDong
         k.Dung("  không có cột: chia đều 2.556 m²", d.Count == 4 && !theoCot && d.TrueForAll(x => Math.Abs(x.V.A - 2556) < 0.01));
         so = 0; VungTd nho = Vung("XƯỞNG", 60, 50);
         k.Dung("  đúng 3.000 m²: không chia", VungKhoiHk.Chia(nho, cot, ref so, out theoCot).Count == 1 && so == 0);
+        // HK3: tên "HẦM B1" sau khi chia thành "HẦM B1 K1" vẫn là gara (EI 60, đuôi G)
+        so = 0; VungTd ham = Vung("HẦM B1", 0, 0, 100, 50, -1); PhanLoaiHk.Xet(new List<VungTd> { ham }, Nha()); ham.Bat = true;
+        d = VungKhoiHk.Chia(ham, new List<double[]>(), ref so, out theoCot);
+        k.Chu("HK3 gara tên HẦM B1 chia vùng khói: vẫn nhận là gara", string.Join(" ", d.Select(x => x.Ten + "=" + PhanLoaiHk.Nhom(x.Ten)).ToArray()) + " " + string.Join(" ", TachHeHk.Tach(d, null).Select(h => h.Ten).ToArray()), "HẦM B1 K1=Gara HẦM B1 K2=Gara HK-H1-G-K1 HK-H1-G-K2");
+        // HK14: phòng xoay 30°, có lỗ; ranh chỉ nằm trong phòng, ngoài lỗ
+        Func<List<double[]>, double, List<double[]>> xoay = delegate(List<double[]> b, double gr) { double c = Math.Cos(gr), s = Math.Sin(gr); return b.ConvertAll(p => new double[] { p[0] * c - p[1] * s, p[0] * s + p[1] * c }); };
+        so = 0; VungTd lo = Vung("KHO", 100, 70); lo.V.Lo.Add(xoay(Hcn(40, 25, 20, 20), Math.PI / 6)); lo.V.Bien = xoay(lo.V.Bien, Math.PI / 6); lo.V.A = 6600;
+        d = VungKhoiHk.Chia(lo, new List<double[]>(), ref so, out theoCot);
+        Func<VungTd, double[], bool> giua = delegate(VungTd z, double[] c) { return Enumerable.Range(1, 9).All(i => DungTuyenHk.TrongVung(z.V, c[0] + (c[2] - c[0]) * i / 10, c[1] + (c[3] - c[1]) * i / 10)); };
+        k.Dung("HK14 phòng xoay 30°, có lỗ: đủ diện tích, mỗi vùng dưới 3.000 m², ranh không chạy qua lỗ", d.Count == 3 && Math.Abs(d.Sum(x => x.V.A) - 6600) < 0.05 && d.TrueForAll(x => x.V.A <= 3000) && d.SelectMany(x => x.DuongCat).Any() && d.SelectMany(x => x.DuongCat).All(c => giua(lo, c)) && !d.Exists(x => VungKhoiHk.Roi(x.V.Bien)), d.Count + " " + string.Join(" ", d.Select(x => x.V.A.ToString("0.0") + "/" + x.DuongCat.Count).ToArray()));
+        // Chữ U: cắt ngang hai cánh ra một vùng gồm hai mảng rời: diện tích vẫn đủ, máy biết mà nhắc
+        so = 0; VungTd u = Vung("KHO", 10, 10); u.V.Bien = new List<double[]> { new double[] { 0, 0 }, new double[] { 60, 0 }, new double[] { 60, 120 }, new double[] { 40, 120 }, new double[] { 40, 20 }, new double[] { 20, 20 }, new double[] { 20, 120 }, new double[] { 0, 120 } }; u.V.A = 5200;
+        List<double[]> cotU = new List<double[]>(); foreach (double x in new double[] { 5, 15, 45, 55 }) cotU.Add(new double[] { x, 55 });
+        d = VungKhoiHk.Chia(u, cotU, ref so, out theoCot);
+        k.Dung("  phòng chữ U: đủ diện tích, ranh nằm trong phòng", d.Count == 2 && Math.Abs(d.Sum(x => x.V.A) - 5200) < 0.05 && d.SelectMany(x => x.DuongCat).All(c => giua(u, c)), d.Count + " " + string.Join(" ", d.Select(x => x.V.A.ToString("0.0")).ToArray()));
+        k.Chu("  vùng khói gồm hai mảng rời thì nhận ra, chữ L, chữ nhật thì không", VungKhoiHk.Roi(new List<double[]> { new double[] { 0, 50 }, new double[] { 20, 50 }, new double[] { 40, 50 }, new double[] { 60, 50 }, new double[] { 60, 120 }, new double[] { 40, 120 }, new double[] { 40, 50 }, new double[] { 20, 50 }, new double[] { 20, 120 }, new double[] { 0, 120 } }) + " " + VungKhoiHk.Roi(u.V.Bien) + " " + VungKhoiHk.Roi(Hcn(0, 0, 9, 9)), "True False False");
         // Xưởng 2.556 m²: 600 m² một miệng ⇒ 5 miệng; gara cùng cỡ vẫn theo 5.000 m³/h; nhà sản xuất có phòng không tên ⇒ như xưởng
         Func<string, List<ThamSo>, int> mieng = delegate(string ten, List<ThamSo> nha)
         {
@@ -237,6 +253,11 @@ public class Thu13_TuDong
     static void UocNgoai(ThuKiem k)
     {
         Func<int, int, string> uoc = delegate(int tang, int so) { List<ThamSo> t = ThamSoHk.TaoMacDinh(); ThamSoHk.UocNgoai(t, Nha(), tang, so); return Hk.Chu(t, "HK_LX") + "/" + Hk.Chu(t, "HK_NCX") + "/" + Hk.Chu(t, "HK_RX"); };
+        // Quạt gắn tường ngoài: hình vẽ xả thẳng qua louver
+        List<ThamSo> tt = ThamSoHk.TaoMacDinh(); string ct = ThamSoHk.UocNgoai(tt, Nha(), 1, 2, true);
+        k.Dung("HK5 quạt ở tường ngoài: không ống đứng, co, van trong cột áp, có câu nói rõ", Hk.Chu(tt, "HK_LX") + Hk.Chu(tt, "HK_NCX") + Hk.Chu(tt, "HK_NVAN") == "000" && ct.Contains("xả thẳng qua louver"), ct);
+        ThamSoHk.UocNgoai(tt, Nha(), 1, 2); k.Chu("  thử lại chỗ trục đứng: số ước, van trở về", Hk.Chu(tt, "HK_LX") + "/" + Hk.Chu(tt, "HK_NCX") + "/" + Hk.Chu(tt, "HK_NVAN"), "9,2/2/1");
+        Go(tt, "HK_LX", "15"); Go(tt, "HK_NVAN", "2"); ThamSoHk.UocNgoai(tt, Nha(), 1, 2, true); k.Chu("  số người dùng gõ thì giữ", Hk.Chu(tt, "HK_LX") + "/" + Hk.Chu(tt, "HK_NVAN"), "15/2");
         // tầng 1 nhà 2 tầng: 2 x 3,6 + 2 = 9,2; tầng 2: 5,6; hầm 1: 3 x 3,6 + 2 = 12,8
         k.Chu("HK-TD ước ống ngoài mặt bằng: tầng 1, 2, hầm 1", uoc(1, 2) + " " + uoc(2, 2) + " " + uoc(-1, 2), "9,2/2/1 5,6/2/1 12,8/2/1");
         List<ThamSo> ts = ThamSoHk.TaoMacDinh(); Go(ts, "HK_LX", "15");
@@ -338,7 +359,7 @@ public class Thu13_TuDong
         k.Chu("  ống ngoặt ngay trước quạt: dời quạt tới chỗ ngoặt khi rẻ hơn và còn trong khúc ranh đó", co(27) + " " + co(22) + " " + co(35), "27.00;10.00 25.00;10.00 25.00;10.00");
         // Mảng tường đặc đã trừ ô cửa, cửa sổ, thang ngoài: chỉ đặt ở đó; số thứ ba là khoảng dời được (0 thì đứng yên giữa mảng tường), âm là mảng hẹp dưới 1 m; bốn số sau là hai đầu mảng
         v2.TuongNgoai.Add(new double[] { 28, 10, -0.4, 27.7, 10, 28.3, 10 });
-        k.Dung("  chỉ có mảng tường hẹp: vẫn hơn giữa khúc ranh, không dời theo chỗ ngoặt, nhắc soát phía trên", co(27.9) == "28.00;10.00" && cach.Contains("Pa. Ống xả đi ngoài tường này: tự soát cửa sổ"), cach);
+        k.Dung("  chỉ có mảng tường hẹp: vẫn hơn giữa khúc ranh, không dời theo chỗ ngoặt, nhắc soát phía trên", co(27.9) == "28.00;10.00" && cach.Contains("Pa. Ống xả ra ở tường này: tự soát ban công"), cach);
         k.Chu("  bề rộng tường đều hai bên quạt: giữa mảng 0,6 m, lệch 0,2 m, ngoài mảng, tường đối diện", string.Join(" ", new double[][] { new double[] { 28, 10 }, new double[] { 28.2, 10 }, new double[] { 28.4, 10 }, new double[] { 28, 12 } }.Select(p => ChonQuatHk.Mang(he, p) == null ? "0" : ChonQuatHk.RongTuong(ChonQuatHk.Mang(he, p), p).ToString("0"))), "600 200 0 0");
         k.Chu("  kéo quạt lệch khỏi mặt tường: 0,1 và 0,3 m vẫn tính như ở tường, 0,6 m thì thôi", string.Join(" ", new double[] { 9.9, 10.3, 10.6 }.Select(oy => (ChonQuatHk.Mang(he, new double[] { 28.1, oy }) == null ? 0 : ChonQuatHk.RongTuong(ChonQuatHk.Mang(he, new double[] { 28.1, oy }), new double[] { 28.1, oy })).ToString("0"))), "400 400 0");
         HeTd haiTuong = new HeTd(); VungTd v3 = Vung("HÀNH LANG", 0, 0, 30, 2, 1); haiTuong.Vung.Add(v3);
@@ -362,6 +383,28 @@ public class Thu13_TuDong
         foreach (VungTd x in nguoc.Vung) { x.V.Bien.Reverse(); x.V.Bien.Add(x.V.Bien[0]); x.V.Bien.RemoveAt(0); }
         k.Chu("  không theo thứ tự vẽ", Diem(ChonQuatHk.Chon(nguoc, khong, deu, out cach)), mong);
         k.Chu("  hai trục cách đều", Diem(ChonQuatHk.Chon(he, new List<double[]> { new double[] { 20, -3 }, new double[] { 10, -3 } }, deu, out cach)) + " " + Diem(ChonQuatHk.Chon(he, new List<double[]> { new double[] { 10, -3 }, new double[] { 20, -3 } }, deu, out cach)), "10.00;-3.00 10.00;-3.00");
+
+        // D.9 d: phòng 40 x 10, tường nam đặc suốt, cửa sổ ở x = 18..20; tuyến rẻ nhất ở giữa x = 20
+        VungTd xuong = Vung("XƯỞNG", 0, 0, 40, 10, 1); xuong.GiapNgoai = true;
+        for (int i = 0; i < 5; i++) xuong.TuongNgoai.Add(new double[] { 4 + 8 * i, 0, 7, 0, 0, 40, 0 });
+        HeTd hx = new HeTd { Vung = { xuong } }; double[] pCuoi = null;
+        Func<double[], double> g20 = delegate(double[] p) { pCuoi = p; return 100 + Math.Abs(p[0] - 20); };
+        Func<double[]> ong20 = delegate { return new double[] { 2000, 30 + Math.Abs(pCuoi[0] - 20) }; };
+        Func<double[][], double[]> xa = delegate(double[][] cua) { return ChonQuatHk.Chon(hx, khong, g20, out cach, null, cua.ToList(), ong20); };
+        double[] s1 = { 18, 0, 20, 0, 0, -1 }, qx = xa(new double[][] { s1 }), mg = { 0, 0, 40, 0 };
+        k.Dung("HK4 D.9 d: cửa xả rộng 2 m dời tới chỗ mép cách mép cửa sổ từ 5 m, chỗ rẻ nhất", (qx[0] - 1 - 20 >= 5 || 18 - qx[0] - 1 >= 5) && Math.Abs(qx[0] - 20) <= 10 && cach.Contains("né ô cửa, cửa sổ"), Diem(qx) + cach);
+        k.Dung("  câu đối chiếu: có số đo, đạt, nói rõ chưa kiểm phương đứng và cao 2 m", ChonQuatHk.CauXa(hx, qx, 2000, 9, new List<double[]> { s1 }).Contains("đạt mức từ 5 m") && ChonQuatHk.CauXa(hx, qx, 2000, 9, new List<double[]> { s1 }).Contains("chưa kiểm phương đứng") && ChonQuatHk.CauXa(hx, qx, 2000, 9, new List<double[]> { s1 }).Contains("hơn 2 m"));
+        double[][] day = Enumerable.Range(0, 5).Select(i => new double[] { 2 + 8 * i, 0, 4 + 8 * i, 0, 0, -1 }).ToArray(); // cửa sổ 2 m, hở 6 m
+        qx = xa(day); string cx = ChonQuatHk.CauXa(hx, qx, 2000, 9.26, day.ToList());
+        k.Dung("  không chỗ nào đủ 5 m: lấy chỗ xa cửa nhất, giữa hai cửa sổ", Math.Abs(ChonQuatHk.CachCua(hx, mg, qx, 2000, day.ToList()) - 2) < 0.13 && !cach.Contains("né ô cửa"), Diem(qx) + cach);
+        k.Dung("  cảnh báo khoảng cách thật, vận tốc, hai lối ra", cx.StartsWith("KHÔNG ĐẠT QCVN 06, D.9 d") && cx.Contains("m, phải từ 5 m") && cx.Contains("20 m/s, đang khoảng 9,3 m/s") && cx.Contains("lên quá mái") && cx.Contains("quạt gắn mái"), cx);
+        k.Dung("  xả từ 20 m/s thì được gần hơn", ChonQuatHk.CauXa(hx, qx, 2000, 20, day.ToList()).Contains("được đặt gần hơn"));
+        xa(new double[][] { new double[] { 1, 0, 37, 0, 0, -1 } });
+        k.Dung("  chỗ xa cửa mà ống dài quá 1,5 lần: không lấy", Enumerable.Range(0, 1).All(i => { double[] z = ChonQuatHk.Chon(hx, khong, g20, out cach, null, new List<double[]> { new double[] { 10, 0, 30, 0, 0, -1 } }, delegate { return new double[] { 2000, 10 + 2 * Math.Abs(pCuoi[0] - 20) }; }); return Math.Abs(z[0] - 20) <= 2.6; }), cach);
+        Func<double[], string> cc = c => { double z = ChonQuatHk.CachCua(hx, mg, new double[] { 20, 0 }, 2000, new List<double[]> { c }); return double.IsInfinity(z) ? "bỏ" : SoVn.Inv(z, 2); };
+        k.Chu("  cửa sổ mặt sau nhà bỏ qua; tường hồi vuông góc, nhà chữ U đối diện thì tính", cc(new double[] { 19, 10, 21, 10, 0, 1 }) + " " + cc(new double[] { 24, -4, 24, -2, 1, 0 }) + " " + cc(new double[] { 19, -3, 21, -3, 0, 1 }), "bỏ 3.61 3.00");
+        // Hai hệ một trục: véc tơ dọc ranh để đặt ống thứ hai cạnh ống thứ nhất
+        k.Chu("HK8 hướng đặt ống cạnh trục đã dùng: dọc theo ranh vùng", Diem(ChonQuatHk.DocRanh(hx, new double[] { 20, -3 }).Select(x => Math.Abs(x)).ToArray()) + " " + Diem(ChonQuatHk.DocRanh(hx, new double[] { 43, 5 }).Select(x => Math.Abs(x)).ToArray()), "1.00;0.00 0.00;1.00");
 
         // 60 cạnh ngắn quanh vòng tròn: thử không quá 12 chỗ, cách nhau từ 3 m
         VungTd tron = Vung("KARAOKE", 1, 1); tron.V.Bien.Clear();

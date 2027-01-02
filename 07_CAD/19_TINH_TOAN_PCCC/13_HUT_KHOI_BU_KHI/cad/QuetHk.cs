@@ -455,6 +455,7 @@ namespace TKPCCC
                             n.X += doc * Math.Cos(n.Goc) - ngang * Math.Sin(n.Goc);
                             n.Y += doc * Math.Sin(n.Goc) + ngang * Math.Cos(n.Goc);
                         }
+                        double lech; if (double.TryParse(TT_HkXd(xd, "lech"), NumberStyles.Float, CultureInfo.InvariantCulture, out lech)) n.Goc += lech;
                         string doan = TT_HkXd(xd, "nut"), kh = TT_HkXd(xd, "khuc");
                         if (kh != "") khuc.Add(new KeyValuePair<string, NhanHk>(kh + "|" + doan, n));
                         if (tay) tho.Nhan.Add(n);

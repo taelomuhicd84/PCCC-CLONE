@@ -456,9 +456,28 @@ namespace TKPCCC.TinhToan.HutKhoi
                 return khuc;
             }
 
+            /// Nhánh chỉ có một miệng, ngắn dưới 1 m: miệng vốn nằm gọn trong bề rộng ống kia. Đưa miệng vào tim ống, bỏ nhánh.
+            void BoNhanhCut()
+            {
+                int xaO = (int)Math.Round(GAN_MIENG / o);
+                foreach (int[] g in mieng)
+                {
+                    Manh m = manh[manhO[g[0]] - 1]; bool[] khuc = Khuc(); int c = g[0];
+                    if (m.O.Length > 1 || Enumerable.Range(0, n).Any(i => cha[i] == g[0])) continue;
+                    int k = 0;
+                    for (; k < xaO && cha[c] >= 0 && (c == g[0] || !khuc[c]); k++) c = cha[c];
+                    int x = Math.Abs(c % nx - oQuat % nx), y = Math.Abs(c / nx - oQuat / nx);
+                    if (k == xaO || !khuc[c] || vungO[c] != g[1] || Math.Sqrt((double)x * x + (double)y * y) * o < XA_MIENG_QUAT || mieng.Exists(t => t != g && Math.Max(Math.Abs(t[0] % nx - c % nx), Math.Abs(t[0] / nx - c / nx)) < xaO)) continue;
+                    for (int i = g[0], j; i != c; i = j) { j = cha[i]; cha[i] = -2; manhO[i] = 0; }
+                    if (manhO[c] == 0) { m.O = new int[] { c }; manh.Add(m); manhO[c] = manh.Count; }
+                    g[0] = c;
+                }
+            }
+
             /// Miệng sát co, tê, quạt thì dời dọc trục tới chỗ gần nhất cách 1 m; không có chỗ thì để nguyên.
             void DoiMieng()
             {
+                BoNhanhCut();
                 bool[] khuc = Khuc();
                 khuc[oQuat] = true;
                 int xaO = (int)Math.Round(GAN_MIENG / o);

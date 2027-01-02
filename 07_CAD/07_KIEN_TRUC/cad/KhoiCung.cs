@@ -75,6 +75,7 @@ namespace TKPCCC
             public List<List<List<Point2d>>> HatchBo = new List<List<List<Point2d>>>(); // đảo hatch không phải dải tường, cột: HatchOmCot xét lại khi đã đọc đủ cột
             public List<List<Point2d>> CuaThat = new List<List<Point2d>>();     // cửa sổ thật mỏng dưới 0,2 m trong block có thuộc tính (dải như DaiCuaSo): là ranh kính, đầu tường không bắc cầu tới nó hay xuyên qua nó (DungCau)
             public List<KeyValuePair<KhoiRan, List<Point2d[]>>> NetThe = new List<KeyValuePair<KhoiRan, List<Point2d[]>>>(); // block có thuộc tính, dáng cửa sổ (DaiCuaSo): dải + nét; cửa sổ thật mới cho ghép tường (ThemTuong2Net), thẻ phòng thì chỉ cho RanhKinh, DungCau soi
+            public List<List<Point2d>> KinhTho = new List<List<Point2d>>();   // mọi dải block dáng cửa sổ trước khi RanhKinh lọc làm ranh: khung dày 0,2 m một nét giữa vẫn là cửa sổ với bài tìm chỗ xả khói
             public List<List<Point2d>> Kinh = new List<List<Point2d>>();      // tấm kính có đố khung ThemTuong2Net không nhận là tường (4 đỉnh, tới mép ngoài của đố); sau RanhKinh: dải đang là ranh
             public List<double[]> Dai8c = new List<double[]>();               // dải đầu khối 8c [x0, y0, x1, y1, ux, uy] (u: bề rộng dải, CatVongHanhLang)
             public List<List<Point2d>> VongGoc = new List<List<Point2d>>();   // mặt vòng (MatGoc) đã sinh đường cắt / dải 8c: MatTrongKhungCo (review 3 K6)
@@ -2730,6 +2731,7 @@ namespace TKPCCC
             // đầu ab nối thẳng vào ô cửa đi thì không gối: lấn qua bản lề thì DoanCua không thấy má để kéo đường cửa tới
             Func<Point2d, Point2d, Vector2d, Vector2d> keo = (a, b, u) => n.DuongCua.Any(s => s.Any(z => CachDoan(new[] { a, b }, z) <= khung) && s.Max(z => (z - a).DotProduct(u)) >= 0.9 * s[0].GetDistanceTo(s[1])) ? new Vector2d() : u * goi;
             List<List<Point2d>> cau = n.Cau.ToList(), kinh = n.Kinh;
+            n.KinhTho = kinh;
             n.Kinh = new List<List<Point2d>>(); // từ đây là dải đã nhận làm ranh
             foreach (List<Point2d> k in kinh)
             {

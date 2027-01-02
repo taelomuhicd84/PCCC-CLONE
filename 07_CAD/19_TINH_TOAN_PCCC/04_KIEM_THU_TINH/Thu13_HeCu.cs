@@ -53,6 +53,10 @@ public class Thu13_HeCu
         k.Chu("  chạy lại: giữ tên", Ra(new[] { He(P1, 1), He(P2, 2) }, Cu(P1, 1), Cu(P2, 2)), P1 + " " + P2 + " |  | ");
         HeTd[] khoi = { He("HK-T1-K-K1", 1), He("HK-T1-K-K2", 1, 20) };
         k.Chu("  phòng chia vùng khói, chạy lại: mỗi vùng khói giữ đúng hệ của nó", Ra(khoi, Cu("HK-T1-K-K2", 1, true, true, 0, 20), Cu("HK-T1-K-K1", 1)) + HeCuHk.LaMay("HK-T1-P-K2-2"), "HK-T1-K-K1 HK-T1-K-K2 |  | True");
+        HeTd sau = He("HK-T1-K-K1", 1, 20), sau2 = He("HK-T1-K-K2", 1, 40); sau.Vung[0].Khoi = 1; sau.Vung[0].Ten = "KHO K1"; sau2.Vung[0].Khoi = 2; sau2.Vung[0].Ten = "KHO K2";
+        k.Chu("HK11 tắt phòng đầu, phòng sau đánh số lại từ K1: hệ cũ giữ số nào thì vùng khói mang số đó", Ra(new[] { sau, sau2 }, Cu("HK-T1-K-K3", 1, true, true, 0, 20), Cu("HK-T1-K-K4", 1, true, true, 0, 40)) + " " + sau.Vung[0].Khoi + sau2.Vung[0].Khoi + " " + sau.Vung[0].Ten + " " + sau2.Vung[0].Ten + " " + Hk.Chu(sau.Vung[0].V.Ts, "HK_VTEN"), "HK-T1-K-K3 HK-T1-K-K4 |  |  34 KHO K3 KHO K4 KHO K3");
+        HeTd moi = He("HK-T1-K-K1", 1), cu1 = He("HK-T1-K-K2", 1, 20); moi.Vung[0].Khoi = 1; cu1.Vung[0].Khoi = 2; moi.Vung[0].Ten = cu1.Vung[0].Ten = "KHO";
+        k.Chu("  số K mới trùng số hệ cũ đang giữ: lấy số kế", Ra(new[] { moi, cu1 }, Cu("HK-T1-K-K1", 1, true, true, 0, 20)) + " " + moi.Vung[0].Khoi + cu1.Vung[0].Khoi, "HK-T1-K-K2 HK-T1-K-K1 |  |  21");
         k.Chu("  copy mặt bằng, quét một bản: bản trong cửa sổ đổi tên, bản kia không đụng", Ra(new[] { He(P1, 1) }, Cu(P1, 1), Cu(P1, NG)), P1 + "-2 | " + P1 + "@1>" + P1 + "-2 | ");
         k.Chu("  quét lại bản đã đổi tên: dùng đúng tên đó", Ra(new[] { He(P1, 1) }, Cu(P1 + "-2", 1), Cu(P1, NG)), P1 + "-2 |  | ");
         k.Chu("  quét trùm cả gốc lẫn bản sao: hai hệ", Ra(new[] { He(P1, 1), He("HK-T1.2-P", 2) }, Cu(P1, 1), Cu(P1, 2)), P1 + " HK-T1.2-P | " + P1 + "@2>HK-T1.2-P | ");

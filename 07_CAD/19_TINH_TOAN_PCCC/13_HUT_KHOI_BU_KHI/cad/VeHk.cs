@@ -235,6 +235,8 @@ namespace TKPCCC
                     dau["co"] = Hk.VietCo(n.Rong, n.Cao);
                     double dx = (n.X + ch.X) / 2 - c.U, dy = (n.Y + ch.Y) / 2 - c.V, cs = Math.Cos(c.Goc), sn = Math.Sin(c.Goc);
                     dau["tim"] = SoVn.Inv(dx * cs + dy * sn, 3) + ";" + SoVn.Inv(dy * cs - dx * sn, 3); // từ chữ tới giữa đoạn ống, theo hướng chữ, m: chữ nằm xa tim (tỉ lệ in nhỏ) vẫn biết của đoạn nào
+                    double lech = Math.Atan2(ch.Y - n.Y, ch.X - n.X) - c.Goc;
+                    if (Math.Abs(Math.Sin(lech)) > 0.035) dau["lech"] = SoVn.Inv(lech, 4); // nhãn dẫn ra ngoài nằm ngang, không theo ống: rad, từ chữ tới đoạn ống
                     dau["nut"] = doan.ToString(); dau["khuc"] = lap[i][1].ToString();
                     if (n.CoTay) dau["tay"] = "1";
                 }
@@ -254,6 +256,7 @@ namespace TKPCCC
                         Point3d a = TT_HkRa(k[i][0], k[i][1], m), b = TT_HkRa(k[i + 1][0], k[i + 1][1], m), q = TT_HkRa(k[k.Count - 1][0], k[k.Count - 1][1], m);
                         AlignedDimension d = KtDocXuoi(new AlignedDimension(a, b, q, "", DamBaoKieuKt(db, tr)));
                         d.Dimscale = TT_HkCaoChu() / m / 2.5;
+                        d.Dimlfac = 1000 * m;                           // bản vẽ mét: kiểu kích thước không có số lẻ, in mm như bản vẽ mm
                         TT_HkThem(db, tr, d, Hk.LOP_NHAN, TT_HkDau("hkphu", ten));
                         d.RecomputeDimensionBlock(true);                // chưa có khối thì không đo được khung: chữ đặt sau sẽ đè lên kích thước
                     }

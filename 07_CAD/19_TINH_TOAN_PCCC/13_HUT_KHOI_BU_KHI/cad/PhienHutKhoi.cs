@@ -292,7 +292,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         {
             if (TuyenHeKhac() && HeKhac() == "") LuuY.RemoveAll(s => !s.Contains(CauChuyen(HeVung))); // câu của lệnh chạy dưới tên hệ kia; trừ câu báo hệ này vừa mất nét, miệng
             LuuY.RemoveAll(s => s.Contains(" miệng đã gõ") && !Vung.Exists(v => s.Contains(" hơn " + (int)Hk.So(v.Ts, "HK_VN") + " miệng đã gõ")));
-            LuuY.RemoveAll(s => s.StartsWith(ThamSoHk.CAU_UOC, StringComparison.Ordinal) && Hk.Tim(Ts, "HK_LX").Nguon == NguonSo.Nhap
+            LuuY.RemoveAll(s => s.StartsWith(ThamSoHk.CAU_UOC, StringComparison.Ordinal) && Hk.Tim(Ts, "HK_LX").Nguon == NguonSo.Nhap || s == ThamSoHk.CAU_LOUVER && Hk.Tim(Ts, "HK_DPL").Nguon == NguonSo.Nhap
                 || s.Contains(CUA_RA) && Vung.Exists(v => Hk.Tim(v.Ts, "HK_VB").Nguon == NguonSo.Nhap && (s.StartsWith(v.Ten() + ": ", StringComparison.Ordinal)
                     || s.StartsWith(Hk.Tim(v.Ts, "HK_VTEN").GiaTriMacDinh + ": ", StringComparison.Ordinal)))); // tên lúc máy viết câu: người dùng có thể đã sửa ô Tên vùng
         }

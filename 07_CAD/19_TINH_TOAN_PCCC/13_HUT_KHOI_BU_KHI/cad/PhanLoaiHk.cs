@@ -38,7 +38,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             T(NhomHk.ThuVien, "THU VIEN|PHONG DOC|TRIEN LAM|BAO TANG", ""),
             T(NhomHk.ThayDo, "THAY DO|GUI DO|LOCKER", ""),
             T(NhomHk.NgoaiD2, "VAN PHONG|LAM VIEC|GIAM DOC|PHONG NGU|CAN HO|BEP|KY THUAT|PHONG DIEN|BOM|MAY PHAT|PHONG TRUC", "công năng này không có trong D.2"),
-            T(NhomHk.Gara, @"TANG HAM|^HAM( B?\d+)?$", "tên phòng chỉ ghi tầng hầm: có phải chỗ để xe không") };
+            T(NhomHk.Gara, @"TANG HAM|^HAM( B?\d+)?( K\d+)?$", "tên phòng chỉ ghi tầng hầm: có phải chỗ để xe không") };
         static readonly Regex CHAY_LONG = new Regex(@"\b(XANG|DAU|GAS|SON|HOA CHAT)\b"), SANH_THANG = new Regex(@"\bTHANG\b"), HL_BEN = new Regex(@"\bHANH LANG BEN\b(?! (TRAI|PHAI|TRONG|CANH))");
         /// Chữ gõ bằng font TCVN3 (.VnTime): ký tự Latin-1 mà Unicode tiếng Việt và VNI không dùng. Chừa ² ³ ° ± · º « ».
         public static readonly Regex TCVN3 = new Regex("[\u00A1-\u00AA\u00AC-\u00AF\u00B5\u00B6\u00B8\u00B9\u00BC-\u00BF\u00C7\u00DF\u00E7\u00FE]");

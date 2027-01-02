@@ -250,10 +250,10 @@ namespace TKPCCC.TinhToan.HutKhoi
             {
                 int x = duong[k];
                 dong[x] = ds.Count;
-                tam = x == 0 && Hk.Tam(kq.Ts, "HK_LX");
                 double l = x == 0 ? Hk.Tron2(So(kq, "HK_LX")) : nut[x].L;
+                tam = x == 0 && l > 0 && Hk.Tam(kq.Ts, "HK_LX");
                 d = Them(ds, LoaiDong.Ong, (x == 0 ? "Ống xả, đoạn " : "Ống thẳng, đoạn ") + t.Doan(x),
-                    x > 0 ? "Theo CT 19" + (nut[x].CoTay ? ", cỡ sửa tay" : "") : tam ? "TẠM " + V(l) + " m, chờ số thật" : NHAP, tam, 1);
+                    x > 0 ? "Theo CT 19" + (nut[x].CoTay ? ", cỡ sửa tay" : "") : tam ? "TẠM " + V(l) + " m, chờ số thật" : Hk.Tam(kq.Ts, "HK_LX") ? "Xả thẳng qua tường, không có ống ngoài mặt bằng" : NHAP, tam, 1);
                 d.Rong = nut[x].Rong; d.Cao = nut[x].Cao; d.L = l; d.Q = u.Q[x]; d.Nham = So(kq, "HK_NHAM");
             }
 
@@ -382,9 +382,10 @@ namespace TKPCCC.TinhToan.HutKhoi
                 SoVn.Viet(q * soMieng, 1) + " / " + soMieng, SoVn.Viet(q, 1), "m³/h", QU);
 
             DongCotAp o = kq.Dong.FindLast(delegate(DongCotAp d) { return d.Loai == LoaiDong.Ong; });   // đoạn ngay sau miệng bất lợi
+            double qn = QTheoNac(kq.Tuyen)[u.Nut];
             if (!dau.CoTay && Hk.Chu(kq.Ts, "HK_CO").Length == 0)
-                so.ThemBuoc(N, "Cỡ ống, đoạn " + kq.Tuyen.Doan(u.Nut), "rộng ≥ Q / (3.600·V·cao)", "V: vận tốc lớn nhất trong ống, m/s; làm tròn lên 50 mm, cạnh nhỏ nhất 200 mm, không nhỏ hơn cỡ đoạn đổ vào",
-                    SoVn.Viet(dau.Q, 1) + " / (3.600·" + V(So(kq, "HK_V")) + "·" + V(o.Cao / 1000.0) + ") = " + SoVn.Viet(dau.Q / (3600 * So(kq, "HK_V") * o.Cao / 1000) * 1000, 0) + " mm", Hk.VietCo(o.Rong, o.Cao), "mm", QU);
+                so.ThemBuoc(N, "Cỡ ống, đoạn " + kq.Tuyen.Doan(u.Nut), "rộng ≥ Q nấc / (3.600·V·cao) và rộng ≥ " + V(DET_MIN) + "·cao", "Q nấc: " + MIENG_MOT_NAC + " miệng liền nhau chung một cỡ, lấy lưu lượng lớn nhất trong nấc; V: vận tốc lớn nhất trong ống, m/s; làm tròn lên 50 mm, cạnh nhỏ nhất 200 mm, không nhỏ hơn cỡ đoạn đổ vào",
+                    SoVn.Viet(qn, 1) + " / (3.600·" + V(So(kq, "HK_V")) + "·" + V(o.Cao / 1000.0) + ") = " + SoVn.Viet(qn / (3600 * So(kq, "HK_V") * o.Cao / 1000) * 1000, 0) + " mm; " + V(DET_MIN) + "·" + o.Cao + " = " + V(DET_MIN * o.Cao) + " mm", Hk.VietCo(o.Rong, o.Cao), "mm", QU);
             so.ThemBuoc(N, "Vận tốc, đoạn " + kq.Tuyen.Doan(u.Nut), "V = Q / (3.600·A)", "A: tiết diện ống, m²", SoVn.Viet(o.Q, 1) + " / (3.600·" + SoVn.VietGon(o.A * 1e-6, 4) + ")", SoVn.Viet(o.V, 3), "m/s", MAU);
             so.ThemBuoc(N, "Đường kính tương đương, số Reynolds", "Dh = 4A / P; Re = 66,4·Dh·V", "A: mm²; P: chu vi trong, mm", "4·" + V(o.A) + " / " + V(o.P) + "; 66,4·" + V(o.Dh) + "·" + SoVn.Viet(o.V, 3),
                 "Dh = " + SoVn.Viet(o.Dh, 1) + " mm; Re = " + SoVn.Viet(o.Re, 0), "", MAU);

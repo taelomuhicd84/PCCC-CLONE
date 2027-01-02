@@ -81,21 +81,26 @@ namespace TKPCCC.TinhToan.HutKhoi
         }
 
         internal const string CAU_UOC = "Ống ngoài mặt bằng máy ước ";  // PhienHutKhoi.Tinh bỏ câu này khi người dùng đã gõ HK_LX
-        /// Ước phần ống ngoài mặt bằng của hệ ở một tầng: từ sàn tầng đó lên mái + 2 m, 2 co cong. Ô đã gõ thì giữ. Trả câu để in, "" khi người dùng đã gõ chiều dài.
-        public static string UocNgoai(List<ThamSo> ts, List<ThamSo> congTrinh, int tang, int soTang)
+        internal const string CAU_LOUVER = "Chưa có tổn thất của louver, lưới côn trùng ở cửa xả: lấy theo catalogue rồi gõ ô Tổn thất louver, tiêu âm."; // bỏ khi người dùng đã gõ HK_DPL
+        /// Ước phần ống ngoài mặt bằng của hệ ở một tầng: từ sàn tầng đó lên mái + 2 m, 2 co cong; tuong (quạt gắn tường ngoài, xả qua louver): không ống đứng, không co, không van như hình vẽ. Ô đã gõ thì giữ. Trả câu để in, "" khi người dùng đã gõ chiều dài.
+        public static string UocNgoai(List<ThamSo> ts, List<ThamSo> congTrinh, int tang, int soTang, bool tuong = false)
         {
             const double RA_MAI = 2;                                    // m, quy ước plugin
             const string MAY = "Máy ước theo số tầng, không có trên mặt bằng. ";
             double cao = Hk.So(congTrinh, "HK_NT_CAO");
             int so = Math.Max(1, tang > 0 ? soTang - tang + 1 : soTang - tang);    // hầm: tang âm
-            string dai = V(so * cao + RA_MAI);
-            foreach (string[] o in new string[][] { new string[] { "HK_LX", dai }, new string[] { "HK_NCX", "2" }, new string[] { "HK_RX", "1" } })
+            string dai = tuong ? "0" : V(so * cao + RA_MAI);
+            foreach (string[] o in new string[][] { new string[] { "HK_LX", dai }, new string[] { "HK_NCX", tuong ? "0" : "2" }, new string[] { "HK_RX", "1" } })
             {
                 ThamSo t = Hk.Tim(ts, o[0]);
-                t.GiaTriMacDinh = o[1]; t.CanCu = QU; t.GhiChu = MAY + CHO;
+                t.GiaTriMacDinh = o[1]; t.CanCu = QU; t.GhiChu = (tuong ? "Quạt gắn tường ngoài, xả thẳng qua louver. " : MAY) + CHO;
                 if (t.Nguon != NguonSo.Nhap) t.GiaTri = o[1];
             }
-            return Hk.Tim(ts, "HK_LX").Nguon == NguonSo.Nhap ? "" : CAU_UOC + dai + " m (" + so + " tầng x " + V(cao) + " m + " + V(RA_MAI) + " m): gõ đè theo mặt cắt, soát cả ô Số co 90° ở phần đó. " + PhienHutKhoi.CAU_EI_XA;
+            ThamSo van = Hk.Tim(ts, "HK_NVAN");
+            van.GiaTriMacDinh = tuong ? "0" : "1"; if (van.Nguon != NguonSo.Nhap) van.GiaTri = van.GiaTriMacDinh;
+            if (Hk.Tim(ts, "HK_LX").Nguon == NguonSo.Nhap) return "";
+            if (tuong) return CAU_UOC + "0 m: quạt gắn tường ngoài, xả thẳng qua louver như hình vẽ nên cột áp không tính ống đứng, co, van chặn lửa. Đưa ống lên mái thì gõ ba ô Chiều dài không có trên mặt bằng, Số co 90° ở phần đó, Số van chặn lửa.";
+            return CAU_UOC + dai + " m (" + so + " tầng x " + V(cao) + " m + " + V(RA_MAI) + " m): gõ đè theo mặt cắt, soát cả ô Số co 90° ở phần đó. " + PhienHutKhoi.CAU_EI_XA;
         }
 
         static void BanKinh(ThamSo r)

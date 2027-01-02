@@ -80,13 +80,38 @@ namespace TKPCCC.TinhToan.HutKhoi
                 double det = ds.Max(x => x.Det());
                 if (det >= diem - 1e-6) continue;
                 diem = det; tot = ds;
-                for (int i = 0, j = nho.V[0].Count - 1; i < nho.V[0].Count; j = i++)
+                // Ranh chỉ vẽ phần nằm trong phòng, ngoài lỗ: giao điểm của đường cắt với mọi cạnh, lấy từng cặp
+                List<double> gd = new List<double>();
+                foreach (List<double[]> b in m.V)
+                    for (int i = 0, j = b.Count - 1; i < b.Count; j = i++)
+                        if (b[i][d] > cat != b[j][d] > cat) gd.Add(b[i][1 - d] + (cat - b[i][d]) * (b[j][1 - d] - b[i][1 - d]) / (b[j][d] - b[i][d]));
+                gd.Sort();
+                for (int i = 0; i + 1 < gd.Count; i += 2)
                 {
-                    double[] p = nho.V[0][j], q = nho.V[0][i];
-                    if (Math.Abs(p[d] - cat) < 1e-6 && Math.Abs(q[d] - cat) < 1e-6 && Math.Abs(p[1 - d] - q[1 - d]) > 0.01) ds[0].Duong.Add(new double[] { p[0], p[1], q[0], q[1] });
+                    if (gd[i + 1] - gd[i] <= 0.01) continue;
+                    double[] c = new double[4]; c[d] = c[d + 2] = cat; c[1 - d] = gd[i]; c[3 - d] = gd[i + 1];
+                    ds[0].Duong.Add(c);
                 }
             }
             return tot ?? new List<Mieng> { m };
+        }
+
+        /// Hai mảng rời dính nhau bằng cạnh trùng (Xen cắt ngang hai cánh của phòng lõm): có hai cạnh ngược chiều nằm chồng lên nhau.
+        public static bool Roi(List<double[]> b)
+        {
+            for (int i = 0; i < b.Count; i++)
+            {
+                double[] p = b[i], q = b[(i + 1) % b.Count]; double l = DungTuyenHk.Cach(p[0], p[1], q[0], q[1]);
+                if (l < 0.01) continue;
+                double ux = (q[0] - p[0]) / l, uy = (q[1] - p[1]) / l;
+                for (int j = i + 1; j < b.Count; j++)
+                {
+                    double[] r = b[j], s = b[(j + 1) % b.Count];
+                    double ra = (r[0] - p[0]) * ux + (r[1] - p[1]) * uy, sa = (s[0] - p[0]) * ux + (s[1] - p[1]) * uy;
+                    if (ra - sa > 0.01 && Math.Min(ra, l) - Math.Max(sa, 0) > 0.01 && Math.Abs((r[1] - p[1]) * ux - (r[0] - p[0]) * uy) < 1e-4 && Math.Abs((s[1] - p[1]) * ux - (s[0] - p[0]) * uy) < 1e-4) return true;
+                }
+            }
+            return false;
         }
 
         /// Cắt đa giác bằng đường toạ độ d = x. shortcut: phòng lõm cắt ngang hai cánh thì hai phần dính nhau bằng cạnh trùng, diện tích vẫn đúng; cần tách rời thì thay phép cắt đa giác.

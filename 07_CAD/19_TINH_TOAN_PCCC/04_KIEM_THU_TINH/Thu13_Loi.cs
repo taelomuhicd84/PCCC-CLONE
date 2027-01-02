@@ -311,6 +311,9 @@ public class Thu13_Loi
         string so = "";
         foreach (NutHk n in kq.Tuyen.Nut) so += n.So + (n.BatLoi ? "x " : " ");
         k.Chu("HK-HAM số nút", so + kq.Tuyen.SoXa, "6x 5x 4x 3x 2x 1x 7");
+        KqHk kc = Ham(2000); foreach (NutHk n in kc.Tuyen.Nut) n.CoTay = false; Dat(kc.Ts, "HK_CO", ""); CotApHk.Tinh(kc);
+        BuocTinh bc = kc.So.Buoc.Find(delegate(BuocTinh b) { return b.Ten.StartsWith("Cỡ ống, đoạn", StringComparison.Ordinal); });
+        k.Dung("HK13 bước Cỡ ống nêu đủ luật: lưu lượng của nấc, rộng không nhỏ hơn 2 lần cao", bc != null && bc.CongThuc.Contains("Q nấc") && bc.CongThuc.Contains("2·cao") && bc.KyHieu.Contains("chung một cỡ") && bc.ThaySo.Contains("; 2·"), bc == null ? "null" : bc.ThaySo + " | " + bc.KetQua);
         k.Dung("HK-HAM có đủ bước tính, không lộ mã ô", kq.So.Buoc.Count >= 10 && kq.So.Buoc.TrueForAll(delegate(BuocTinh b) { return !(b.Ten + b.CongThuc + b.KyHieu + b.ThaySo + b.CanCu).Contains("HK_"); }));
     }
 

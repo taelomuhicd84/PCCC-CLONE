@@ -15,6 +15,8 @@
 // HKCOPY, HKBOTEN, HKTHEM (sửa mặt bằng của HKTD), HKDUNG / HKTHOI (lượt tự động dừng như Esc ở hệ HK-T2-HL / thôi), HKGO, HKGOTEN, HKGOKHO (gõ Chiều dài ống ngoài, Tên vùng của hệ đang mở), HKTENTD, HKMOTD (gõ Tên hệ thành HK-T2-HL; chọn HK-T1-P ở hộp chọn hệ), HKRANH, HKQUATXA (kéo ranh vùng, kéo quạt), HKQUATT3<mm>, HKQUATT3X<mm> (kéo quạt hệ HK-T3-HL lên, sang phải chừng đó), HKQUEN (quên hệ nào do lượt tự động vẽ, như mở lại AutoCAD), KIEMHE (đếm theo tên hệ).
 // HKTD (hai mặt bằng có tên cạnh nhau cho PCCC_TT_HK_TUDONG: tầng 1 một hội trường, tầng 2 hành lang vòng quanh hai phòng nhỏ; nhà 3 tầng).
 // HKTD2 (ba mặt bằng TẦNG 1, TẦNG ĐIỂN HÌNH, TẦNG 3-15; đầu phun chỉ ở một phòng; phòng có hai chữ tên; chỗ để xe; chữ TCVN3).
+// HKLO (năm mặt bằng cho PCCC_TT_HK_TUDONG: hai nhà chỉ có phòng nhỏ; kho 80 x 50 m có block cửa sổ; tầng hầm tên gõ VNI; hành lang và hội trường chung một hộp kỹ thuật), HKLOM (như HKLO, bản vẽ mét),
+// KIEMLO (chỗ chữ KHÔNG HÚT KHÓI, số đo các kích thước, tên hệ), HKNHAP (nhập hệ K2 của kho vào K1 như hệ cũ sửa tay), HKSUALECH (gõ 900x400 vào nhãn đã dẫn ra ngoài của HK-T3-HL), HKMO_<tên hệ>.
 // HKNGANG, HKNGANGC, HKNGANGN (hành lang vòng có hành lang ngang 2 m nối thẳng góc giữa hai khối phòng, cho PCCC_TT_HK_TUDONG; C: hai đầu hành lang ngang có cửa hai cánh; N: cửa cuốn chỉ vẽ một nét).
 // MP (nền mô phỏng: HKCUA thêm đèn sự cố, block gán bằng PCCC_GAN lệch điểm chèn, đèn trong block lồng, đèn giữa tường), KIEMMP (quét, thiết bị, tia, vẽ hai lần, ảnh PNG),
 // MP2 (hầm có lõi thang, hộp kín, cột, bàn, đèn lọt vào cột, MINSERT; dãy phòng chỉ một phòng có vùng, ranh có cung), KIEMMP2 (quét hai cửa sổ của MP2), KIEMMP3 (quét bản vẽ của ca HK, chưa có vùng),
@@ -134,6 +136,8 @@ namespace TKPCCC.ThuTinh
                 if (ca == "HKTHAY") { ThayCoHk(ed, "HK_CO", "CO_CUA_TOI"); return; }
                 if (ca == "HKTHAYQ" || ca == "HKTHAYTE") { ThayCoHk(ed, ca == "HKTHAYQ" ? "HK_QUAT" : "HK_TE", "QUAT_CUA_TOI"); return; }
                 if (ca == "HKGOP") { GopHk(ed); return; }
+                if (ca == "KIEMLO" || ca == "HKNHAP" || ca == "HKSUALECH") { KiemLo(ed, ca); return; }
+                if (ca.StartsWith("HKMO_")) { TKPCCC.Lenh.TT_HkMoHe(ca.Substring(5)); return; }
                 if (ca == "HKKHOI") { KhoiHk13(ed); return; }
                 if (ca == "HKMOI") { XoaPhienHk(); return; }
                 if (ca == "KIEMMP") { KiemMp(doc); return; }
@@ -216,6 +220,7 @@ namespace TKPCCC.ThuTinh
                         case "HKVONG": VongHk(); break;
                         case "HKTD": TuDongHk(); break;
                         case "HKTD2": TuDongHk2(); break;
+                        case "HKLO": case "HKLOM": LoHk(ca == "HKLOM"); break;
                         case "HKNGANG": NgangHk(false); break;
                         case "HKCUA": CuaHk(); break;
                         case "MP": CuaHk(); TbMpThu(); break;
@@ -1252,6 +1257,58 @@ namespace TKPCCC.ThuTinh
             ChuHk(83000, 1500, "PHÒNG NGỦ 4", 250); ChuHk(83000, 8000, "PHÒNG NGỦ 5", 250); ChuHk(89000, 4800, "HÀNH LANG", 250); ChuHk(86000, -3000, "MẶT BẰNG TẦNG 3", 500);
             ChuHk(43000, 4000, "PHÒNG NGỦ 3", 250); ChuHk(49000, 800, "HÀNH LANG", 250); ChuHk(46000, -3500, "MẶT BẰNG TẦNG 2", 500);
             ThamSo t = Hk.Tim(TKPCCC.Lenh.TT_HkCongTrinh(), "HK_TANG"); t.GiaTri = "3"; t.Nguon = NguonSo.Nhap;
+        }
+
+        /// Năm mặt bằng rời, x = -50, 0, 100, 250, 350 m; tường dày 0,2 m.
+        void LoHk(bool met)
+        {
+            Layer("TUONG");
+            Action<double, double, double, double> phong = delegate(double x0, double y0, double x1, double y1) { Tuong(x0, y0, x1, y1); };
+            foreach (int x in new int[] { -50000, 0 }) { phong(x - 200, -200, x + 4200, 3200); phong(x, 0, x + 4000, 3000); ChuHk(x + 800, 1400, "PHÒNG NGỦ", 250); ChuHk(x, -3000, x == 0 ? "MẶT BẰNG TẦNG 1" : "MẶT BẰNG TẦNG 4", 500); }
+            // Kho 4.000 m²: nửa trái chỉ tường nam có hai cửa sổ, nửa phải cửa sổ dày khắp ba mặt, không chỗ nào cách đủ 5 m
+            phong(99800, -200, 180200, 50200); phong(100000, 0, 180000, 50000);
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
+            BlockTableRecord b = new BlockTableRecord(); b.Name = "CS_THU"; ObjectId id = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+            foreach (Entity e in new Entity[] { KhungHk(0, 0, 3000, 200), new Line(new Point3d(-1500, 0, 0), new Point3d(1500, 0, 0)) }) { e.Layer = "0"; b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
+            Action<double, double, double> cuaSo = delegate(double x, double y, double g) { BlockReference br = new BlockReference(new Point3d(x, y, 0), id); br.Rotation = g; br.Layer = "0"; Them(br); };
+            cuaSo(104000, -100, 0); cuaSo(112000, -100, 0);
+            for (int i = 0; i < 6; i++) { cuaSo(137000 + 8000 * i, -100, 0); cuaSo(137000 + 8000 * i, 50100, 0); cuaSo(180100, 5000 + 8000 * i, Math.PI / 2); }
+            ChuHk(120000, 24000, "KHO", 500); ChuHk(130000, -4000, "MẶT BẰNG TẦNG 2", 500);
+            phong(249800, -200, 280200, 2200); phong(250000, 0, 280000, 2000); ChuHk(262000, 800, "HÀNH LANG", 250); ChuHk(262000, -3000, "MAËT BAÈNG TAÀNG HAÀM", 500);
+            phong(349800, -200, 380200, 12400); phong(350000, 0, 380000, 2000); phong(350000, 2200, 380000, 12200); ChuHk(352000, 800, "HÀNH LANG", 250); ChuHk(360000, 7000, "HỘI TRƯỜNG", 250);
+            phong(364000, -4000, 366000, -2000); ChuHk(364300, -3100, "HỘP KT", 250); ChuHk(360000, -8000, "MẶT BẰNG TẦNG 3", 500);
+            ThamSo t = Hk.Tim(TKPCCC.Lenh.TT_HkCongTrinh(), "HK_TANG"); t.GiaTri = "4"; t.Nguon = NguonSo.Nhap;
+            if (!met) return;
+            foreach (ObjectId i in ms) ((Entity)tr.GetObject(i, OpenMode.ForWrite, false, true)).TransformBy(Matrix3d.Scaling(0.001, Point3d.Origin));
+        }
+
+        void KiemLo(Editor ed, string ca)
+        {
+            List<string> mien = new List<string>(), kt = new List<string>(); int sua = 0;
+            using (tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
+                {
+                    Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead); Dictionary<string, string> xd = DauHk(e); DBText t = e as DBText; MText mt = e as MText; AlignedDimension d = e as AlignedDimension; string ten, hk;
+                    string chu = t != null ? t.TextString : mt != null ? mt.Text : "";
+                    if (ca == "KIEMLO")
+                    {
+                        if (chu.Contains("KHÔNG HÚT KHÓI")) { Point3d p = TamHk(e); mien.Add(string.Format(CultureInfo.InvariantCulture, "{0:0},{1:0}", p.X, p.Y)); }
+                        if (d != null && xd.ContainsKey("hkphu")) { DBObjectCollection no = new DBObjectCollection(); d.Explode(no); foreach (DBObject x in no) { MText c = x as MText; if (c != null) kt.Add(c.Text.Trim()); x.Dispose(); } } // đúng chữ in ra
+                        continue;
+                    }
+                    string khoa = xd.ContainsKey("hkten") ? "hkten" : "hkphu";
+                    if (!xd.TryGetValue(khoa, out ten)) continue;
+                    if (ca == "HKSUALECH" && t != null && ten == "HK-T3-HL" && xd.ContainsKey("lech") && sua == 0) { t.UpgradeOpen(); t.TextString = "900x400 EI30"; sua++; }
+                    if (ca != "HKNHAP" || ten != "HK-T2-K-K2") continue;
+                    e.UpgradeOpen(); sua++;
+                    if (xd.TryGetValue("hk", out hk) && hk == "quat") { e.Erase(); continue; }
+                    xd[khoa] = "HK-T2-K-K1"; typeof(TKPCCC.Lenh).GetMethod("TT_GhiXData", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { db, tr, e, xd });
+                }
+                tr.Commit();
+            }
+            kt.Sort(StringComparer.Ordinal);
+            if (ca == "KIEMLO") ed.WriteMessage("\n[THU] KIEMLO mien=" + string.Join(";", mien) + " kt=" + string.Join(";", kt)); else ed.WriteMessage("\n[THU] " + (sua > 0 ? ca + " " + sua : "LOI " + ca + ": khong thay gi de sua"));
         }
 
         void Tuong(double x0, double y0, double x1, double y1)

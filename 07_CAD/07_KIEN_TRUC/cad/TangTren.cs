@@ -24,7 +24,8 @@ namespace TKPCCC
 
         /// Mọi tên mặt bằng có số tầng: chữ, MText, thuộc tính block khung tên đặt thẳng trong không gian đang vẽ. Lọc lớp đối tượng trước khi mở cho nhanh.
         /// shortcut: tên nằm trong block lồng hay xref thì không thấy; gặp bản vẽ như vậy thì duyệt thêm định nghĩa block.
-        static List<TenMatBang> DocTenMatBang(Database db)
+        /// doi: đổi chữ trước khi đọc (phép tính 13 đọc cả tên gõ font VNI, TCVN3).
+        static List<TenMatBang> DocTenMatBang(Database db, Func<string, string> doi = null)
         {
             List<TenMatBang> kq = new List<TenMatBang>();
             RXClass lopChu = RXObject.GetClass(typeof(DBText)), lopM = RXObject.GetClass(typeof(MText)), lopBr = RXObject.GetClass(typeof(BlockReference));
@@ -46,6 +47,7 @@ namespace TKPCCC
                             AttributeReference ar = tr.GetObject(ia, OpenMode.ForRead) as AttributeReference;
                             if (ar != null) chu.Add(ar.TextString);
                         }
+                    if (doi != null) chu = chu.ConvertAll(s => doi(s));
                     string ca = string.Join(" ", chu);
                     double so = SoTang(ca);
                     if (double.IsNaN(so)) continue;

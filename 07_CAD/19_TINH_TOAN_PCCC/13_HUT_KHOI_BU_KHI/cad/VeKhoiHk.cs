@@ -18,8 +18,7 @@ namespace TKPCCC
             if (TT_HkBlock(db, tr, "HK_ONG").IsNull) { TT_HkNhac("Không thấy block mẫu ống gió " + TT_HK_FILE_MAU + ": bản vẽ chỉ có tim ống, chưa có hình ống và phụ kiện."); return; }
             string ten = PhienHutKhoi.TenHe();
             List<ObjectId> dsQuat = TT_HkTim(db, tr, ten, delegate(Entity e, Dictionary<string, string> xd) { return TT_HkXd(xd, "hk") == "quat"; });
-            BlockReference brQuat = dsQuat.Count == 0 ? null : tr.GetObject(dsQuat[0], OpenMode.ForRead) as BlockReference;
-            string kieu = brQuat == null ? null : TT_HkThamSo(brQuat, "Kieu", null, p => Convert.ToString(p.Value)); // giữ trạng thái đang chọn ở quạt trên bản vẽ
+            string kieu = TT_HkKieuQuat(tr, dsQuat);                    // giữ trạng thái đang chọn ở quạt trên bản vẽ
             Dictionary<string, double[]> daDo = new Dictionary<string, double[]>();
             KhoiHk quat = null;
             DoKhoiHk doKhoi = delegate(string vaiTro, Dictionary<string, double> so, Dictionary<string, string> chon)
@@ -63,7 +62,15 @@ namespace TKPCCC
             if (ve != null)
                 foreach (ObjectId id in TT_HkTim(db, tr, ten, delegate(Entity e, Dictionary<string, string> xd) { return TT_HkXd(xd, "hk") == "quat"; }))
                     TT_ByLayer((Entity)tr.GetObject(id, OpenMode.ForWrite, false, true), ve.Quat != null ? Hk.LOP_SOAT : ve.Truc ? Hk.LOP_VAN : Hk.LOP_MIENG);
+            if (ve != null && ve.Truc && Hk.Tam(kq.Ts, "HK_LX") && Hk.So(kq.Ts, "HK_LX") == 0) TT_HkNhac("Quạt đã chuyển thành trục đứng mà cột áp chưa tính ống đứng: gõ ô Chiều dài không có trên mặt bằng, hoặc chạy lại Tự động từ vùng.");
             foreach (string s in TrinhBayHk.CauOng(kq)) TT_HkNhac(s);
+        }
+
+        /// "Quat" (gắn tường ngoài), "Truc dung", null = không có block quạt.
+        static string TT_HkKieuQuat(Transaction tr, List<ObjectId> dsQuat)
+        {
+            BlockReference br = dsQuat.Count == 0 ? null : tr.GetObject(dsQuat[0], OpenMode.ForRead) as BlockReference;
+            return br == null ? null : TT_HkThamSo(br, "Kieu", null, p => Convert.ToString(p.Value));
         }
 
         /// Quạt: đặt lại cỡ, hướng tại chỗ đang đứng. Miệng, quạt do máy vẽ còn mang block cũ (vừa thay block, trả về mẫu; vòng tròn quạt của bản vẽ cũ) thì đổi hình tại chỗ.

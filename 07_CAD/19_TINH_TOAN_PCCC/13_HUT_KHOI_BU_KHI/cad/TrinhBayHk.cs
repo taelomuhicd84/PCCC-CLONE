@@ -51,7 +51,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                     NutHk n = kq.Tuyen.Nut[i];
                     DongCotAp d = new DongCotAp();
                     d.Loai = LoaiDong.Ong; d.Rong = n.Rong; d.Cao = n.Cao; d.Q = n.Q; d.Nham = Hk.So(kq.Ts, "HK_NHAM");
-                    d.L = i == 0 ? Hk.Tron2(Hk.So(kq.Ts, "HK_LX")) : n.L; d.Tam = i == 0 && Hk.Tam(kq.Ts, "HK_LX");
+                    d.L = i == 0 ? Hk.Tron2(Hk.So(kq.Ts, "HK_LX")) : n.L; d.Tam = i == 0 && d.L > 0 && Hk.Tam(kq.Ts, "HK_LX");
                     ong.Add(d);
                 }
                 double x, y;
@@ -167,7 +167,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             List<string> tam = new List<string>();
             if (kq.Dong != null) foreach (DongCotAp d in kq.Dong) if (d.Tam) tam.Add(d.Ten);
             so.LuuYDau = Hk.THAM_KHAO + (tam.Count > 0 ? "\nCòn " + tam.Count + " số tạm tính (*): " + string.Join("; ", tam.ToArray()) + "." : "")
-                + (Hk.Chu(kq.Ts, "HK_Q").Length > 0 || kq.QRo > 0 ? "\n" + CauLuuLuong(kq) + "." : "") + (kq.Dong != null ? "\n" + PhienHutKhoi.CAU_EI_XA : "");
+                + (Hk.Chu(kq.Ts, "HK_Q").Length > 0 || kq.QRo > 0 ? "\n" + CauLuuLuong(kq) + "." : "") + (kq.Dong != null && Hk.So(kq.Ts, "HK_LX") > 0 ? "\n" + PhienHutKhoi.CAU_EI_XA : "");
             so.ChuThichAnh = "Mặt bằng tuyến ống. Nét đỏ: tuyến bất lợi nhất; số trong vòng tròn: số nút; vòng tròn không số: quạt. Ống xả, trục đứng không có trên mặt bằng.";
             so.Bang = Bang(kq, false);
             so.GhiChu.AddRange(new string[] {
@@ -580,8 +580,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         {
             List<string> kqua = new List<string>();
             ThamSo ei = Hk.Tim(kq.Ts, "HK_EI"); bool gara = kq.Vung.Exists(v => PhanLoaiHk.Nhom(v.Ten()) == NhomHk.Gara);
-            kqua.Add("Ống ghi " + ei.GiaTri + (ei.Nguon == NguonSo.Nhap ? " (người dùng chọn)" : gara ? " vì hút khói gara kín" : " vì ống nằm trong khoang cháy được phục vụ") + ", van ghi " + EiVan(kq)
-                + ": QCVN 06, D.9 b, c. Ống đi ra ngoài khoang cháy thì phải EI 120: chọn lại ô Giới hạn chịu lửa của ống.");
+            kqua.Add("Ống ghi " + ei.GiaTri + (ei.Nguon == NguonSo.Nhap ? " (người dùng chọn)" : gara ? " vì hút khói gara kín" : " vì ống nằm trong khoang cháy được phục vụ") + (kq.Ve != null && kq.Ve.Van != null ? ", van ghi " + EiVan(kq) + ": QCVN 06, D.9 b, c." : ": QCVN 06, D.9 b.") + " Ống đi ra ngoài khoang cháy thì phải EI 120: chọn lại ô Giới hạn chịu lửa của ống.");
             double rong = HangSo.So(PhienHutKhoi.DU_LIEU, "ong_rong_them_phun") * 1000;
             List<NutHk> to = kq.Tuyen.Nut.Skip(1).Where(n => n.Rong > rong).ToList();
             if (to.Count > 0) kqua.Add(to.Count + " đoạn ống rộng hơn " + SoVn.VietGon(rong, 0) + " mm (rộng nhất " + to.Max(n => n.Rong) + " mm): phòng có chữa cháy tự động mà ống cản tia phun thì phải thêm đầu phun dưới ống (TCVN 7336:2021, 5.2.15).");

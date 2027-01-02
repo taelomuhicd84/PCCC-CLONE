@@ -17,6 +17,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         const double GAN = 15;                                          // m, quy ước: quạt ngoài cửa sổ xa hơn thế là của bản khác
         static readonly Regex TU_DONG = new Regex(@"^HK-.+-(HL|P|G|K|KG|TM|AN|HOC|TL)(-K\d+)?(-\d+)?$"); // -K1: vùng khói của phòng quá 3.000 m². tên của TachHeHk; tên khác là hệ người dùng bấm tay
 
+        static readonly Regex KHOI = new Regex(@"-K(\d+)(?=(-\d+)?$)");
         static string Duoi(string ten) { return TU_DONG.Match(ten).Groups[1].Value; }
         /// Tên do lượt tự động đặt; tên khác là hệ người dùng bấm tay.
         public static bool LaMay(string ten) { return TU_DONG.IsMatch(ten); }
@@ -65,8 +66,13 @@ namespace TKPCCC.TinhToan.HutKhoi
             List<Ban> giu = ban.Where(b => !coNgoai.Contains(b.Ten)).GroupBy(b => b.Ten).Select(g => g.OrderBy(b => b.He == null ? 2 : b.He.Ten == b.Ten ? 0 : 1).First()).ToList();
             List<DoiTenHk> doi = new List<DoiTenHk>(); thua = new List<string>();
             foreach (Ban b in giu) if (b.He != null) b.He.Ten = b.Ten;
+            Func<HeTd, int> khoi = t => t.Vung.Count > 0 && t.Vung[0].Khoi > 0 && KHOI.IsMatch(t.Ten) ? int.Parse(KHOI.Match(t.Ten).Groups[1].Value) : 0; // số vùng khói trong tên hệ
+            HashSet<string> daKhoi = new HashSet<string>(giu.Where(b => b.He != null).Select(b => b.He.Tang + "|" + khoi(b.He)));
             foreach (HeTd t in ds.Where(x => !giu.Exists(b => b.He == x)))
             {
+                int kh = khoi(t);                                       // vùng khói mới mà số đó hệ cũ cùng tầng đang giữ: lấy số kế
+                while (kh > 0 && !daKhoi.Add(t.Tang + "|" + kh)) kh++;
+                if (kh > 0) t.Ten = KHOI.Replace(t.Ten, "-K" + kh);
                 t.Ten = trong(t.Ten);
                 Ban b = ban.Find(x => x.He == t);
                 if (b != null) doi.Add(new DoiTenHk { Cu = b.Ten, Cho = b.Cho, Moi = t.Ten });
@@ -76,6 +82,14 @@ namespace TKPCCC.TinhToan.HutKhoi
                 string ten = b.Ten;
                 if (!giu.Contains(b)) doi.Add(new DoiTenHk { Cu = b.Ten, Cho = b.Cho, Moi = ten = trong(ten) });
                 thua.Add(ten);
+            }
+            foreach (HeTd t in ds)                                      // "VÙNG KHÓI K3" trên mặt bằng phải khớp "-K3" của hệ
+            {
+                int kh = khoi(t);
+                if (kh == 0 || kh == t.Vung[0].Khoi) continue;
+                VungTd v = t.Vung[0]; ThamSo o = Hk.Tim(v.V.Ts, "HK_VTEN");
+                v.Ten = Regex.Replace(v.Ten, @" K\d+$", "") + " K" + kh; v.Khoi = kh;
+                o.GiaTriMacDinh = v.Ten; if (o.Nguon != NguonSo.Nhap) o.GiaTri = v.Ten;
             }
             return doi;
         }

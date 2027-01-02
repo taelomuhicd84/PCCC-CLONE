@@ -189,6 +189,14 @@ public class Thu13_Tuyen
         List<double[]> dinh = vong == null ? new List<double[]>() : vong.Ong.SelectMany(o => o).ToList();
         double ganNhat = dinh.SelectMany(p1 => dinh.Select(p2 => Math.Sqrt((p1[0] - p2[0]) * (p1[0] - p2[0]) + (p1[1] - p2[1]) * (p1[1] - p2[1])))).Where(x => x > 1e-3).DefaultIfEmpty(0).Min();
         k.Dung("HK-DX ống 850 trong hành lang vòng: hai chỗ rẽ cách nhau từ 1 m, đủ chỗ cho hai phụ kiện", ganNhat >= 0.99, ganNhat.ToString("0.###"));
+        // Phòng một miệng, quạt lệch tâm phòng: miệng vào thẳng tim ống, không có nhánh cụt ngắn dưới 1 m
+        List<string> cutLoi = new List<string>();
+        foreach (double lech in new double[] { -0.75, -0.5, -0.25, 0, 0.25, 0.5 })
+        {
+            ThoHk cutM = DeXuatHk.Tao(new List<VungHk> { Vung("KHO", 1, n0) }, new double[] { 10 + lech, 0 }, 1.35, new List<string>(), new List<string>());
+            if (cutM == null || cutM.Mieng.Count != 1 || cutM.Ong.Count != 1 || cutM.Ong[0].Count != 2 || Math.Abs(cutM.Mieng[0].X - 10 - lech) > 1e-6) cutLoi.Add(lech + ": " + (cutM == null ? "null" : cutM.Ong.Count + " ống, " + cutM.Ong[0].Count + " đỉnh"));
+        }
+        k.Dung("HK9 miệng đơn lệch tim ống dưới 1 m: nằm thẳng trên ống, không nhánh cụt", cutLoi.Count == 0, string.Join("; ", cutLoi.ToArray()));
         // Quạt ở tường bên nhánh đứng hành lang chữ L, trục ống chỉ cách quạt 0,9 m: miệng từng nằm ngay dưới hộp quạt
         VungHk canh = Vung("HÀNH LANG", 4, D(0, 0, 19.2, 0, 19.2, 14, 17.4, 14, 17.4, 1.8, 0, 1.8));
         List<string> satLoi = new List<string>();
