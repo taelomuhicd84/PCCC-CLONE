@@ -275,8 +275,8 @@ namespace TKPCCC
                 if (br != null) foreach (ObjectId ia in br.AttributeCollection) TT_TaBong(tr.GetObject(ia, OpenMode.ForRead) as DBText, tf, bong);
                 if (t != null && !(t is AttributeDefinition)) TT_TaBong(t, tf, bong);
                 if (mt != null && TT_TA_BONG.IsMatch(mt.Text.Trim())) bong.Add(new KeyValuePair<string, Point3d>(mt.Text.Trim(), mt.Location.TransformBy(tf)));
-                if (!(e is Dimension || e is Hatch && ((Hatch)e).PatternName == "SOLID")) continue;
-                try { Extents3d x = e.GeometricExtents; x.TransformBy(tf); (e is Hatch ? dac : ra).Add(x); } catch (System.Exception) { }
+                if (!(e is Dimension || e is Solid || e is Hatch && ((Hatch)e).PatternName == "SOLID")) continue;
+                try { Extents3d x = e.GeometricExtents; x.TransformBy(tf); (e is Dimension ? ra : dac).Add(x); } catch (System.Exception) { }
             }
         }
         static readonly Regex TT_TA_BONG = new Regex(@"^(\d{1,2}|[A-Z])'{0,2}$"), TT_TA_CHOT = new Regex(@"^\s*(?:trục\s+)?([0-9A-Z']+)\s*-\s*([0-9A-Z']+)\D*?([+-]?[\d.]+)\s*;\s*([+-]?[\d.]+)\s*$", RegexOptions.IgnoreCase);
@@ -433,6 +433,7 @@ namespace TKPCCC
         {
             string o = k.Ten() + ", " + TangTa.Goi(v.T.Ten) + ": trục đứng " + Hk.VietCo(k.Rong, k.Cao) + " ở " + v.Cho(c.Tam()), luoi = TT_TaViTri(v, c.Tam()); if (luoi != "") o += " (" + luoi + ")";
             const string DX = ": ĐỀ XUẤT, bản vẽ không có hộp kỹ thuật lọt trục ở gần; phải thống nhất với kiến trúc, kết cấu.";
+            if (c.Kieu == "chot" && !TT_TaTrongBao(v, c.Tam()[0], c.Tam()[1])) return o + ", đúng chỗ đã chốt: TRỤC NGOÀI TƯỜNG BAO, KIỂM RANH ĐẤT.";
             if (c.Kieu == "ngoai") return o + ": TRỤC NGOÀI TƯỜNG BAO, KIỂM RANH ĐẤT. Trong nhà không còn chỗ nào lọt trục mà giữ được lối đi 1,2 m" + (v.Ham ? "; tầng hầm phải có giếng hở hoặc hộp đi lên" : "") + ".";
             return c.Kieu == "chot" ? o + ", đúng chỗ đã chốt." : c.Kieu == "hop" ? o + ", trong hộp không tên máy coi là hộp kỹ thuật: soát với bản kiến trúc." : o + (c.Kieu == "trong" ? ", ở góc trong buồng, lối đi giữa các cửa còn từ " + SoVn.VietGon(TimChoTa.LOI_DI, 1) + " m" : ", trong " + (v.Mb.Phong[c.Ben].Ten == "" ? "phòng không tên" : v.Mb.Phong[c.Ben].Ten)) + DX;
         }

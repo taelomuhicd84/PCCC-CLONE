@@ -35,6 +35,11 @@ namespace TKPCCC.TinhToan.TangAp
         {
             List<KheTa> kq = new List<KheTa>();
             double chieu = PhongMp.DienTich(bien) < 0 ? -1 : 1;
+            Func<int, bool> lom = i =>                                  // góc lõm vào như góc phòng; góc tường nhô ra thì trục chắn lối rẽ
+            {
+                double[] p = bien[(i + bien.Count - 1) % bien.Count], q = bien[i % bien.Count], r = bien[(i + 1) % bien.Count]; double ax = q[0] - p[0], ay = q[1] - p[1], bx = r[0] - q[0], by = r[1] - q[1];
+                return chieu * (ax * by - ay * bx) > 0.5 * Math.Sqrt((ax * ax + ay * ay) * (bx * bx + by * by));
+            };
             for (int i = 0; i < bien.Count; i++)
             {
                 double[] a = bien[i], b = bien[(i + 1) % bien.Count];
@@ -45,7 +50,7 @@ namespace TKPCCC.TinhToan.TangAp
                 for (int k = 0; k < n; k++)
                 {
                     double t = n == 1 ? dai / 2 : rong / 2 + MEP + k * (dai - rong - 2 * MEP) / (n - 1);
-                    KheTa s = new KheTa { X = a[0] + ux * t, Y = a[1] + uy * t, Nx = uy * chieu, Ny = -ux * chieu, Bien = Math.Min(t, dai - t) };
+                    KheTa s = new KheTa { X = a[0] + ux * t, Y = a[1] + uy * t, Nx = uy * chieu, Ny = -ux * chieu, Bien = Math.Min(lom(i) ? t : 99, lom(i + 1) ? dai - t : 99) };
                     bool dac = true;
                     foreach (double ng in new double[] { 0, -rong / 2, rong / 2, -rong / 4, rong / 4 })
                     {

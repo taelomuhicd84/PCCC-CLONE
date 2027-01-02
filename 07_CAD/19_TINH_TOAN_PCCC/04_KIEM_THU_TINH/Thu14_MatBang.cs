@@ -55,6 +55,8 @@ public class Thu14_MatBang
         k.Dung("TA-M trục trong buồng: tầng trên trùng tim tầng dưới", lap != null && lap.Kieu == "trong" && Math.Abs(lap.Tam()[0] - c.Tam()[0]) + Math.Abs(lap.Tam()[1] - c.Tam()[1]) < 0.001, lap == null ? "null" : string.Join(" ", lap.Tam()));
         lap = trongBuong(mb, new double[] { 1.3, 3.85, 1, 0, 0, 0 }, ngoai, ben);
         k.Dung("  chốt bằng toạ độ tim: đúng tim đó", lap != null && Math.Abs(lap.Tam()[0] - 1.3) + Math.Abs(lap.Tam()[1] - 3.85) < 0.001, lap == null ? "null" : string.Join(" ", lap.Tam()));
+        lap = trongBuong(mb, new double[] { 2.4, 0.27, 1, 0, 0.6, 0.5 }, ngoai, ben);
+        k.Dung("  chốt vào chỗ cánh cửa mở: không đặt", lap == null, lap == null ? "" : string.Join(" ", TimChoTa.Hop(lap.Goc())));
         MatBangMp hep = new MatBangMp(); hep.Phong.Add(new PhongMp { Ten = "KHOANG ĐỆM", Bien = H(0, 0, 1.6, 5) }); // hai cửa ở hai đầu buồng rộng 1,6 m
         hep.Vach = new CoVach(new List<Vach> { W(-0.2, -0.2, 0, 5.2), W(1.6, -0.2, 1.8, 5.2), W(0, -0.2, 0.3, 0), W(1.3, -0.2, 1.6, 0), W(0, 5, 0.3, 5.2), W(1.3, 5, 1.6, 5.2) });
         foreach (double y in new double[] { -0.1, 5.1 }) hep.Cua.Add(new CuaMp { Loai = LoaiVach.Cua, X = 0.8, Y = y, Rong = 1, Ux = 1, Uy = 0, A = 0, B = -1 });
@@ -62,6 +64,7 @@ public class Thu14_MatBang
         k.Dung("TA-M trục làm lối đi giữa hai cửa còn dưới 1,2 m: không đặt trong buồng", c == null, c == null ? "" : string.Join(" ", TimChoTa.Hop(c.Goc())));
         c = trongBuong(hep, null, ngoai, ben);
         k.Dung("  hết chỗ trong nhà mới ra ngoài", c != null && c.Kieu == "ngoai", c == null ? "null" : c.Kieu);
+        k.Dung("TA-M góc tường nhô ra không phải góc phòng", TimChoTa.Khe(mb, new List<double[]> { new double[] { 0, 0 }, new double[] { 3, 0 }, new double[] { 3, 3 }, new double[] { 1.5, 3 }, new double[] { 1.5, 5 }, new double[] { 0, 5 } }, 0.3).Where(s => s.Ny > 0.5 && s.Y < 3.5).All(s => Math.Abs(s.Bien - (3 - s.X)) < 0.01), "");
         int[] cm; c = TimChoTa.CoMieng(850, 500, 700, 400, (w, n) => w <= 0.45 ? new ChoTa { Gia = 1 } : null, out cm); // mảng tường đặc 450 mm
         k.Dung("TA-M miệng co theo mảng tường: hẹp mà cao, không giảm diện tích", c != null && cm[0] <= 450 && cm[0] >= 300 && cm[1] <= 1200 && cm[0] * cm[1] >= 850 * 500 && cm[2] <= cm[0], cm == null ? "null" : string.Join("x", cm));
         k.Dung("  mảng hẹp dưới 300: bỏ", TimChoTa.CoMieng(850, 500, 700, 400, (w, n) => w < 0.3 ? new ChoTa() : null, out cm) == null, "");
