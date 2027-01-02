@@ -14,6 +14,7 @@ namespace TKPCCC.TinhToan.HutKhoi
     public static class PhanLoaiHk
     {
         const double KHO_NHO = 50;                                      // m², quy ước: mượn "diện tích trên 50 m²" của QCVN 10 (kho trong nhà F1 tới F4)
+        const double KHO_MOT_MIENG = 600;                               // m² một miệng ở kho, xưởng: đề xuất từ bộ bản vẽ mẫu (465 tới 790), không phải quy chuẩn
         const double CHAM = 0.05;                                       // m, quy ước: hai hành lang cách nhau chừng này là chạm
         const int NHA_O = 1, NHA_F4 = 2, NHA_SX_ABC = 4, NHA_SX_DE = 5; // mục của ô HK_NHA
         const int HANG_AB = 0, HANG_KHAC = 3;                           // mục của ô HK_HANG
@@ -68,6 +69,10 @@ namespace TKPCCC.TinhToan.HutKhoi
         /// Ghi số máy chọn vào ô Loại vùng, Có sprinkler của vùng; ô người dùng đã gõ thì giữ. congTrinh null (bấm tay) ⇒ không đụng ô sprinkler. phun: có đầu phun trong vùng.
         internal static void DatO(List<ThamSo> ts, int loai, List<ThamSo> congTrinh, bool phun = false)
         {
+            NhomHk n = Nhom(Hk.Chu(ts, "HK_VTEN")); int nha = congTrinh == null ? -1 : Hk.Chon(congTrinh, "HK_NHA");
+            ThamSo am = Hk.Tim(ts, "HK_VAM");
+            am.GiaTriMacDinh = loai < Hk.LOAI_HANH_LANG && (n == NhomHk.Kho || n == NhomHk.ChuaRo && (nha == NHA_SX_ABC || nha == NHA_SX_DE)) ? V(KHO_MOT_MIENG) : "";
+            if (am.Nguon != NguonSo.Nhap) am.GiaTri = am.GiaTriMacDinh;
             Dat(Hk.Tim(ts, "HK_VLOAI"), loai);
             if (congTrinh != null) Dat(Hk.Tim(ts, "HK_VSPK"), Co(congTrinh, "HK_CCTD", phun) ? 1 : 0);
         }

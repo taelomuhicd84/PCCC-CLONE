@@ -41,7 +41,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 foreach (ThamSo t in v.Ts)
                 {
                     t.Nhom = ten == so ? so : so + " · " + ten;
-                    bool cuaPhong = t.Ma == "HK_VY" || t.Ma == "HK_VSPK", cuaHanhLang = t.Ma == "HK_VB" || t.Ma == "HK_VH" || t.Ma == "HK_VKD";
+                    bool cuaPhong = t.Ma == "HK_VY" || t.Ma == "HK_VSPK" || t.Ma == "HK_VAM", cuaHanhLang = t.Ma == "HK_VB" || t.Ma == "HK_VH" || t.Ma == "HK_VKD";
                     if (t.Ma == "HK_VHUT" || (v.HanhLang() ? cuaPhong : cuaHanhLang)) continue;    // HK_VHUT: chỉ lệnh tự động đọc
                     if (t.Ma == "HK_VKD" && Hk.Chon(v.Ts, "HK_VLOAI") != Hk.LOAI_CONG_CONG) continue;
                     d.Add(t);
@@ -179,7 +179,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (t == null) return null;
             return new ThoHk
             {
-                Quat = t.Quat == null ? null : (double[])t.Quat.Clone(), He = t.He, OngDung = t.OngDung, Ve = t.Ve, CoVe = t.CoVe,
+                Quat = t.Quat == null ? null : (double[])t.Quat.Clone(), Truc = t.Truc, He = t.He, OngDung = t.OngDung, Ve = t.Ve, CoVe = t.CoVe,
                 Ong = t.Ong.ConvertAll(delegate(List<double[]> o) { return o.ConvertAll(delegate(double[] p) { return (double[])p.Clone(); }); }),
                 Mieng = t.Mieng.ConvertAll(delegate(MiengHk m) { return new MiengHk { X = m.X, Y = m.Y, Rong = m.Rong, Cao = m.Cao, Vung = m.Vung }; }),
                 Nhan = t.Nhan.ConvertAll(delegate(NhanHk m) { return new NhanHk { X = m.X, Y = m.Y, Goc = m.Goc, Rong = m.Rong, Cao = m.Cao }; })
@@ -255,8 +255,9 @@ namespace TKPCCC.TinhToan.HutKhoi
             int rong, cao;
             if (l.Count == 0)
             {
-                CotApHk.ChonDet(kq.QQuat, Hk.So(Ts, "HK_V"), CotApHk.CaoDet(kq.QQuat, Hk.So(Ts, "HK_V"), (int)Hk.So(Ts, "HK_CAO")), 0, 0, out rong, out cao);
+                CotApHk.ChonDet(kq.QQuat, Hk.So(Ts, "HK_V"), CotApHk.CaoDet(kq.QQuat, Hk.So(Ts, "HK_V"), CotApHk.CaoMax(Ts, kq.QQuat)), 0, 0, out rong, out cao);
                 t = DeXuatHk.Tao(Vung, Tho.Quat, rong / 1000.0, l, y);
+                if (t != null) t.Truc = Tho.Truc;
             }
             LuuY.Clear();
             if (t == null)

@@ -128,6 +128,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             O(d, "HK_VH", ten, "Cao cửa", "H", "m", "2,1", 1, 6, H + "H.1; mặc định " + QU, "Dưới 2 m lấy 2 m; trên 2,5 m lấy 2,5 m");
             Hop(d, "HK_VKD", ten, "Người thoát qua một cửa", new string[] { "Từ 25 người (Kd = 1)", "Dưới 25 người (Kd = 0,8)" }, 0, H + "H.1", "");
             O(d, "HK_VN", ten, "Số miệng hút", "", "cái", "", 1, 100, D + "D.6, D.7; 5.000 m³/h một miệng là " + QU, "Trống = máy chọn. Dùng khi bấm Đề xuất tuyến");
+            O(d, "HK_VAM", ten, "Diện tích nhắm cho một miệng hút", "", "m²", "", 50, HangSo.So(PhienHutKhoi.DU_LIEU, "mieng_dien_tich_max"), D + "D.7; 600 m² là đề xuất từ bản vẽ mẫu", "Kho, xưởng máy điền 600; trống = chia theo 5.000 m³/h một miệng");
             Hop(d, "HK_VHUT", ten, "Hút khói vùng này", new string[] { "Theo luật", "Có", "Không" }, 0, D + "D.2, D.3", "Chỉ lệnh tự động dùng; chọn Có, Không thì thắng máy");
             PhanLoaiHk.DatO(d, PhanLoaiHk.LoaiTheoTen(ten, congTrinh), congTrinh);
             return d;

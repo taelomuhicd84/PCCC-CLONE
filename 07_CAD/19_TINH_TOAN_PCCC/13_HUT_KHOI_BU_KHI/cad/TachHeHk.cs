@@ -65,10 +65,11 @@ namespace TKPCCC.TinhToan.HutKhoi
                 string goc = KyHieu(tang.Key, tenTang), ky = goc;
                 for (int i = 2; !daDung.Add(ky); i++) ky = goc + "." + i;   // hai mặt bằng trùng tên
                 bool tach = tang.Where(v => Duoi(v) == 1).Select(v => PhanLoaiHk.CongNang(v.Ten)).Where(s => s.Length > 0).Distinct().Count() > 1; // một công năng thì vẫn là -P
-                foreach (IGrouping<string, VungTd> g in tang.GroupBy(v => Duoi(v) + (tach && Duoi(v) == 1 ? PhanLoaiHk.CongNang(v.Ten) : "")).OrderBy(g => g.Key, StringComparer.Ordinal))
+                foreach (IGrouping<string, VungTd> g in tang.GroupBy(v => Duoi(v) + (tach && Duoi(v) == 1 ? PhanLoaiHk.CongNang(v.Ten) : "") + " " + v.Khoi.ToString("000")).OrderBy(g => g.Key, StringComparer.Ordinal))
                 {
-                    int d = g.Key[0] - '0';
-                    HeTd h = new HeTd { Ten = "HK-" + ky + "-" + (g.Key.Length > 1 ? g.Key.Substring(1) : DUOI[d]), Tang = tang.Key, HanhLang = d == 0,
+                    int d = g.Key[0] - '0', k = g.First().Khoi;         // mỗi vùng khói của phòng quá 3.000 m² một hệ
+                    string cn = g.Key.Substring(1, g.Key.IndexOf(' ') - 1);
+                    HeTd h = new HeTd { Ten = "HK-" + ky + "-" + (cn.Length > 0 ? cn : DUOI[d]) + (k > 0 ? "-K" + k : ""), Tang = tang.Key, HanhLang = d == 0,
                         Vung = g.OrderBy(v => Math.Round(v.V.Bien.Min(p => p[0]), 2)).ThenBy(v => Math.Round(v.V.Bien.Min(p => p[1]), 2)).ToList() };
                     if (d == 1) h.LuuY = NhacCongNang(h.Vung);
                     kq.Add(h);

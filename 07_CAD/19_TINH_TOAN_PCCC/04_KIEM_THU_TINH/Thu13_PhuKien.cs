@@ -139,6 +139,17 @@ public class Thu13_PhuKien
         d = Dung(Tinh(ngan, 2000), y);
         k.Dung("HK-PK côn không quá 60 % đoạn, bội 50", La(Vai(d, "HK_CON")[0], 0.16, 0, 0, "Dai", 200), In(d));
 
+        // miệng cách tê 1 m, nhánh 1.600: chân tê 900 + côn ăn qua miệng sang đoạn sau, vẫn là tê mẫu, không vòng tròn
+        ThoHk teTo = Co(Tho(q20, new double[] { 0, 0, 9.3, 0, 10, 8 }, chinh, D(10, 8, 10, 0)), 5, 0, 0, 600, 300, 9.6, 0, 0, 800, 300, 10, 4, 90, 1600, 300, 15, 0, 0, 2000, 300);
+        d = Dung(Tinh(teTo, 9000), y);
+        k.Dung("HK-PK chân tê dài hơn đoạn sát miệng: ăn sang đoạn kế, không bỏ tê", Vai(d, "HK_TE").Count == 1 && Vai(d, "").Count == 0 && Vai(d, "HK_ONG").Exists(x => La(x, -0.3, 0, 0, "Rong", 600) && x.X + x.So["Dai"] / 1000 <= 9.1 + 1e-6), In(d) + string.Join("; ", y.ToArray())); y.Clear();
+        // hai tê cách nhau 0,7 m, nhánh 400: chân mẫu 300 + 300 vừa; cách 0,5 m thì một bên thành hộp nối bằng nét: ống nhánh dừng ở mép ống chính, mép ống chính hở đúng bề rộng nhánh
+        ThoHk haiTe = Tho(q20, new double[] { 0, 0, 10, 8, 10.5, -8 }, chinh, D(10, 8, 10, 0), D(10.5, -8, 10.5, 0));
+        d = Dung(Tinh(haiTe, 6000, "HK_CO", "400x300"), y);
+        KhoiHk hop = Vai(d, "").FirstOrDefault(x => x.Lop == Hk.LOP_ONG);
+        k.Dung("HK-PK hai tê sát nhau: hộp nối bằng nét, không vòng tròn, không nét chạy trong lòng", hop != null && hop.Net.Count == 2 && !d.Exists(x => x.Lop == Hk.LOP_SOAT)
+            && Vai(d, "HK_ONG").Exists(x => Math.Abs(Math.Sin(x.Goc)) > 0.9 && Bang(Math.Abs(x.Y + Math.Sin(x.Goc) * x.So["Dai"] / 1000), 0.2)), In(d) + string.Join("; ", y.ToArray())); y.Clear();
+
         // block người dùng: chân đo được thay chân mẫu
         d = PhuKienHk.Dung(Tinh(co, 2000).Tuyen, Tinh(co, 2000).Ts, delegate(string v, Dictionary<string, double> so, Dictionary<string, string> ch) { return v == "HK_CO" ? new double[] { -700, -300, 300, 900 } : null; }, y);
         k.Dung("HK-PK chân co đo từ block thay: vào 700, ra 900", Vai(d, "HK_ONG").Exists(x => La(x, -0.3, 0, 0, "Dai", 2600)) && La(Vai(d, "HK_CON")[0], 3, 0.9, 90) && Vai(d, "HK_ONG").Exists(x => La(x, 3.9, 4, 0, "Dai", 6000)), In(d));

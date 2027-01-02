@@ -241,6 +241,17 @@ public class Thu13_Loi
         CotApHk.ChonCo(3000, 12, 500, 600, 250, out r, out c);
         k.Dung("HK-CHONCO không nhỏ hơn đoạn đổ vào", r == 600 && c == 500, Hk.VietCo(r, c));
         // ống hút khói dẹt: cao chung theo đoạn lớn nhất, 20.000 m³/h / 12 m/s = 0,463 m² ⇒ 1200x400 (350 thì 1350/350 > 3); các nấc trước giữ cao 400, chỉ hẹp lại, không dưới 2:1
+        // Dãy 5 miệng, mỗi miệng 10.000 m³/h, cao 500: cứ hai miệng một nấc ⇒ 20.000, 20.000, 40.000, 40.000, 50.000 m³/h; 12 m/s ⇒ 950→1000 (2:1), 1900, 2350 rộng
+        KqHk day = Cay(Kq("HK_CAO", "500"), 50000, new double[][] { N(0, 0, -1, 0), N(10, 0, 0, 1), N(20, 0, 1, 1), N(30, 0, 2, 1), N(40, 0, 3, 1), N(50, 0, 4, 1) });
+        CotApHk.XetTuyen(day);
+        k.Chu("HK-NAC hai miệng mới đổi một nấc, lấy lưu lượng lớn nhất trong nấc", string.Join(" ", day.Tuyen.Nut.GetRange(1, 5).ConvertAll(x => Hk.VietCo(x.Rong, x.Cao)).ToArray()), "2350x500 1900x500 1900x500 1000x500 1000x500");
+        // Trục đứng 58.571 m³/h, 12 m/s: 1,356 m² ⇒ cao 1.150, rộng 1.200; ống ngang 5,5:1 ở cao 500 ⇒ máy nâng lên 600 ⇒ 2.300; ô đã gõ thì giữ 500
+        Func<bool, string[], KqHk> truc = delegate(bool laTruc, string[] oGo) { KqHk q = Cay(Kq(oGo), 58571, new double[][] { N(0, 0, -1, 0), N(10, 0, 0, 1) }); q.Tuyen.Truc = laTruc; CotApHk.XetTuyen(q); return q; };
+        KqHk tr = truc(true, new string[0]);
+        k.Chu("HK-TRUC trục gần vuông, ống ngang nâng cao 600", Hk.VietCo(tr.Tuyen.Nut[0].Rong, tr.Tuyen.Nut[0].Cao) + " " + Hk.VietCo(tr.Tuyen.Nut[1].Rong, tr.Tuyen.Nut[1].Cao), "1200x1150 2300x600");
+        k.Dung("  có câu nhắc soát chiều cao trần", tr.Tuyen.LuuY.Exists(s => s.Contains("nâng cao ống lên 600 mm")), string.Join("; ", tr.Tuyen.LuuY.ToArray()));
+        tr = truc(false, new string[] { "HK_CAO", "500" });
+        k.Chu("HK-TRUC quạt ở tường: ống xả theo ống vào; HK_CAO đã gõ thì không nâng", Hk.VietCo(tr.Tuyen.Nut[0].Rong, tr.Tuyen.Nut[0].Cao) + " " + Hk.VietCo(tr.Tuyen.Nut[1].Rong, tr.Tuyen.Nut[1].Cao) + " " + tr.Tuyen.LuuY.Count, "2750x500 2750x500 0");
         int cao = CotApHk.CaoDet(20000, 12, 500);
         List<string> nac = new List<string>();
         r = c = 0;

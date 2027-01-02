@@ -11,6 +11,8 @@ namespace TKPCCC.TinhToan.HutKhoi
         const int CANH_MIN = 200, BUOC = 50;        // mm, quy ước
         const double RONG_CAO_MAX = 4;              // quy ước
         const double DET_MIN = 2, DET_MAX = 3;      // rộng / cao của ống máy chọn: đề xuất, rút từ bộ bản vẽ mẫu (trị giữa 2,0), không phải quy chuẩn
+        static readonly int[] NANG_CAO = { 600, 700 };                  // mm, quy ước: ống quá dẹt thì thử nâng cao lên các mức này
+        const int MIENG_MOT_NAC = 2;                                    // cứ hai miệng đổi một nấc cỡ: đề xuất, rút từ bộ bản vẽ mẫu
         const double THANG_MAX = 45, CO_MIN = 5;    // độ, quy ước: dưới 45° là đi thẳng; dưới 5° không tính co
         const double H_BOI = 50;                    // Pa, quy ước
         const string MAU = "bảng mẫu cột áp quạt", QU = "quy ước plugin", TAM = "TẠM TÍNH, chờ catalogue", NHAP = "theo số nhập";
@@ -120,19 +122,57 @@ namespace TKPCCC.TinhToan.HutKhoi
             List<NutHk> nut = kq.Tuyen.Nut;
             int rongCo, caoCo;
             bool motCo = Hk.DocCo(Hk.Chu(kq.Ts, "HK_CO"), out rongCo, out caoCo);
-            int caoHe = CaoDet(nut.Count > 1 ? nut.Skip(1).Max(x => x.Q) : kq.QQuat, So(kq, "HK_V"), Nguyen(kq, "HK_CAO"));
+            double qMax = nut.Count > 1 ? nut.Skip(1).Max(x => x.Q) : kq.QQuat;
+            int cao0 = Nguyen(kq, "HK_CAO"), caoMax = motCo ? cao0 : CaoMax(kq.Ts, qMax), caoHe = CaoDet(qMax, So(kq, "HK_V"), caoMax);
+            if (caoHe > cao0) kq.Tuyen.LuuY.Add("ống cao " + cao0 + " mm thì rộng quá " + V(RONG_CAO_MAX) + " lần cao, máy nâng cao ống lên " + caoHe + " mm: máy không đọc được chiều cao trần, soát khoảng trống trên trần, không đủ thì gõ ô Cao ống lớn nhất");
+            double[] q = QTheoNac(kq.Tuyen);
             for (int i = nut.Count - 1; i >= 0; i--)
             {
                 NutHk x = nut[i];
                 if (x.CoTay && i > 0) continue;
                 List<int> con = kq.Tuyen.Con(i);
                 bool theoOng = i == 0 && con.Count == 1 && x.Mieng.Count == 0;  // ống xả theo đoạn vào quạt, kể cả cỡ sửa tay ở nhãn
+                if (i == 0 && kq.Tuyen.Truc && !motCo) { ChonTruc(kq.QQuat, So(kq, "HK_V"), out x.Rong, out x.Cao); continue; }
                 if (motCo && !theoOng) { x.Rong = rongCo; x.Cao = caoCo; continue; }
                 int rong = 0, cao = 0;
                 foreach (int c in con) { rong = Math.Max(rong, nut[c].Rong); cao = Math.Max(cao, nut[c].Cao); }
-                if (!theoOng) ChonDet(i == 0 ? kq.QQuat : x.Q, So(kq, "HK_V"), caoHe, rong, cao, out rong, out cao);
+                if (!theoOng) ChonDet(i == 0 ? kq.QQuat : q[i], So(kq, "HK_V"), caoHe, rong, cao, out rong, out cao);
                 x.Rong = rong; x.Cao = cao;
             }
+        }
+
+        /// Lưu lượng để chọn cỡ từng đoạn: trên một dãy không rẽ nhánh, MIENG_MOT_NAC miệng liền nhau chung một nấc, lấy lưu lượng lớn nhất trong nấc.
+        static double[] QTheoNac(TuyenHk t)
+        {
+            int n = t.Nut.Count; int[] day = new int[n], dem = new int[n], vung = new int[n]; double[] q = new double[n];
+            Dictionary<long, double> lon = new Dictionary<long, double>();
+            Func<int, long> nac = i => (long)day[i] * n + (Math.Max(dem[i], 1) - 1) / MIENG_MOT_NAC;
+            for (int i = n - 1; i > 0; i--)
+            {
+                List<int> con = t.Con(i); bool co = t.Nut[i].Mieng.Count > 0; int c = con.Count == 1 ? con[0] : -1;
+                vung[i] = co ? t.Mieng[t.Nut[i].Mieng[0]].Vung : c >= 0 ? vung[c] : -1;
+                if (c >= 0 && vung[i] != vung[c]) c = -1;               // sang miệng của vùng khác thì lưu lượng một miệng đổi hẳn: nấc mới
+                day[i] = c >= 0 ? day[c] : i; dem[i] = (c >= 0 ? dem[c] : 0) + (co ? 1 : 0);
+                double x; lon.TryGetValue(nac(i), out x);
+                lon[nac(i)] = Math.Max(x, t.Nut[i].Q);
+            }
+            for (int i = 1; i < n; i++) q[i] = lon[nac(i)];
+            return q;
+        }
+
+        /// Trục đứng không bị trần giới hạn: gần vuông, rộng ≥ cao, bước 50 mm.
+        internal static void ChonTruc(double q, double vMax, out int rong, out int cao)
+        {
+            cao = Math.Max(CANH_MIN, (int)(Math.Sqrt(q / 3600 / vMax) * 1000 / BUOC + 1e-9) * BUOC);
+            rong = Math.Max(cao, Rong(q, vMax, cao));
+        }
+
+        /// Trần của cao ống: ô Cao ống lớn nhất; chưa gõ mà ống rộng quá RONG_CAO_MAX lần cao thì nâng theo NANG_CAO.
+        internal static int CaoMax(List<ThamSo> ts, double q)
+        {
+            int cao = (int)Math.Ceiling(Hk.So(ts, "HK_CAO") - 1e-9);
+            if (Hk.Tam(ts, "HK_CAO")) foreach (int c in NANG_CAO) if (c > cao && Rong(q, Hk.So(ts, "HK_V"), cao) > RONG_CAO_MAX * cao) cao = c;
+            return cao;
         }
 
         /// Cao chung của cả tuyến, theo lưu lượng q của đoạn lớn nhất: thấp nhất mà đoạn đó không rộng quá DET_MAX lần cao, không quá caoMax.
@@ -192,7 +232,8 @@ namespace TKPCCC.TinhToan.HutKhoi
             {
                 tam = Hk.Tam(kq.Ts, "HK_DPV");
                 d = Them(ds, LoaiDong.Van, "Van chặn lửa MFD", tam ? TAM : NHAP, tam, Nguyen(kq, "HK_NVAN"));
-                d.Rong = nut[0].Rong; d.Cao = nut[0].Cao; d.T = So(kq, "HK_DPV");
+                NutHk v = nut[t.Truc && nut.Count > 1 ? t.Con(0)[0] : 0]; // van nằm ở ống ngang sát trục, không theo cỡ trục
+                d.Rong = v.Rong; d.Cao = v.Cao; d.T = So(kq, "HK_DPV");
             }
 
             List<int> duong = new List<int>();   // từ miệng về quạt
@@ -391,7 +432,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             }
             double tiSo = (double)nut[det].Rong / nut[det].Cao;
             PhepKiem k = so.ThemKiem("Tỉ lệ cạnh ống", "rộng / cao ≤ " + V(RONG_CAO_MAX), SoVn.VietGon(tiSo, 2) + ", đoạn " + t.Doan(det), tiSo <= RONG_CAO_MAX + 1e-9, true, QU);
-            if (k.Muc != MucDat.Dat) k.GhiChu = "Tăng Cao ống lớn nhất hoặc chia hai hệ.";
+            if (k.Muc != MucDat.Dat) k.GhiChu = "Hai cách: tăng ô Cao ống lớn nhất, hoặc tách thêm quạt (chia vùng thành nhiều hệ).";
             if (coTay)
                 so.ThemKiem("Cỡ ống về phía quạt", "không nhỏ lại", nho.Count == 0 ? "không nhỏ lại" : "nhỏ lại ở đoạn " + string.Join(", ", nho.ToArray()), nho.Count == 0, true, QU);
             int vao = t.Con(0).Count;

@@ -75,7 +75,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         /// Không bao giờ null; lỗi ở TuyenHk.Loi.
         public static TuyenHk Dung(ThoHk tho, List<VungHk> vung)
         {
-            TuyenHk kq = new TuyenHk();
+            TuyenHk kq = new TuyenHk { Truc = tho.Truc };
             Mang m = new Mang();
             List<double[]> net = TachDoan(tho.Ong);
             double[] cho = net.Count > 0 ? net[0] : tho.Quat ?? new double[2];  // chỗ khoanh đỏ của lỗi chung

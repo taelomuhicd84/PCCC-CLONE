@@ -159,6 +159,10 @@ public class Thu13_Tuyen
         Mot(k, "hanh_lang_40", 42, 0.75, 0, Vung("HÀNH LANG", 1, Hcn(0, 0, 40, 1.5)));
         ThoHk hl = Mot(k, "hanh_lang_100", 102, 0.75, 0, Vung("HÀNH LANG", 1, Hcn(0, 0, 100, 1.5)));
         k.Dung("HK-DX hành lang 100 m: 3 miệng", hl != null && hl.Mieng.Count == 3);
+        // Hành lang chữ L đọc từ bản vẽ: nhánh xiên 3°, chỗ gấp rộng; nhánh ngang từng bị bỏ trống
+        ThoHk chuL = Mot(k, "hành lang chữ L nhánh xiên", 16.83, 11.78, 6, Vung("HÀNH LANG", 4, D(8.25, 2.15, 8.25, 2.325, 19.805, 2.326, 19.649, 5.149, 18.521, 14.677, 16.62, 14.571, 17.118, 8.05, 17.4, 8.05, 17.4, 3.95, 10.5, 3.95, 10.5, 4.05, 10.4, 4.05, 10.4, 4.35, 8.6, 4.35, 8.25, 3.95, 0, 3.95, 0, 2.15, 6.05, 2.15, 6.05, 2.326, 6.4, 2.326, 6.4, 2.15, 6.2, 2.15, 6.2, 0, 10.861, 0, 10.861, 2.15)));
+        k.Dung("  không phần nào bị bỏ trống", chuL != null && chuL.Sot.Count == 0, chuL == null ? "" : string.Join(" ", chuL.Sot.Select(s => s[1].ToString("0.0") + "@" + s[2].ToString("0.0") + ";" + s[3].ToString("0.0")).ToArray()));
+        k.Dung("  cả hai nhánh đều có miệng", chuL != null && chuL.Mieng.Exists(m => m.X < 8) && chuL.Mieng.Exists(m => m.Y > 7), chuL == null ? "" : string.Join(" ", chuL.Mieng.Select(m => m.X.ToString("0.0") + ";" + m.Y.ToString("0.0")).ToArray()));
         Mot(k, "phong_5x4", 6, 2, 1, Vung("P", 2, Hcn(0, 0, 5, 4)));
         Mot(k, "ham_25x40", 9.5, 28, 5, Vung("HẦM XE", 6, D(0, 0, 18, 0, 25, 8, 25, 40, 0, 40), Hcn(8, 16, 6, 8), Hcn(8, 26, 4, 4)));
         Mot(k, "ham_25x40_xoay_guong", 9.5, 28, 5, p1 => Xoay(-12)(new double[] { -p1[0], p1[1] }), Vung("HẦM XE", 6, D(0, 0, 18, 0, 25, 8, 25, 40, 0, 40), Hcn(8, 16, 6, 8), Hcn(8, 26, 4, 4)));

@@ -48,6 +48,8 @@ namespace TKPCCC.TinhToan.HutKhoi
         public List<MiengHk> Mieng = new List<MiengHk>();
         public List<NhanHk> Nhan = new List<NhanHk>();
         public double[] Quat;                                           // null = chưa có
+        public List<double[]> Sot = new List<double[]>();               // {vùng, m², x, y}: phần vùng không trục ống đề xuất nào phủ tới
+        public bool Truc;                                               // Quat là trục đứng, không phải quạt ở tường ngoài
         public string He = "";                                          // tên hệ lúc đọc bản vẽ; "" = tuyến máy đang thử, chưa vẽ
         public bool OngDung;                                            // lần vẽ gần nhất ống ở quạt phải quay đứng; VeKhoiHk ghi
         public HinhHk Ve;                                               // chỗ quạt, van ở lần vẽ gần nhất; VeKhoiHk ghi
@@ -72,6 +74,7 @@ namespace TKPCCC.TinhToan.HutKhoi
     {
         public List<NutHk> Nut = new List<NutHk>();
         public List<MiengHk> Mieng = new List<MiengHk>();
+        public bool Truc;                                               // như ThoHk.Truc: nút 0 là trục đứng, cỡ chọn gần vuông
         public List<LoiHk> Loi = new List<LoiHk>();                     // khác rỗng ⇒ không tính cột áp
         public List<string> LuuY = new List<string>();
         public int SoXa;                                                // số in ở cuối ống xả; CotApHk ghi
@@ -169,6 +172,8 @@ namespace TKPCCC.TinhToan.HutKhoi
         public List<string> TenKhac = new List<string>();               // chữ tên phòng khác nằm trong vùng; PhanLoaiHk.Xet chọn chữ nặng nhất làm Ten
         public bool Phun, BaoKhoi;                                      // có đầu phun, đầu báo khói nằm trong vùng
         public int TangCuoi;                                            // mặt bằng dùng cho nhiều tầng: tầng cao nhất; 0 = một tầng
+        public int Khoi;                                                // số vùng khói K1, K2... khi phòng quá 3.000 m² bị chia (D.7); 0 = cả phòng
+        public List<double[]> DuongCat = new List<double[]>();          // {x1, y1, x2, y2}: ranh vùng khói phải vẽ
         public const int KHONG = 0, CO = 1;
     }
 
@@ -199,7 +204,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         public const int LOAI_HANH_LANG = 3, LOAI_CONG_CONG = 4;
         public const double AN_TOAN = 0.10, RO_KHI = 1.204;
         public const string LOP_TUYEN = "PCCC_TT_HK_TUYEN", LOP_MIENG = "PCCC_TT_HK_MIENG", LOP_NHAN = "PCCC_TT_HK_NHAN", LOP_VUNG = "PCCC_TT_HK_VUNG", LOP_ONG = "PCCC_TT_HK_ONG", LOP_VAN = "PCCC_TT_HK_VAN",
-            LOP_SOAT = "PCCC_TT_HK_SOAT"; // không in, như LOP_TUYEN, LOP_VUNG: số nút, m³/h, tên vùng chỉ để soát
+            LOP_SOAT = "PCCC_TT_HK_SOAT", LOP_RANH = "PCCC_TT_HK_RANH"; // RANH: ranh vùng khói, in được. SOAT: không in, như LOP_TUYEN, LOP_VUNG: số nút, m³/h, tên vùng chỉ để soát
         public const string THAM_KHAO = "Tuyến máy đề xuất chỉ để tham khảo: kỹ sư kéo sửa trên bản vẽ rồi bấm Quét lại tuyến.";
 
         public static ThamSo Tim(List<ThamSo> ds, string ma) { return ds.Find(delegate(ThamSo t) { return t.Ma == ma; }); }

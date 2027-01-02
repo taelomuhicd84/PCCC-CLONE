@@ -26,8 +26,9 @@ namespace TKPCCC.TinhToan.HutKhoi
             {
                 if (v.HanhLang()) { hanhLang++; HanhLang(kq, v); } else Phong(kq, v, goDe);
                 if (double.IsNaN(v.Q)) continue;
-                double n = Hk.So(v.Ts, "HK_VN");
+                double n = Hk.So(v.Ts, "HK_VN"), am = v.HanhLang() ? double.NaN : Hk.So(v.Ts, "HK_VAM");
                 v.SoMieng = !double.IsNaN(n) ? (int)n
+                    : !double.IsNaN(am) ? Math.Max(1, (int)Math.Ceiling(v.A / am - 1e-9))
                     : Math.Max(1, Math.Max((int)Math.Ceiling(v.A / So("mieng_dien_tich_max") - 1e-9), (int)Math.Ceiling(v.Q / Q_MOT_MIENG - 1e-9)));
                 tong += v.Q; lonNhat = Math.Max(lonNhat, v.Q);
             }

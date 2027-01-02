@@ -10,11 +10,13 @@ namespace TKPCCC.TinhToan.HutKhoi
     public static class DeXuatHk
     {
         // Quy ước của plugin
-        const int MAX_O = 160000, MAX_VONG = 8, MAX_MANH = 60, MAX_LAY = 5000000;
+        const int MAX_O = 160000, MAX_VONG = 8, MAX_MANH = 60, MAX_LAY = 5000000, MAX_TRUOT = 200;
         const int GIA_SAT = 3, GIA_NGOAI = 10;                          // giá một ô: sát tường hoặc sát ống khác; ngoài vùng
         const int TI_LE = 8, XA_QUAT = 2;                               // giá tính theo 1/8 ô; điểm rẽ nhánh xa quạt thêm 1 ô ống thì đắt thêm 2/8 ô
         const double RE = 3.0, GAN_MIENG = 1.0, TUONG = 2.0;            // m: một lần rẽ đổi được bấy nhiêu ống; miệng cách co, tê; ống cách tường khi đủ chỗ
         const double THANG_HANG = 1.18;                                 // ưu tiên trục thẳng hàng với quạt, trục khác: lệch tâm dải tới 1/10 bề rộng thì đi thẳng, khỏi thêm hai co
+        const double DAI_RONG = 40;                                     // m: kho, xưởng (vùng có ô HK_VAM): một hàng miệng lo dải rộng tới đây; mẫu đi một hàng ở dải 36 m
+        const double SOT_MIN = 8, SOT_XA = 5;                           // m²; m: phần vùng không trục nào phủ, rộng từng ấy và có chỗ cách mọi trục ống xa hơn thế thì phải báo
         const string TU_VE = "không dựng được tuyến, hãy tự vẽ tim ống";
 
         /// rongOng: m. null khi có loi; Mieng có Vung, chưa có cỡ.
@@ -25,6 +27,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             May m = new May { Vung = vung, Quat = quat, Loi = loi, LuuY = luuY };
             ThoHk kq = m.Chay(Math.Max(0.15, Math.Min(0.5, rongOng / 2 + 0.1)));
             if (kq == null) return null;
+            kq.Sot = m.Sot;
             TuyenHk t = DungTuyenHk.Dung(kq, vung);
             if (t.Loi.Count == 0 && t.Mieng.Count == kq.Mieng.Count) return kq;
             loi.Add(TU_VE);
@@ -38,8 +41,9 @@ namespace TKPCCC.TinhToan.HutKhoi
 
         class May
         {
+            public List<double[]> Sot = new List<double[]>();
             public List<VungHk> Vung; public double[] Quat; public List<string> Loi, LuuY;
-            double o, cos, sin, canhMieng = Math.Sqrt(So("mieng_dien_tich_max")); int nx, ny, n, oQuat, tran; // tran: số trục, số dải tối đa của vùng đang xét
+            double o, cos, sin, canhMieng; int nx, ny, n, oQuat, tran; // tran: số trục, số dải tối đa của vùng đang xét
             int[] vungO; float[] toiTuong;                              // vùng của ô (-1 ngoài, -2 lỗ, -3 lỗ chứa quạt); khoảng cách tới tường, chỉ đúng khi < 1 m
             int[][] dau = new int[2][], cuoi = new int[2][];            // dây ngang, dây dọc qua ô: vị trí đầu, cuối
             byte[] phuong;                                              // bit 1 thuộc phương ngang, bit 2 phương dọc
@@ -66,6 +70,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                     if (truc.Count == 0 && c > 0.15) { truc = ChonTruc(v, 0.15); if (truc.Count > 0) LuuY.Add(Vung[v].Ten() + ": vùng hẹp hơn ống, kiểm lại chỗ đi ống"); }
                     if (truc.Count == 0) { Loi.Add(Vung[v].Ten() + ": vùng quá hẹp, không đặt được ống"); return null; }
                     ChiaMieng(v, truc);
+                    TimSot(v, truc);
                 }
                 if (!NoiVeQuat(c)) return null;
                 DoiMieng();
@@ -183,7 +188,8 @@ namespace TKPCCC.TinhToan.HutKhoi
             /// Phủ kín vùng v bằng ít trục nhất: mỗi lượt lấy trục phủ được nhiều nhất và cân hai bên nhất.
             List<Truc> ChonTruc(int v, double c)
             {
-                List<Truc> kq = new List<Truc>();
+                List<Truc> kq = new List<Truc>(); HashSet<int> bo = new HashSet<int>(); // bo: {ô đầu, hướng} của trục phủ thêm quá ít, khỏi xét lại
+                canhMieng = double.IsNaN(Hk.So(Vung[v].Ts, "HK_VAM")) ? Math.Sqrt(So("mieng_dien_tich_max")) : DAI_RONG;
                 int dem = 0; int[] tam = new int[2];
                 tran = !Hk.Tam(Vung[v].Ts, "HK_VN") ? Math.Min(MAX_VONG, Vung[v].SoMieng) : MAX_VONG;
                 for (int i = 0; i < n; i++) if (vungO[i] == v) dem++;
@@ -216,13 +222,19 @@ namespace TKPCCC.TinhToan.HutKhoi
                                     diem += len + xuong - 0.5 * Math.Abs(len - xuong) + tong[i] - tong[i - bv];
                                     if (Math.Min(h - t0, t1 - h) + 0.5 < Math.Min(TUONG / o, 0.4 * (t1 - t0 + 1)) - 1e-9) diem -= 2 * Math.Min(t1 - t0 + 1, 2 * r); // chỗ hai nhánh giao nhau dây dài bằng cả nhánh kia
                                 }
-                                if (p == a) continue;
+                                if (p == a || bo.Contains(2 * O(d, h, a) + d)) continue;
                                 if (thangHang[d].Contains(h)) diem *= THANG_HANG;
                                 if (diem > diemTot + 1e-6) { diemTot = diem; tot = new Truc { D = d, Hang = h, A = a, B = p - 1 }; }
                             }
                     }
                     if (tot == null) break;
-                    if (Phu(tot, tam[tot.D], kq.Count == 0 ? 0 : Math.Max(0.1 * dem, 10 / (o * o)))) kq.Add(tot); else break;
+                    if (!Phu(tot, tam[tot.D], kq.Count == 0 ? 0 : Math.Max(0.1 * dem, 10 / (o * o))))
+                    {
+                        bo.Add(2 * O(tot.D, tot.Hang, tot.A) + tot.D);  // trục điểm cao mà phủ ít (ngã rẽ): nhánh khác có thể còn trống cả dải
+                        if (bo.Count > MAX_TRUOT) break;
+                        continue;
+                    }
+                    kq.Add(tot);
                     thangHang[tot.D].Add(tot.Hang);
                 }
                 return kq;
@@ -251,6 +263,33 @@ namespace TKPCCC.TinhToan.HutKhoi
                 if (t.Tong == 0 || t.Tong < itNhat) return false;
                 foreach (int j in moi) daPhu[j] = true;
                 return true;
+            }
+
+            /// Mảng ô liền nhau của vùng v chưa trục nào phủ, từ SOT_MIN m² trở lên: ghi diện tích và một điểm nằm trong mảng.
+            void TimSot(int v, List<Truc> truc)
+            {
+                bool[] qua = new bool[n];
+                for (int i = 0; i < n; i++)
+                {
+                    if (qua[i] || daPhu[i] || vungO[i] != v) continue;
+                    List<int> m = new List<int> { i }; qua[i] = true;
+                    for (int k = 0; k < m.Count; k++)
+                        foreach (int b in new int[] { 1, -1, nx, -nx })
+                        {
+                            int j = m[k] + b;
+                            if (j < 0 || j >= n || Math.Abs(b) == 1 && j / nx != m[k] / nx || qua[j] || daPhu[j] || vungO[j] != v) continue;
+                            qua[j] = true; m.Add(j);
+                        }
+                    Func<int, Truc, double> xa = delegate(int j, Truc t)
+                    {
+                        int doc = t.D == 0 ? j % nx : j / nx, ngang = t.D == 0 ? j / nx : j % nx, d = Math.Max(0, Math.Max(t.A - doc, doc - t.B));
+                        return Math.Sqrt((double)d * d + (double)(ngang - t.Hang) * (ngang - t.Hang)) * o;
+                    };
+                    if (m.Count * o * o < SOT_MIN || !m.Exists(j => truc.TrueForAll(t => xa(j, t) > SOT_XA))) continue;
+                    double x = m.Average(j => j % nx), y = m.Average(j => j / nx);
+                    double[] p = Diem(m.OrderBy(j => Math.Abs(j % nx - x) + Math.Abs(j / nx - y)).First());
+                    Sot.Add(new double[] { v, m.Count * o * o, p[0], p[1] });
+                }
             }
 
             static double So(string khoa) { return HangSo.So(PhienHutKhoi.DU_LIEU, khoa); }

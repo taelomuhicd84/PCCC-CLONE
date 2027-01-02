@@ -238,6 +238,11 @@ namespace TKPCCC
         {
             ThoHk moi = PhienHutKhoi.DeXuat(loi);
             if (moi == null || loi.Count > 0) return null;
+            foreach (double[] s in moi.Sot)
+            {
+                Point3d p = TT_HkRa(s[2], s[3], m);
+                TT_HkNhac(PhienHutKhoi.Vung[(int)s[0]].Ten() + ": phần " + SoVn.Viet(s[1], 0) + " m² quanh " + ToaDoGon(new Point2d(p.X, p.Y)) + " chưa có ống, miệng hút nào tới, hãy tự vẽ thêm nhánh.");
+            }
             List<string> cau = new List<string>(PhienHutKhoi.LuuY);     // câu của lần đi ống này
             string ten = PhienHutKhoi.TenHe();
             KqHk kq;

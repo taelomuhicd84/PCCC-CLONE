@@ -475,7 +475,7 @@ namespace TKPCCC
                     List<double[]> d = TT_HkDinh(e, m);
                     if (d == null) khac++; else tho.Ong.Add(DungTuyenHk.DuoiCung(d));
                 }
-                else if (hk == "quat") { double[] q = TT_HkTamKhoi(tr, e, xd, m); if (q != null) { soQuat++; if (tho.Quat == null) tho.Quat = q; } }
+                else if (hk == "quat") { double[] q = TT_HkTamKhoi(tr, e, xd, m); if (q != null) { soQuat++; if (tho.Quat == null) { tho.Quat = q; tho.Truc = e is BlockReference && TT_HkThamSo((BlockReference)e, "Kieu", "", p => Convert.ToString(p.Value)) == "Truc dung"; } } }
                 else if (hk == "mieng")
                 {
                     MiengHk g = new MiengHk();

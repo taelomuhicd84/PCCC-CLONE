@@ -13,7 +13,7 @@ public class Thu13_TuDong
     public static void Chay(ThuKiem k)
     {
         k.CoMien("HK-TD ô công trình", ThamSoHk.TaoCongTrinh());
-        try { HanhLang(k); Phong(k); TenPhong(k); NguoiDung(k); LuuLuong(k); UocNgoai(k); TachHe(k); NhieuChu(k); DauPhun(k); NhieuTang(k); ChonQuat(k); NhieuHe(k); TongHop(k); }
+        try { HanhLang(k); Phong(k); TenPhong(k); NguoiDung(k); LuuLuong(k); UocNgoai(k); TachHe(k); NhieuChu(k); DauPhun(k); NhieuTang(k); ChonQuat(k); NhieuHe(k); TongHop(k); VungKhoi(k); }
         finally { Moi(); PhienHutKhoi.BanVe = ""; }
     }
 
@@ -50,6 +50,33 @@ public class Thu13_TuDong
         VungTd v = Vung(ten, 20, 15);
         v.V.Lo.Add(Hcn(1.9, 1.75, 16.2, 11.5)); v.V.A = 300 - 16.2 * 11.5;
         return v;
+    }
+
+    /// D.7: xưởng 142 x 72 m = 10.224 m² ⇒ 4 vùng khói; cột bước 9 m (x = 8, 17, ... 71; y = 9, 18, ... 63) ⇒ cắt ở trục x = 71, y = 36, mỗi vùng 71 x 36 = 2.556 m².
+    static void VungKhoi(ThuKiem k)
+    {
+        List<double[]> cot = new List<double[]>();
+        for (double x = 8; x < 140; x += 9) for (double y = 0.2; y < 72; y += 9) cot.Add(new double[] { x, y });
+        VungTd v = Vung("XƯỞNG", 142, 72); v.Bat = true; v.GiapNgoai = true; v.Hut = VungTd.CO;
+        v.TuongNgoai.Add(new double[] { 20, 0, 5, 15, 0, 25, 0 }); v.TuongNgoai.Add(new double[] { 120, 72, 5, 115, 72, 125, 72 });
+        foreach (double[] c in v.TuongNgoai) v.ChoNgoai.Add(new double[] { c[0], c[1], 8 });
+        int so = 0; bool theoCot;
+        List<VungTd> d = VungKhoiHk.Chia(v, cot, ref so, out theoCot);
+        k.Chu("HK-D7 xưởng 10.224 m²: bốn vùng khói gọn, cắt ở trục cột", d.Count + " " + theoCot + " " + string.Join(" ", d.Select(x => Math.Round(x.V.A) + ":" + x.V.Bien.Max(p => p[0]).ToString("0.0") + ";" + x.V.Bien.Max(p => p[1]).ToString("0.0")).ToArray()), "4 True 2570:71,0;36,2 2542:71,0;72,0 2570:142,0;36,2 2542:142,0;72,0");
+        k.Dung("  tổng diện tích giữ nguyên, tường ngoài về đúng vùng, có ranh để vẽ", Math.Abs(d.Sum(x => x.V.A) - 10224) < 0.01 && d[0].TuongNgoai.Count == 1 && d[3].TuongNgoai.Count == 1 && d[1].TuongNgoai.Count == 0 && Math.Abs(d.SelectMany(x => x.DuongCat).Sum(c => Math.Abs(c[0] - c[2]) + Math.Abs(c[1] - c[3])) - 72 - 142) < 0.01);
+        k.Chu("  mỗi vùng khói một hệ", string.Join(" ", TachHeHk.Tach(d, null).Select(h => h.Ten + h.Vung.Count).ToArray()), "HK-T1-K-K11 HK-T1-K-K21 HK-T1-K-K31 HK-T1-K-K41");
+        so = 0;
+        d = VungKhoiHk.Chia(v, new List<double[]>(), ref so, out theoCot);
+        k.Dung("  không có cột: chia đều 2.556 m²", d.Count == 4 && !theoCot && d.TrueForAll(x => Math.Abs(x.V.A - 2556) < 0.01));
+        so = 0; VungTd nho = Vung("XƯỞNG", 60, 50);
+        k.Dung("  đúng 3.000 m²: không chia", VungKhoiHk.Chia(nho, cot, ref so, out theoCot).Count == 1 && so == 0);
+        // Xưởng 2.556 m²: 600 m² một miệng ⇒ 5 miệng; gara cùng cỡ vẫn theo 5.000 m³/h; nhà sản xuất có phòng không tên ⇒ như xưởng
+        Func<string, List<ThamSo>, int> mieng = delegate(string ten, List<ThamSo> nha)
+        {
+            VungHk h = new VungHk { Bien = Hcn(0, 0, 71, 36), A = 2556 }; h.Ts = ThamSoHk.TaoVung(ten, h.A, nha);
+            KqHk q = new KqHk { Ts = ThamSoHk.TaoMacDinh() }; q.Vung.Add(h); LuuLuongHk.Tinh(q); return h.SoMieng;
+        };
+        k.Chu("HK-D7 số miệng: xưởng, gara, phòng không tên của nhà sản xuất", mieng("XƯỞNG", null) + " " + (mieng("BÃI XE", null) > 10) + " " + mieng("Vùng 1", Nha("HK_NHA", "#4")), "5 True 5");
     }
 
     static void HanhLang(ThuKiem k)

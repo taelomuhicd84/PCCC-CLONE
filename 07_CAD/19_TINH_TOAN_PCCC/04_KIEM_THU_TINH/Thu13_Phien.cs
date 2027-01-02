@@ -73,7 +73,7 @@ public class Thu13_Phien
     static void TronDuong(ThuKiem k)
     {
         Moi();
-        Quet("a.dwg", Vung("KHO", 0, 0, 20, 10)); Quat(22, 5);
+        Quet("a.dwg", Vung("PHÒNG", 0, 0, 20, 10)); Quat(22, 5);
         KqHk kq = PhienHutKhoi.Tinh();
         double q = Math.Round(678.8 * 0.38 * Math.Sqrt(200) * Math.Pow(2.5, 1.5) * 9.81 / 5);
         k.SoTuyetDoi("HK-PHIEN phòng 20 x 10: Q", kq.QQuat, q, 1e-9);
