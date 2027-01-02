@@ -604,9 +604,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // ống ra họng xe chạy sát mép bể
             double js = q + sg * r / 2, ih = p + r / 2 - 1.2 * c;
             double[] a1 = T(ih, js, z1), a2 = T(ih, q + sg * 30 * c, z1), a3 = T(ih, q + sg * 40 * c, z1);
-            OngNet(80, a1, a3, D(a3[0], a3[1] + 1.5 * c)); OngNet(80, a2, D(a2[0], a2[1] + 0.8 * c));
-            day.Add(new object[] { a1, a2, 80 });
-            HongXe("HONG_TIEP_BOM", 80, a2[0], a2[1] + 0.8 * c, 0.7, "HỌNG TIẾP NƯỚC", "TRẠM BƠM PCCC");
+            int dnTiep = sl != null && sl.DnTiep > 0 ? sl.DnTiep : 80; // cùng cỡ với sơ đồ nguyên lý bơm
+            OngNet(dnTiep, a1, a3, D(a3[0], a3[1] + 1.5 * c)); OngNet(dnTiep, a2, D(a2[0], a2[1] + 0.8 * c));
+            day.Add(new object[] { a1, a2, dnTiep });
+            HongXe("HONG_TIEP_BOM", dnTiep, a2[0], a2[1] + 0.8 * c, 0.7, "HỌNG TIẾP NƯỚC", "TRẠM BƠM PCCC");
             KhoiPhang hl = Kh("HONG_LAY", a3[0], a3[1] + 1.5 * c, 0, 0.8); ChanKh(hl);
             dan.Add(new object[] { D(a3[0], a3[1] + 4 * c), new string[] { "HỌNG LẤY NƯỚC", "PCCC" } });
             lopQu = null;
@@ -615,7 +616,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             double i1 = p - r / 2 - 8 * c, i2 = p + r / 2 - 2.6 * c, j2 = q + sg * (r / 2 + 28 * c);
             Hop3D(T, i1, i2, js, j2, z0, cao, true);
             double[] t1 = T((i1 + i2) / 2, (js + j2) / 2, z1), t2 = T(p, q, z0);
-            string be = "BỂ NƯỚC NGẦM PCCC" + (sl == null ? "" : " " + SoVn.VietGon(sl.Bom.VBe, 2) + " m³"), ten = "PHÒNG BƠM PCCC";
+            string be = (sl != null && sl.BeNgang ? "BỂ NƯỚC PCCC" : "BỂ NƯỚC NGẦM PCCC") + (sl == null ? "" : " " + SoVn.VietGon(sl.Bom.VBe, 2) + " m³"), ten = "PHÒNG BƠM PCCC";
             Chu(t1[0], t1[1], 1.3 * c, 0, 0, be, "PHONG_BOM", 7); ChanChu(t1[0], t1[1], 0, HinhPhang.RongChu(be, 1.3 * c), 1.3 * c);
             double wt = HinhPhang.RongChu(ten, 1.3 * c); int ben = Math.Sign(t2[0] - t1[0]); // tên phòng bơm ở phía không có bể, ngoài mép khối
             t2[0] += ben * (Math.Abs(T(p - r / 2, q - r / 2, 0)[0] - T(p + r / 2, q + r / 2, 0)[0]) / 2 + Math.Abs(T(p - r / 2, q + r / 2, 0)[0] - T(p + r / 2, q - r / 2, 0)[0]) / 2 + wt / 2 + c);
@@ -725,13 +726,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             Func<double, double, string> qh = delegate(double q, double cot) { return "Q = " + SoVn.VietGon(q, 2) + " l/s; H = " + SoVn.VietGon(cot, 2) + " m.c.n"; };
             Func<string, string> thieu = delegate(string t) { return t == "" ? "" : " (" + t + ")"; }; string bom = qh(b.Q, b.H) + thieu(TrinhBayTl.ThieuBom(b, kq)), may = "+ 01 MÁY BƠM CHỮA CHÁY ĐỘNG CƠ ";
-            string[] ds = { "THÔNG SỐ CỤM BƠM CHỮA CHÁY LỰA CHỌN DỰA VÀO KẾT QUẢ TÍNH TOÁN:", may + "ĐIỆN, LƯU LƯỢNG: " + bom, may + "DIESEL, LƯU LƯỢNG: " + bom,
+            List<string> ds = new List<string> { "THÔNG SỐ CỤM BƠM CHỮA CHÁY LỰA CHỌN DỰA VÀO KẾT QUẢ TÍNH TOÁN:", may + "ĐIỆN, LƯU LƯỢNG: " + bom, may + (b.DuPhongDien ? "ĐIỆN DỰ PHÒNG" : "DIESEL") + ", LƯU LƯỢNG: " + bom,
                 may + "ĐIỆN BÙ ÁP, LƯU LƯỢNG: " + qh(b.QBu, b.HBu), "BỂ NƯỚC PCCC: V = " + SoVn.VietGon(b.VBe, 2) + " m³" + thieu(TrinhBayTl.ThieuBe(b, kq)) };
-            double cao = 1.6 * e, w = 0, buoc = 2 * cao, v = tren - ds.Length * buoc - 2 * cao;
+            if (!b.CoBu) ds.RemoveAt(3);
+            double cao = 1.6 * e, w = 0, buoc = 2 * cao, v = tren - ds.Count * buoc - 2 * cao;
             foreach (string s in ds) w = Math.Max(w, HinhPhang.RongChu(s, cao));
             w += 4 * cao;
             NetPhang k = Net("THONG_SO_BOM", 7, 30, false, u, v, u + w, v, u + w, tren, u, tren); k.Kin = true;
-            for (int i = 0; i < ds.Length; i++) Chu(u + 2 * cao, tren - cao - (i + 0.5) * buoc, cao, 0, -1, ds[i], "THONG_SO_BOM", 7);
+            for (int i = 0; i < ds.Count; i++) Chu(u + 2 * cao, tren - cao - (i + 0.5) * buoc, cao, 0, -1, ds[i], "THONG_SO_BOM", 7);
         }
 
         // chi tiết lắp tủ góc dưới trái như hồ sơ mẫu; (u, v) góc trên trái, trả mép phải

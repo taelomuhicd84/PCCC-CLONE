@@ -140,13 +140,17 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public string ViTriBdk = "tram_bom";           // "tram_bom" | "nguon": nơi đặt bộ điều khiển cho K8 (PB tieu-chuan C4)
         public List<DoanVeBom> VeBom = new List<DoanVeBom>();
         public double QBomChon = double.NaN, HBomChon = double.NaN, QBu = double.NaN, HBu = double.NaN, VBeChon = double.NaN; // TL_BOM_Q, TL_BOM_H, TL_BU_Q, TL_BU_H, TL_BE: số người dùng chọn (l/s, m, m³); NaN = TrinhBayTl.ChonBom tự chọn
+        public string BomBu = "", ChoBe = "";          // TL_BOM_BU: "" tự động (hệ chỉ có họng nước thì không bơm bù áp) | "co" | "khong"; TL_CHO_BE: "" theo ZNuoc, ZBom | "duoi" | "ngang"
+        public bool DuPhongDien;                       // TL_BOM_DU_PHONG: bơm dự phòng động cơ điện, không thì diesel
+        public double GioPhucHoi = double.NaN;         // giờ phục hồi bể cho phép theo TL_HANG_NHA (QCVN 10:2025/BCA H.1.3.4); NaN = 24 h
+        public double GioDau = 3, KwDiesel = double.NaN; // TL_GIO_DAU: giờ chạy bồn dầu phải đủ, ĐỀ XUẤT (7/9 công trình mẫu); TL_KW_DIESEL: công suất động cơ, NaN = chưa chọn máy
         public double DsNut = 0.05, DsDau = 0.30, DsHong = 1.0, DsOngDung = 0.5, DsChuDn = 0.6;
         public List<string> CanhBaoVao = new List<string>(); // ThamSoTl.DocVao: ô mặc định cần lưu ý (Z bơm chưa nhập, hệ số CT3…) ⇒ GiaiMang chép vào kq.CanhBao
         public static DauVaoMang MacDinhQuet() { return new DauVaoMang(); } // chỉ dung sai, cho DungDoThi lúc vừa quét
     }
 
     /// Cụm bơm + bể đem ghi hồ sơ (bảng CHỌN BƠM, khung THÔNG SỐ CỤM BƠM của sơ đồ, sơ đồ nguyên lý).
-    public class BomChon { public double Q, H, QBu, HBu, VBe; /* l/s, m, m³ */ }
+    public class BomChon { public double Q, H, QBu, HBu, VBe; /* l/s, m, m³ */ public bool CoBu = true, DuPhongDien; /* có bơm bù áp; bơm dự phòng động cơ điện */ }
 
     // ===== Kết quả =====
     public class KqNut { public int Nut; public string Nhan = ""; public LoaiNut Loai; public double Z, P, QDau, QBen; /* QBen: Q nhánh bên vào nút */

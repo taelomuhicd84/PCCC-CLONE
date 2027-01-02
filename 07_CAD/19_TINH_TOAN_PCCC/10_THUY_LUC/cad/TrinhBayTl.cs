@@ -21,6 +21,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             b.QBu = double.IsNaN(dv.QBu) ? 2 : dv.QBu;
             b.HBu = double.IsNaN(dv.HBu) ? b.H + 10 : dv.HBu;
             b.VBe = double.IsNaN(dv.VBeChon) ? Math.Ceiling(kq.WBe - 1e-6) : dv.VBeChon;
+            b.CoBu = dv.BomBu == "co" || dv.BomBu != "khong" && !kq.ChiHong; b.DuPhongDien = dv.DuPhongDien; // trạm chỉ cấp họng nước: 2 bơm, không bình tích áp (3/12 sơ đồ mẫu)
             return b;
         }
 
@@ -622,7 +623,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (cc == "") cc = "Q ≥ QB; H ≥ P_B; " + T + "B.3.8, B.3.9";
             r.Them(du, "Chọn máy bơm chữa cháy chính", "01 máy", chinh, "", cc);
             r.Them(du, "Chọn máy bơm chữa cháy dự phòng", "01 máy", chinh, "", "Bằng máy bơm chính");
-            Hang(r, "Chọn máy bơm bù áp", "01 máy", "Q = " + G(c.QBu, 2) + " l/s (" + G(3.6 * c.QBu, 2) + " m³/h); H = " + G(c.HBu, 1) + " m", "", "Người thiết kế chọn");
+            if (c.CoBu) Hang(r, "Chọn máy bơm bù áp", "01 máy", "Q = " + G(c.QBu, 2) + " l/s (" + G(3.6 * c.QBu, 2) + " m³/h); H = " + G(c.HBu, 1) + " m", "", "Người thiết kế chọn");
 
             BangKq v = BangMoi(so, 3, "Nội dung", "Q (l/s)", "t (h)", "V = 3,6·Q·t (m³)", "Căn cứ");
             double qh = h == null ? 0 : (vq.NhanhQbom.Contains("QHmin") ? qhMin : vq.QVT) + h.QThem, gio = TPhutBe(kq, dv) / 60, qsp = kq.Qbom - dv.QNgoai - qh; int muc = 0;

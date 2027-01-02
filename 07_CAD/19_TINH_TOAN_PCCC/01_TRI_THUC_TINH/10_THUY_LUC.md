@@ -138,6 +138,12 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TL_BU_Q | Q bơm bù áp chọn | Q_bù | l/s | Nhập | rỗng = 2 l/s | 0…500 | quy ước plugin theo hồ sơ mẫu của người dùng |
 | TL_BU_H | H bơm bù áp chọn | H_bù | m | Nhập | rỗng = H bơm chính + 10 m | 0…300 | quy ước plugin theo hồ sơ mẫu của người dùng |
 | TL_BE | Thể tích bể chọn | V_bể | m³ | Nhập | rỗng = thể tích tính làm tròn lên 1 m³ | 0…10 000 | quy ước plugin theo hồ sơ mẫu của người dùng; nhỏ hơn thể tích tính ⇒ KHÔNG ĐẠT (K23) |
+| TL_BOM_BU | Có bơm bù áp | — | — | Mặc định | Tự động: hệ có đầu phun thì có; hệ chỉ có họng nước thì trạm 2 bơm, không bình tích áp | Tự động / Có / Không | 5.7.4; 3/12 sơ đồ mẫu |
+| TL_BOM_DU_PHONG | Bơm dự phòng | — | — | Mặc định | Động cơ diesel | Động cơ diesel / Động cơ điện | QCVN 10:2025/BCA H.3.1, H.3.2: dự phòng bằng điện thì hai nguồn điện độc lập |
+| TL_CHO_BE | Chỗ đặt bể so với bơm | — | — | Mặc định | Tự động = ngang bơm khi z_n > z_B | Tự động / Thấp hơn bơm / Ngang hoặc cao hơn bơm | TCVN 4513:1988 7.13: chỉ mồi nước khi bơm cao hơn mực nước thấp nhất |
+| TL_HANG_NHA | Giờ phục hồi bể theo hạng nhà | — | — | Mặc định | Hạng A, B, C (24 h); D, E 36 h; khu dân cư đến 5 000 người, nông nghiệp 72 h (JSON `nguong.gio_phuc_hoi_*`) | danh sách | H.1.3.4 |
+| TL_GIO_DAU | Bồn dầu diesel đủ cho bơm chạy | t_dầu | h | Mặc định | 3: ĐỀ XUẤT theo 7/9 công trình mẫu (2 công trình ghi 1 giờ), chưa có nguyên văn | 0…72 | TCVN 7336:2021 5.8.18 chỉ giới hạn bồn 500 lít |
+| TL_KW_DIESEL | Công suất động cơ diesel | N_d | kW | Nhập | rỗng = không ghi số lít dầu | 0…1 000 | lít = kW × 0,228 / 0,85 × giờ (công thức của tờ mẫu) |
 | TL_HONG_CO | Có họng nước chữa cháy | — | — | Bản vẽ | Có nếu quét được tủ | Có / Không | H.2.1 `[C61]` |
 | TL_HONG_MACH | Họng chung / riêng mạch sprinkler | — | — | Mặc định | Chung | Chung / Riêng | B.3.8 `[C40]`, 5.2.23 `[C4]`, H.2.15 `[C76]`; [KBT:25] |
 | TL_HONG_SO_TIA | Số tia đồng thời | n_t | tia | Nhập (nút chọn dòng H.5/H.6) | Thiếu | 0…10 | Bảng H.5 `[C62]`, H.6 `[C64]`, H.5 CT1, CT2 `[C63]`, H.2.2 `[C65]`, H.2.4 `[C67]` |

@@ -2215,6 +2215,62 @@
    "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:222",
    "nguyen_van": "**H.2.9** Đối với nhà, công trình chỉ trang bị hệ thống họng nước chữa cháy trong nhà thì thời gian làm việc của họng nước là **1 h**. Đối với hệ thống họng nước chữa cháy trong nhà của các nhà, công trình có trang bị hệ thống chữa cháy tự động bằng nước thì thời gian làm việc của họng nước lấy bằng thời gian làm việc của hệ thống chữa cháy tự động."
   },
+  "gio_phuc_hoi_abc": {
+   "gia_tri": 24.0,
+   "don_vi": "h",
+   "dung": "cỡ ống cấp bể, TL_HANG_NHA (H.1.3.4)",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:107",
+   "nguyen_van": "**H.1.3.4** Thời gian lớn nhất để phục hồi nước dự trữ chữa cháy không lớn hơn: 24 h – đối với khu dân cư trên 5 000 người hoặc cơ sở công nghiệp có các nhà thuộc hạng nguy hiểm cháy và cháy nổ A, B, C; 36 h – đối với cơ sở công nghiệp có các nhà thuộc hạng nguy hiểm cháy D và E; 72 h – đối với các khu dân cư đến 5 000 người hoặc cơ sở nông nghiệp."
+  },
+  "gio_phuc_hoi_de": {
+   "gia_tri": 36.0,
+   "don_vi": "h",
+   "dung": "như trên, hạng D, E",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:107",
+   "nguyen_van": "**H.1.3.4** Thời gian lớn nhất để phục hồi nước dự trữ chữa cháy không lớn hơn: 24 h – đối với khu dân cư trên 5 000 người hoặc cơ sở công nghiệp có các nhà thuộc hạng nguy hiểm cháy và cháy nổ A, B, C; 36 h – đối với cơ sở công nghiệp có các nhà thuộc hạng nguy hiểm cháy D và E; 72 h – đối với các khu dân cư đến 5 000 người hoặc cơ sở nông nghiệp."
+  },
+  "gio_phuc_hoi_dan_cu": {
+   "gia_tri": 72.0,
+   "don_vi": "h",
+   "dung": "như trên, khu dân cư đến 5 000 người, nông nghiệp",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:107",
+   "nguyen_van": "**H.1.3.4** Thời gian lớn nhất để phục hồi nước dự trữ chữa cháy không lớn hơn: 24 h – đối với khu dân cư trên 5 000 người hoặc cơ sở công nghiệp có các nhà thuộc hạng nguy hiểm cháy và cháy nổ A, B, C; 36 h – đối với cơ sở công nghiệp có các nhà thuộc hạng nguy hiểm cháy D và E; 72 h – đối với các khu dân cư đến 5 000 người hoặc cơ sở nông nghiệp."
+  },
+  "dn_tiep_min": {
+   "gia_tri": 80.0,
+   "don_vi": "DN",
+   "dung": "ống họng tiếp nước ở trạm bơm (5.8.11)",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-lap-dat.md:228",
+   "nguyen_van": "**5.8.11** Để kết nối hệ thống chữa cháy với phương tiện chữa cháy di động, trong trạm bơm phải bố trí đường ống có đường kính danh định từ DN 80 trở lên với họng tiếp ở bên ngoài có chiều cao (1,35 ± 0,15) m với khớp nối DN 65. Đường ống phải bảo đảm lưu lượng tính toán cao nhất của hệ thống chữa cháy. (tr. 26)"
+  },
+  "cao_hong_tiep": {
+   "gia_tri": 1.35,
+   "don_vi": "m",
+   "dung": "họng tiếp nước ngoài trạm bơm (5.8.11)",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-lap-dat.md:228",
+   "nguyen_van": "**5.8.11** Để kết nối hệ thống chữa cháy với phương tiện chữa cháy di động, trong trạm bơm phải bố trí đường ống có đường kính danh định từ DN 80 trở lên với họng tiếp ở bên ngoài có chiều cao (1,35 ± 0,15) m với khớp nối DN 65. Đường ống phải bảo đảm lưu lượng tính toán cao nhất của hệ thống chữa cháy. (tr. 26)"
+  },
+  "cao_hong_tiep_sai": {
+   "gia_tri": 0.15,
+   "don_vi": "m",
+   "dung": "sai lệch cho phép của cao_hong_tiep",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-lap-dat.md:228",
+   "nguyen_van": "**5.8.11** Để kết nối hệ thống chữa cháy với phương tiện chữa cháy di động, trong trạm bơm phải bố trí đường ống có đường kính danh định từ DN 80 trở lên với họng tiếp ở bên ngoài có chiều cao (1,35 ± 0,15) m với khớp nối DN 65. Đường ống phải bảo đảm lưu lượng tính toán cao nhất của hệ thống chữa cháy. (tr. 26)"
+  },
+  "cao_dong_co_ngam": {
+   "gia_tri": 0.5,
+   "don_vi": "m",
+   "dung": "trạm bơm ngầm, bán ngầm (5.8.16)",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-lap-dat.md:244",
+   "nguyen_van": "- Đặt động cơ điện của bơm cao hơn ít nhất 0,5 m so với sàn;"
+  },
+  "bon_dau_max": {
+   "gia_tri": 500.0,
+   "don_vi": "lít",
+   "dung": "bồn dầu diesel (5.8.18)",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-lap-dat.md:252",
+   "nguyen_van": "**5.8.18** Trong các trạm bơm có động cơ đốt trong, cho phép bố trí bồn nhiên liệu (xăng - 250 l, dầu diesel - 500 l) cách biệt với phòng bơm bằng các bộ phận ngăn cháy có giới hạn chịu lửa không nhỏ hơn EI 120."
+  },
   "cuc_bo_ti_le": {
    "gia_tri": 0.2,
    "don_vi": "—",

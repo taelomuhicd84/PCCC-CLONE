@@ -29,7 +29,7 @@ public class Thu10_HinhTang
         a.Tang.Add(Tang("TẦNG 1", 0, 12, 3, 0, 5, 80, 0)); a.Tang.Add(Tang("TẦNG 2", 4200, 0, 0, 0, 1, 0, 0)); a.Tang.Add(Tang("MÁI", 8400, 0, 0, 0, 0, 0, 0));
         HinhPhang h = Anh("hai_tang", a);
         // kể cả một ký hiệu trong bảng ký hiệu
-        k.Chu("HT đủ ký hiệu: 2 công tắc dòng chảy, 4 đầu lên, 3 đầu xuống, 3 + 1 tủ, 2 van xả khí, 2 van báo động", Dem(h, "CONG_TAC_DONG", "DAU_LEN", "DAU_XUONG", "TU_1", "VAN_XA_KHI", "VAN_BAO_DONG"), "3 5 4 5 3 3");
+        k.Chu("HT đủ ký hiệu: 2 công tắc dòng chảy, 4 đầu lên, 3 đầu xuống, 3 + 1 tủ, 2 van xả khí trục + 1 ở ống góp trạm bơm, 2 van báo động", Dem(h, "CONG_TAC_DONG", "DAU_LEN", "DAU_XUONG", "TU_1", "VAN_XA_KHI", "VAN_BAO_DONG"), "3 5 4 5 4 3");
         // mặt bằng có họng tiếp nước vào vòng, van xả khí, đồng hồ áp ở cuối vòng, van cổng thứ hai sau van báo động: hình vẽ đúng chỗ đó
         KhoiPhang xa = h.Khoi.Find(q => q.Ten == "VAN_KHOA" && Math.Abs(q.V - HinhBom.GocY - 9) < 1e-6); int gs = h.Khoi.FindAll(q => q.Ten == "VAN_GIAM_SAT").Count;
         a.Tang[0].Bd = 2; a.Tang[0].Osy = 4; a.Tang[0].Xk = a.Tang[0].DhAp = a.Tang[0].Tiep = 1; a.Bom = Bom(2, false, 0); HinhPhang mb = Anh("theo_mat_bang", a); SortedDictionary<string, int> de = new SortedDictionary<string, int>(); Kiem(mb, de);
@@ -51,7 +51,7 @@ public class Thu10_HinhTang
         // H.2.11: nhà chỉ có tủ, hai trục: tủ chia cho cả hai, hai trục lên cùng tầng cao nhất; H.2.17: số tủ một nhánh cụt
         SoDoCc c = new SoDoCc(); c.Truc = new int[] { 80, 80 }; c.Bom = Bom(2, false, 0);
         c.Tang.Add(Tang("TẦNG 1", 0, 0, 0, 0, 3, 0, 0)); c.Tang.Add(Tang("TẦNG 2", 4200, 0, 0, 0, 2, 0, 0)); h = Anh("chi_tu_hai_truc", c);
-        List<KhoiPhang> xk = h.Khoi.FindAll(q => q.Ten == "VAN_XA_KHI"); int vanTang = h.Khoi.FindAll(q => q.Ten == "VAN_KHOA" && q.V > HinhBom.GocY).Count;
+        List<KhoiPhang> xk = h.Khoi.FindAll(q => q.Ten == "VAN_XA_KHI" && q.U > HinhBom.GocX - 1); int vanTang = h.Khoi.FindAll(q => q.Ten == "VAN_KHOA" && q.V > HinhBom.GocY).Count;
         k.Dung("HT chỉ có tủ, hai trục: mỗi tầng hai nhánh có van khoá, hai trục cùng lên tầng trên", vanTang == 4 && xk.Count == 3 && xk[0].V == xk[1].V && xk[0].V > HinhBom.GocY + c.Buoc, vanTang + " " + xk.Count + " " + xk[0].V + " " + xk[1].V);
         // mặt bằng có van xả khí ở cuối vòng thì trục 2 hết ở cạnh dưới vòng: cạnh trên không còn gì để vượt
         SoDoCc mt = new SoDoCc(); mt.Truc = new int[] { 100, 100 }; mt.Tang.Add(Tang("TẦNG 1", 0, 12, 3, 0, 3, 80, 0)); int cau = Cau(HinhBom.Phang(mt)); mt.Tang[0].Xk = 1;

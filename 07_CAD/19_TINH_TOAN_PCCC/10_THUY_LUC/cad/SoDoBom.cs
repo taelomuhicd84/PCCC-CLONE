@@ -56,9 +56,17 @@ namespace TKPCCC
                 tr.Commit();
             }
             TT_In(ed, "SODOBOM", "ve=" + ve + " xoa=" + xoa + " ra=" + sl.Ra.Count + " dn_hut=" + sl.DnHut + " dn_day=" + sl.DnDay + " dn_gop=" + sl.DnGop
-                + " q=" + SoVn.Inv(sl.Bom.Q, 2) + " h=" + SoVn.Inv(sl.Bom.H, 2) + " be=" + SoVn.Inv(sl.Bom.VBe, 2));
+                + " q=" + SoVn.Inv(sl.Bom.Q, 2) + " h=" + SoVn.Inv(sl.Bom.H, 2) + " be=" + SoVn.Inv(sl.Bom.VBe, 2)
+                + " so_bom=" + sl.SoBom + " dn_tiep=" + sl.DnTiep + " dn_thu=" + sl.DnThu + " dn_cap_be=" + sl.DnCapBe);
             PhienThuyLuc.XongLenh("Đã vẽ sơ đồ nguyên lý bơm và bảng bơm chữa cháy" + (xoa > 0 ? ", thay hình vẽ lần trước." : "."));
             return ve;
+        }
+
+        /// Số liệu trạm bơm trả trong kết quả spec (so_do, so_do_chua_chay).
+        static Dictionary<string, object> TT_TramBom(SoLieuBom s)
+        {
+            return new Dictionary<string, object> { { "so_bom", s.SoBom }, { "du_phong", s.Bom.DuPhongDien ? "dien" : "diesel" }, { "cho_be", s.BeNgang ? "ngang" : "duoi" }, { "dn_hut", s.DnHut }, { "dn_day", s.DnDay }, { "dn_gop", s.DnGop },
+                { "dn_bu", s.DnBu }, { "dn_tiep", s.DnTiep }, { "dn_thu", s.DnThu }, { "dn_cap_be", s.DnCapBe }, { "gio_phuc_hoi", s.GioPhucHoi } };
         }
     }
 }

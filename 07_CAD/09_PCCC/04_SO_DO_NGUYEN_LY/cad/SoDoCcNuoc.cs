@@ -69,7 +69,7 @@ namespace TKPCCC
             if (chuaVe.Count > 0) bao.Add("Sơ đồ chưa vẽ" + CcChuaVe(g, chuaVe) + ": bổ sung tay.");
 
             // --- trạm bơm, trục ---
-            string nguon; SoLieuBom bom = CcBom(g, o, out nguon);
+            string nguon; SoLieuBom bom = CcBom(g, o, dau > 0, out nguon); if (bom != null) bao.Add(string.Join(" ", bom.Nhac(dau > 0).ToArray()));
             s.Truc = CcTruc(g, o, bom, bao);
             if (nguon == "phien" && !CcTrongPhien(khu.Select(CcHopKhu))) bao.Add("Số liệu bơm" + (Lay(o, "truc") == null ? ", trục cấp" : "") + " lấy của so_do_chua_chay tính ở khung khác (Q " + So(bom.Bom.Q) + " l/s, H " + So(bom.Bom.H) + " m, bể " + So(bom.Bom.VBe) + " m³): không chung trạm bơm thì ghi \"bom\", \"truc\".");
             string xa = LayChu(o, "xa", "ONG_DN50").ToUpperInvariant();
@@ -129,6 +129,7 @@ namespace TKPCCC
             foreach (KeyValuePair<string, double> x in tong) Cong(g.DauSpr, x.Key, x.Value);
             Dictionary<string, object> kq = new Dictionary<string, object> { { "op", "so_do" }, { "he", "spr" }, { "dau", dau }, { "tu", tu }, { "cum", cum }, { "bom", nguon } };
             if (nguon == "phien") { kq["q_ls"] = Math.Round(bom.Bom.Q, 2); kq["h_m"] = Math.Round(bom.Bom.H, 2); kq["be_m3"] = Math.Round(bom.Bom.VBe, 1); }
+            if (bom != null) kq["tram"] = TT_TramBom(bom);
             if (bao.Count > 0) kq["canh_bao"] = bao;
             g.KqDoc.Add(kq);
         }
@@ -231,7 +232,7 @@ namespace TKPCCC
         // ---------- bơm, trục ----------
 
         /// Số liệu trạm bơm: "bom" của spec, không có thì phiên thủy lực của chính bản vẽ này; null = không có.
-        static SoLieuBom CcBom(GoiSpec g, Dictionary<string, object> o, out string nguon)
+        static SoLieuBom CcBom(GoiSpec g, Dictionary<string, object> o, bool coDau, out string nguon)
         {
             object v = Lay(o, "bom"); nguon = "khong";
             if (v != null)
@@ -240,7 +241,16 @@ namespace TKPCCC
                 if (b == null) throw new System.Exception("\"bom\" phải là {\"q\": l/s, \"h\": m, \"be\": m³}");
                 dv.QBomChon = LaySo(b, "q", 0); dv.HBomChon = LaySo(b, "h", 0); dv.VBeChon = LaySo(b, "be", 0);
                 if (dv.QBomChon <= 0 || dv.HBomChon <= 0 || dv.VBeChon < 0) throw new System.Exception("\"bom\": \"q\" (l/s), \"h\" (m) phải > 0, \"be\" (m³) không âm");
-                return SoLieuBom.Tu(new MangOng(), new KetQuaMang(), dv);
+                string dp = LayChu(b, "du_phong", "diesel").ToLowerInvariant(), cho = LayChu(b, "cho_be", "duoi").ToLowerInvariant(), hang = LayChu(b, "hang", "").ToUpperInvariant();
+                if (dp != "diesel" && dp != "dien") throw new System.Exception("\"bom\": \"du_phong\" là \"diesel\" hoặc \"dien\"");
+                if (cho != "duoi" && cho != "ngang") throw new System.Exception("\"bom\": \"cho_be\" là \"duoi\" (bể thấp hơn bơm) hoặc \"ngang\" (bể ngang, cao hơn bơm)");
+                string gio = hang == "" || hang == "A" || hang == "B" || hang == "C" ? "gio_phuc_hoi_abc" : hang == "D" || hang == "E" ? "gio_phuc_hoi_de" : hang == "DAN_CU" ? "gio_phuc_hoi_dan_cu" : null;
+                if (gio == null) throw new System.Exception("\"bom\": \"hang\" là \"A\"..\"E\", hoặc \"dan_cu\" (khu dân cư đến 5 000 người, nông nghiệp)");
+                dv.DuPhongDien = dp == "dien"; dv.ChoBe = cho; dv.GioPhucHoi = Bang7336.Nguong(gio); dv.GioDau = LaySo(b, "gio_dau", dv.GioDau); dv.KwDiesel = LaySo(b, "kw", double.NaN);
+                if (!(dv.GioDau > 0) || dv.KwDiesel <= 0) throw new System.Exception("\"bom\": \"gio_dau\" (giờ), \"kw\" (công suất động cơ diesel) phải > 0");
+                if (Lay(b, "bu") != null) dv.BomBu = LayCo(b, "bu", true) ? "co" : "khong";
+                KetQuaMang kq = new KetQuaMang(); kq.ChiHong = !coDau; // hệ chỉ có họng nước: trạm 2 bơm
+                return SoLieuBom.Tu(new MangOng(), kq, dv);
             }
             if (!TT_CungBanVe(g.Doc) || PhienThuyLuc.Mang == null || PhienThuyLuc.DauVao == null || PhienThuyLuc.KetQua == null || PhienThuyLuc.KetQua.Loi.Count > 0) return null;
             nguon = "phien"; return SoLieuBom.Tu(PhienThuyLuc.Mang, PhienThuyLuc.KetQua, PhienThuyLuc.DauVao);

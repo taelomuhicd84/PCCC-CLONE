@@ -174,7 +174,7 @@ namespace TKPCCC
                 Extents3d kg = TT_HopDau(db, (v, p, e) => v == "thuyluc").Value; Extents3d? cu = TT_HopDau(db, (v, p, e) => v == "bom"); // góc trên trái sơ đồ bơm: chỗ cũ, sơ đồ không gian lấn tới thì sang phải
                 bool lan = cu == null || (cu.Value.MinPoint.X < kg.MaxPoint.X && cu.Value.MaxPoint.X > kg.MinPoint.X && cu.Value.MinPoint.Y < kg.MaxPoint.Y && cu.Value.MaxPoint.Y > kg.MinPoint.Y);
                 Point3d g = lan ? new Point3d(kg.MaxPoint.X + 40 * chu, kg.MaxPoint.Y, 0) : new Point3d(cu.Value.MinPoint.X, cu.Value.MaxPoint.Y, 0);
-                ve += TT_VeSoDoBom(doc, g); bao.Insert(0, "Sơ đồ bơm: " + TT_DnTuChon() + "DN đường xả, mồi nước, cấp nước bể, họng tiếp nước, dung tích bình tích áp là trị số thường dùng, chưa tính: kiểm lại."); ra["bom"] = new object[] { Math.Round(g.X, 3), Math.Round(g.Y, 3) };
+                ve += TT_VeSoDoBom(doc, g); SoLieuBom sl = SoLieuBom.Tu(PhienThuyLuc.Mang, kq, PhienThuyLuc.DauVao); bao.Insert(0, "Sơ đồ bơm: " + TT_DnTuChon(sl) + string.Join(" ", sl.Nhac(!kq.ChiHong).ToArray())); ra["tram"] = TT_TramBom(sl); ra["bom"] = new object[] { Math.Round(g.X, 3), Math.Round(g.Y, 3) };
                 BomChon b = TrinhBayTl.ChonBom(kq, PhienThuyLuc.DauVao); ra["q_ls"] = Math.Round(b.Q, 2); ra["h_m"] = Math.Round(b.H, 2); ra["be_m3"] = Math.Round(b.VBe, 1);
                 ra["ket_luan"] = SoTinh.ChuMuc(kq.So.KetLuan());
                 List<PhepKiem> hong = kq.So.Kiem.FindAll(k => k.Muc == MucDat.KhongDat); if (hong.Count > 0) ra["chua_dat"] = hong.ConvertAll(k => k.Ten + ": " + k.GiaTri + "; cần " + k.DieuKien).ToArray();
@@ -192,11 +192,11 @@ namespace TKPCCC
         }
 
         /// Các cỡ ống trạm bơm máy tự chọn vì bảng Về bơm không có: báo ở cảnh báo, không in lên hình.
-        static string TT_DnTuChon()
+        static string TT_DnTuChon(SoLieuBom s)
         {
-            SoLieuBom s = SoLieuBom.Tu(PhienThuyLuc.Mang, PhienThuyLuc.KetQua, PhienThuyLuc.DauVao); List<string> ds = new List<string>(); if (s.HutTuChon) ds.Add("hút DN" + s.DnHut); if (s.DayTuChon) ds.Add("đẩy, góp DN" + s.DnDay); ds.Add("bơm bù DN" + s.DnBu);
+            List<string> ds = new List<string>(); if (s.HutTuChon) ds.Add("hút DN" + s.DnHut); if (s.CoBu) ds.Add("bơm bù DN" + s.DnBu);
             foreach (RaBom r in s.Ra) if (r.TuChon) ds.Add(r.Ten.Substring(0, 1).ToLower() + r.Ten.Substring(1) + " DN" + r.Dn);
-            return "ống máy tự chọn theo vận tốc hút ≤ " + SoVn.VietGon(TriSoTl.V_HUT, 1) + " m/s, đẩy ≤ " + SoVn.VietGon(TriSoTl.V_MAX, 1) + " m/s (TCVN 7336:2021 B.1.9): " + string.Join(", ", ds.ToArray()) + "; ";
+            if (ds.Count == 0) return ""; return "ống máy tự chọn theo vận tốc hút ≤ " + SoVn.VietGon(TriSoTl.V_HUT, 1) + " m/s, tuyến ra ≤ " + SoVn.VietGon(TriSoTl.V_MAX, 1) + " m/s (TCVN 7336:2021 B.1.9): " + string.Join(", ", ds.ToArray()) + ". ";
         }
 
         /// Hộp bao các đối tượng ModelSpace mà chon(giá trị khoá "sodo", khoá "pa", null = không có; đối tượng) nhận; null = không có.

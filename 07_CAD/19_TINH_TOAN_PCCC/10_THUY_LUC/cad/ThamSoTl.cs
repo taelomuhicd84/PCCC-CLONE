@@ -23,6 +23,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         internal static readonly string[] PP_TON_THAT = { "Q²·L/(100·K_T) — Bảng B.2", "A·Q²·L/100 — Bảng B.1" };
         internal static readonly string[] CUC_BO = { "20 % dọc đường (B.3.13)", "Chi tiết (B.3.12)" };
         internal static readonly string[] PP_VONG = { "½ Q mỗi nửa cho mọi cấu hình vòng (B.2.12, quy ước [KBT:22] mở rộng)", "Giải mạng mọi trường hợp (phân lưu thật)" };
+        internal static readonly string[] BOM_BU = { "Tự động", "Có", "Không" }, DU_PHONG = { "Động cơ diesel", "Động cơ điện" }, CHO_BE = { "Tự động", "Thấp hơn bơm", "Ngang hoặc cao hơn bơm" },
+            HANG_NHA = { "Hạng A, B, C; khu dân cư trên 5 000 người", "Hạng D, E", "Khu dân cư đến 5 000 người; nông nghiệp" }, GIO_PHUC_HOI = { "gio_phuc_hoi_abc", "gio_phuc_hoi_de", "gio_phuc_hoi_dan_cu" };
         internal static readonly string[] VI_TRI_BDK = { "Tại trạm bơm", "Tại điểm nguồn quét" };
         internal static readonly string[] MACH = { "Chung", "Riêng" };
         internal static readonly string[] LOAI_NHA = { "Nhà ở / công cộng / sản xuất ≤ 50 m", "Nhà ở > 50 m", "Công cộng, sản xuất > 50 m", "Hầm đường bộ" };
@@ -125,6 +127,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
             O(d, "TL_BU_Q", BOM, "Q bơm bù áp chọn", "Q_bù", "l/s", "", NguonSo.MacDinh, Q_MIN, Q_MAX, QU_BOM, "Trống = 2 l/s");
             O(d, "TL_BU_H", BOM, "H bơm bù áp chọn", "H_bù", "m", "", NguonSo.MacDinh, 0, CAO_MAX, QU_BOM, "Trống = H bơm chính + 10 m");
             O(d, "TL_BE", BOM, "Thể tích bể chọn", "V_bể", "m³", "", NguonSo.MacDinh, S_MIN, S_MAX, QU_BOM, "Trống = thể tích tính làm tròn lên 1 m³");
+            C(d, "TL_BOM_BU", BOM, "Có bơm bù áp", BOM_BU, BOM_BU[0], NguonSo.MacDinh, T7336 + "5.7.4; hồ sơ mẫu", "Tự động = hệ có đầu phun thì có, hệ chỉ có họng nước thì trạm 2 bơm");
+            C(d, "TL_BOM_DU_PHONG", BOM, "Bơm dự phòng", DU_PHONG, DU_PHONG[0], NguonSo.MacDinh, "QCVN 10:2025/BCA H.3.1, H.3.2", "Động cơ điện thì phải có hai nguồn điện độc lập");
+            C(d, "TL_CHO_BE", BOM, "Chỗ đặt bể so với bơm", CHO_BE, CHO_BE[0], NguonSo.MacDinh, "TCVN 4513:1988 7.13", "Tự động = ngang bơm khi TL_Z_NUOC cao hơn TL_Z_BOM; bể ngang bơm thì không rọ hút, không mồi nước");
+            C(d, "TL_HANG_NHA", BOM, "Giờ phục hồi bể theo hạng nhà", HANG_NHA, HANG_NHA[0], NguonSo.MacDinh, "QCVN 10:2025/BCA H.1.3.4", "Ra cỡ ống cấp nước vào bể");
+            O(d, "TL_GIO_DAU", BOM, "Bồn dầu diesel đủ cho bơm chạy", "t_dầu", "h", "3", NguonSo.MacDinh, 0, 72, "đề xuất theo 7/9 công trình mẫu, CHƯA CÓ NGUYÊN VĂN", "Sửa được; ghi vào ghi chú của sơ đồ bơm");
+            O(d, "TL_KW_DIESEL", BOM, "Công suất động cơ diesel", "N_d", "kW", "", NguonSo.MacDinh, 0, 1000, "catalogue bơm", "Trống = không ghi số lít dầu lên sơ đồ bơm");
             bool coTu = dq != null && dq.Hong.Count > 0;
             C(d, "TL_HONG_CO", HO, "Có họng nước vách tường", CO_KHONG, coTu ? "Có" : "Không", coTu ? NguonSo.BanVe : NguonSo.MacDinh, "QCVN 10:2025 PL H", "Có nếu quét được tủ");
             C(d, "TL_HONG_MACH", HO, "Mạch họng", MACH, MACH[0], NguonSo.MacDinh, "QCVN 10:2025 H.2.15", "");
@@ -366,6 +374,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (dv.NhacNgoai != "") dv.CanhBaoVao.Add(dv.NhacNgoai);
             dv.QBomChon = Doc(ds, "TL_BOM_Q", false, loi); dv.HBomChon = Doc(ds, "TL_BOM_H", false, loi);
             dv.QBu = Doc(ds, "TL_BU_Q", false, loi); dv.HBu = Doc(ds, "TL_BU_H", false, loi); dv.VBeChon = Doc(ds, "TL_BE", false, loi);
+            dv.BomBu = new string[] { "", "co", "khong" }[Chon(ds, "TL_BOM_BU", BOM_BU)]; dv.DuPhongDien = Chon(ds, "TL_BOM_DU_PHONG", DU_PHONG) == 1; dv.ChoBe = new string[] { "", "duoi", "ngang" }[Chon(ds, "TL_CHO_BE", CHO_BE)];
+            dv.GioPhucHoi = Bang7336.Nguong(GIO_PHUC_HOI[Chon(ds, "TL_HANG_NHA", HANG_NHA)]); dv.GioDau = Doc0(ds, "TL_GIO_DAU", dv.GioDau, loi); dv.KwDiesel = Doc(ds, "TL_KW_DIESEL", false, loi);
             dv.ViTriBdk = Chu(ds, "TL_VI_TRI_BDK") == VI_TRI_BDK[1] ? "nguon" : "tram_bom";
             dv.SoTruc = Chu(ds, "TL_VE_BOM_SO_TRUC") == "2" ? 2 : 1;
             if (veBom != null) foreach (DoanVeBom d in veBom) if (d != null) dv.VeBom.Add(d);
