@@ -16,7 +16,8 @@ namespace TKPCCC
         static HinhPhang TT_HinhMatBang(Database db, double caoChu)
         {
             KetQuaMang kq = PhienThuyLuc.KetQua; if (kq == null || kq.Loi.Count > 0) return null;
-            HinhPhang h = SoDoKg.MatBang(PhienThuyLuc.Mang, kq, caoChu, TT_ChuMatBang(db), GocNgang()); return h.Net.Count == 0 ? null : h;
+            double k = HeSoMet(db); TangQuet t = kq.DauChuDao < 0 ? null : TT_TangChuDao();
+            HinhPhang h = SoDoKg.MatBang(PhienThuyLuc.Mang, kq, caoChu, TT_ChuMatBang(db), GocNgang(), t == null || t.Khung == null ? null : new double[] { (t.Khung[0] - t.GocX) * k, (t.Khung[1] - t.GocY) * k, (t.Khung[2] - t.GocX) * k, (t.Khung[3] - t.GocY) * k }); return h.Net.Count == 0 ? null : h;
         }
 
         /// Hộp bao (m, trừ gốc tầng) của chữ, kích thước, chữ dẫn có sẵn quanh tầng có đầu phun chủ đạo.

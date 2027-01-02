@@ -119,13 +119,31 @@ namespace TKPCCC
             k.Chu.Add(c); HnThem(k.G, TaoChu(k.G, k.W(c.X, c.Y), t, k.Cao / k.M, f * 180 / Math.PI, true, lop), dau);
         }
 
+        /// Như HnChuCanh nhưng được ra xa: thử các ô quanh khối q tới 6 m, chữ không nằm sát thì kéo đường dẫn. Chỉ cho chữ không phải để máy nhận lại theo khoảng cách.
+        static void HnChuXa(HnMb k, BtKhoi q, string t, ObjectId lop, params string[] dau)
+        {
+            double f = GocNgang(), u = Math.Cos(f), v = Math.Sin(f), a = HnRong(k, t) / 2, b = k.Cao / 2, cu = Math.Abs(q.Ux * u + q.Uy * v), cv = Math.Abs(q.Uy * u - q.Ux * v), hx = q.A * cu + q.B * cv, hy = q.A * cv + q.B * cu;
+            List<BtKhoi> can = k.Chu.Concat(k.Tb.Select(x => x.K)).Concat(k.Ong.Select(HnKhoi)).Concat(k.Cot).ToList(); double diem = double.MaxValue, cao = 1.4 * b; BtKhoi c = null; double[] tot = null; // cao: dấu chữ Việt nhô ra khỏi cao chữ
+            for (double dy = 0; dy <= 6; dy += b) for (double dx = 0; dx <= a + hx + 4; dx += 0.5) foreach (int sy in new int[] { 1, -1 }) foreach (int sx in new int[] { 1, -1 })
+                        {
+                            if (dy < hy + 2 * b && dx < hx + a + b) continue;
+                            BtKhoi x = new BtKhoi { X = q.X + u * dx * sx - v * dy * sy, Y = q.Y + v * dx * sx + u * dy * sy, Ux = u, Uy = v, A = a, B = b }; double xa = Math.Max(Math.Max(0, dy - hy - b), Math.Max(0, dx - hx - a)), d = 0.1 * (dx + dy) + 0.2 * xa; if (d >= diem) continue;
+                            x.B = cao; d += 2 * can.Count(z => BtCham(x, z, 0.05)); x.B = b; if (d < diem) { diem = d; c = x; tot = new double[] { dx * sx, dy * sy, xa }; }
+                        }
+            k.Chu.Add(c); HnThem(k.G, TaoChu(k.G, k.W(c.X, c.Y), t, k.Cao / k.M, f * 180 / Math.PI, true, lop), dau);
+            if (tot[2] <= k.Cao) return; // chữ nằm sát: không cần đường dẫn
+            double ex = Math.Max(-hx, Math.Min(hx, tot[0])), ey = Math.Max(-hy, Math.Min(hy, tot[1])), gx = Math.Max(tot[0] - a, Math.Min(tot[0] + a, ex)), gy = tot[1] + Math.Max(-1.4 * b, Math.Min(1.4 * b, ey - tot[1]));
+            Func<double, double, Point3d> w = (x, y) => k.W(q.X + u * x - v * y, q.Y + v * x + u * y); HnThem(k.G, TaoPline(new List<Point3d> { w(ex, ey), w(gx, gy) }, false, lop), dau);
+        }
+
         /// Ống máy vẽ nối thêm (nhánh tủ, nhánh tiếp nước): polyline trên layer của mã ống, kèm chữ DN ở đoạn dài nhất.
         static void HnVeOng(HnMb k, List<double[]> p, int dn, string khoa)
         {
             HnThem(k.G, TaoPline(p.Select(q => k.W(q[0], q[1])).ToList(), false, DamBaoLopDay(k.G.Db, k.G.Tr, CaiDat.TenLop("ONG_DN" + dn))), khoa, "1");
             int j = Enumerable.Range(0, p.Count - 1).OrderByDescending(i => Math.Round(TinhDoRoi.Cach(p[i], p[i + 1]), 2)).First();
             for (int i = 0; i + 1 < p.Count; i++) k.Ong.Add(new HnOng { X1 = p[i][0], Y1 = p[i][1], X2 = p[i + 1][0], Y2 = p[i + 1][1], Dn = dn, Net = "moi" + k.Ong.Count, D1 = i == 0, D2 = i == p.Count - 2 });
-            HnChuDoan(k, p[j], p[j + 1], "DN" + dn, DamBaoLayer(k.G.Db, k.G.Tr, LAYER_NHAN, 7), false, khoa, "1");
+            ObjectId lop = DamBaoLayer(k.G.Db, k.G.Tr, LAYER_NHAN, 7);
+            if (!HnChuDoan(k, p[j], p[j + 1], "DN" + dn, lop, false, khoa, "1")) HnChuXa(k, HnKhoi(new HnOng { X1 = p[j][0], Y1 = p[j][1], X2 = p[j + 1][0], Y2 = p[j + 1][1] }), "DN" + dn, lop, khoa, "1"); // nhánh ngắn hơn chữ: ghi bên cạnh
         }
 
         /// Chỗ cắt hoặc chạm giữa đoạn a-b và ống o: tham số m dọc a-b; NaN = không gặp. Chạy chồng lên nhau thì trả chỗ gặp đầu tiên.
@@ -147,7 +165,7 @@ namespace TKPCCC
         {
             HnPhaiModel(g); double tiaSo = LaySo(o, "so_tia", 0); int cuon = HnCuon(o, 1); bool voi = LayCo(o, "voi", false);
             if (Lay(o, "loi_ra") != null && !(tiaSo >= 1 && tiaSo == Math.Floor(tiaSo))) throw new System.Exception("hong_nuoc cần \"so_tia\": số tia nước tính toán cho một điểm, lấy ở Bảng H.5 (nhà ở, nhà công cộng), Bảng H.6 (nhà sản xuất, nhà kho) QCVN 10:2025/BCA");
-            List<BtNen> ds = BtQuet(g, o); Dictionary<string, object> kq;
+            List<BtNen> ds = BtQuet(g, o); Dictionary<string, object> kq; List<string> apBao = new List<string>(); if (g.TuDat.Count > 0 && Lay(o, "loi_ra") != null && HnApTuong(g, ds, HopOp(g, o), apBao)) ds = BtQuet(g, o);
             if (Lay(o, "loi_ra") == null) { kq = BtBuoc1(ds); kq["op"] = "hong_nuoc"; ((List<string>)kq["canh_bao"]).Add("gọi lại thì kèm \"so_tia\" (QCVN 10:2025/BCA Bảng H.5, H.6)"); g.KqDoc.Add(kq); return; }
             BtNhanLoiRa(g, ds, Lay(o, "loi_ra"));
             double dai = cuon * BtSo("hn_cuon_dai"), tia = BtSo("hn_tia_dac") * BtSo("hn_tia_ngang"); BtCo co = BtLayCo(g, HN_TU); int soTia = Math.Min(2, (int)tiaSo); // H.2.4: từ 2 tia trở lên đều bố trí 2 tia một điểm
@@ -161,10 +179,41 @@ namespace TKPCCC
             foreach (BtNen n in ve) HnXoa(g, mb[n].H, HN_DAU);
             kq = BtVe(g, ds);
             foreach (BtNen n in ve) { HnNhanh(n, mb[n], co, ong); if (voi) HnDuongVoi(n, mb[n], co, can[n], dai, tia, dv); }
-            List<string> bao = ds.SelectMany(n => n.Bao).Select(s => s.Replace("đè lên chữ \"ống DN", "đè lên \"ống DN")).Distinct().ToList();
+            List<string> bao = ds.SelectMany(n => n.Bao).Select(s => s.Replace("đè lên chữ \"ống DN", "đè lên \"ống DN")).Distinct().ToList(); bao.InsertRange(0, apBao);
             bao.Add("máy không tự tính: khu cao hơn " + SoVn.VietGon(BtSo("hn_tia_dac"), 0) + " m thì tia nước đặc phải bằng chiều cao khu, nhà trên 50 m là 8 m hoặc 16 m (QCVN 10:2025/BCA H.2.7); buồng thang không nhiễm khói thì không đặt tủ ở đó (H.2.14)");
             if (cuon == 2) bao.Add("tủ 2 cuộn vòi: tổng vòi đến " + SoVn.VietGon(BtSo("hn_voi_max"), 0) + " m chỉ được khi các vòi nối sẵn với họng và lăng (" + BtCanCu("hn_voi_max") + "); khi bóc khối lượng sửa SO_HONG_TU thành 2");
             kq["canh_bao"] = bao; kq["op"] = "hong_nuoc"; kq["tam_m"] = Math.Round(dai + tia, 1); kq["chua_phu"] = chua; kq["ong"] = ong; if (voi) kq["duong_voi"] = dv; g.KqDoc.Add(kq);
+        }
+
+        /// Tủ do "dat" của cùng gói spec mà đè lên ống chính, hoặc đứng sát tường nhưng không áp lưng vào tường: dời, xoay về chỗ trống gần nhất trên tường, cột. Tủ có từ trước thì không động. Trả true khi có dời.
+        static bool HnApTuong(GoiSpec g, List<BtNen> ds, double[] hop, List<string> bao)
+        {
+            BtCo co = BtLayCo(g, HN_TU); double tim = BtSo("tim_cho_trong"); List<string> doi = new List<string>(), ket = new List<string>();
+            foreach (BtNen n in ds)
+            {
+                HnMb k = HnGom(g, ds.Count == 1 ? hop : n.Mb.H, n.Mb.GocX, n.Mb.GocY, HN_DAU); List<HnOng> lon = k.Ong.FindAll(x => x.Dn >= BtSo("hn_ong_min")); n.Chu.AddRange(k.Ong.Select(HnKhoi));
+                foreach (ObjectId id in g.TuDat)
+                {
+                    BlockReference br = id.IsErased ? null : g.Tr.GetObject(id, OpenMode.ForWrite) as BlockReference; if (br == null) continue;
+                    double x = br.Position.X * k.M - k.Gx, y = br.Position.Y * k.M - k.Gy; HnTb t = k.Tb.Find(z => z.Ma == HN_TU && Math.Abs(z.X - x) + Math.Abs(z.Y - y) < 0.01); int i = n.Mb.PhongTai(x, y); if (t == null || i < 0) continue;
+                    double[] q; double xa = n.Mb.Phong[i].ToiRanh(x, y, out q), c = Math.Cos(br.Rotation), s = Math.Sin(br.Rotation); bool de = lon.Exists(z => BtCham(t.K, HnKhoi(z), 0.03));
+                    bool ap = xa <= co.B + 0.1 && Math.Abs(c * q[2] + s * q[3]) > 0.98 && -s * (x - q[0]) + c * (y - q[1]) > -1e-6; if (!de && (ap || xa > 0.6)) continue;
+                    n.Chan.RemoveAll(z => Math.Abs(z.X - x) + Math.Abs(z.Y - y) < 0.01);
+                    BtDo d = (BtCanh(n, i, q[0], q[1], q[2], q[3], 0, 0, 0, 0, tim, tim, BtSo("nut_trong_truoc"), co) ?? new List<BtDo> { null })[0];
+                    if (d == null)
+                    {
+                        double nx = -q[3], ny = q[2]; if (nx * (x - q[0]) + ny * (y - q[1]) < 0) { nx = -nx; ny = -ny; }
+                        d = BtGan(i, q[0], q[1], nx, ny, co); if (xa > 1 || n.Chan.Exists(z => BtCham(d.K, z, 0.02))) d = null; // máy không nhận ra tường đặc (vách tôn, kính): áp vào mép gian phòng ngay cạnh
+                    }
+                    if (d == null) { if (de) ket.Add(n.O(x, y)); n.Chan.Add(t.K); continue; }
+                    if (lon.Exists(z => BtCham(d.K, HnKhoi(z), 0.03))) ket.Add(n.O(d.X, d.Y));
+                    n.Chan.Add(d.K); if (Math.Abs(d.X - x) + Math.Abs(d.Y - y) < 0.01 && Math.Cos(d.Goc - br.Rotation) > 0.999) continue;
+                    doi.Add(n.O(x, y) + " tới " + n.O(d.X, d.Y)); br.TransformBy(Matrix3d.Displacement(k.W(d.X, d.Y) - k.W(x, y)) * Matrix3d.Rotation(d.Goc - br.Rotation, Vector3d.ZAxis, br.Position));
+                }
+            }
+            if (doi.Count > 0) bao.Add("tủ đặt bằng dat đè ống chính hoặc chưa áp lưng vào tường, máy đã dời, xoay: " + BtGon(doi));
+            if (ket.Count > 0) bao.Add("tủ " + BtGon(ket) + " đè lên ống chính mà quanh đó không có chỗ tường trống: dời tủ hoặc dời ống");
+            return doi.Count > 0;
         }
 
         static int HnCuon(Dictionary<string, object> o, int macDinh) { double c = LaySo(o, "cuon", macDinh); if (c != 1 && c != 2) throw new System.Exception("\"cuon\" là số cuộn vòi trong một tủ: 1 hoặc 2"); return (int)c; }
@@ -287,17 +336,20 @@ namespace TKPCCC
         {
             int min = (int)BtSo("hn_ong_min"), dn = (int)BtSo("hn_nhanh"); List<HnOng> lon = k.Ong.FindAll(o => o.Dn >= min); List<BtDo> tu = n.Dat.FindAll(d => d.Ma == HN_TU); if (tu.Count == 0) return;
             if (lon.Count == 0) { n.Bao.Add("trong \"hop\" chưa có ống DN" + min + " trở lên nên chưa vẽ nhánh vào tủ: vẽ ống xong gọi lại thao tác này"); return; }
-            List<string> cat = new List<string>();
+            List<string> cat = new List<string>(), de = new List<string>();
             foreach (BtDo d in tu)
             {
                 HnTb t = k.Tb.Find(x => x.Ma == HN_TU && TinhDoRoi.Cach(new double[] { x.X, x.Y }, new double[] { d.X, d.Y }) < 0.02); double goc = t != null ? t.Goc : d.Goc, cx = (co.X0 + co.X1) / 2, cy = (co.Y0 + co.Y1) / 2, u1 = Math.Cos(goc), u2 = Math.Sin(goc);
                 BtKhoi h = new BtKhoi { X = d.X + cx * u1 - cy * u2, Y = d.Y + cx * u2 + cy * u1, Ux = u1, Uy = u2, A = co.A, B = co.B, T = HN_TU };
-                if (k.Ong.Exists(o => BtCham(h, HnKhoi(o), 0.03))) continue; // người dùng đã nối ống vào tủ
+                List<HnOng> cham = k.Ong.FindAll(o => BtCham(h, HnKhoi(o), 0.03)); Func<double, double, bool> dau = (x, y) => BtToiDoan(h.X, h.Y, h.Ux, h.Uy, h.A, x, y) <= h.B + 0.03;
+                if (cham.Exists(o => o.Dn < min || o.D1 && dau(o.X1, o.Y1) || o.D2 && dau(o.X2, o.Y2))) continue; // người dùng đã nối ống vào tủ
+                if (cham.Count > 0) de.Add(n.O(d.X, d.Y)); // ống chính đi ngang qua tủ không phải là đã nối
                 int soCat; List<double[]> tot = HnNoi(k, n.Mb.Vach, h, lon, q => tu.Count(x => x != d && !x.CoSan && BtCham(q, x.K, 0)), 0, out soCat);
                 if (tot == null) { n.Bao.Add("tủ " + n.O(d.X, d.Y) + ": không tìm được đường nối tới ống DN" + min + " trở lên, tự vẽ nhánh"); continue; }
                 if (soCat > 0) cat.Add(n.O(d.X, d.Y));
                 HnVeOng(k, tot, dn, HN_DAU); double[] cuoi = tot[tot.Count - 1]; kq.Add(new Dictionary<string, object> { { "tu", n.Ra2(d.X, d.Y) }, { "noi", n.Ra2(cuoi[0], cuoi[1]) }, { "dn", dn } });
             }
+            if (de.Count > 0) n.Bao.Add("tủ " + BtGon(de) + " nằm đè lên ống chính đi ngang: dời tủ ra khỏi ống");
             if (cat.Count > 0) n.Bao.Add("nhánh của tủ " + BtGon(cat) + " cắt ngang ống khác vì không còn đường nào: bộ tính thủy lực coi chỗ cắt là chỗ nối, sửa tay");
         }
 

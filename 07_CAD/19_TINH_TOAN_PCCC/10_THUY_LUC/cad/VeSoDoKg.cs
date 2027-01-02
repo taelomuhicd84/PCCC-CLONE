@@ -49,6 +49,7 @@ namespace TKPCCC
 
             TT_NapMau();
             if (PhienThuyLuc.Mang != null && PhienThuyLuc.DuLieu != null) PhienThuyLuc.Mang.VanBaoDong = PhienThuyLuc.DuLieu.UngVienNguon.FindAll(p => p.Length < 4 || p[3] == 0);
+            if (PhienThuyLuc.Mang != null && PhienThuyLuc.DuLieu != null) PhienThuyLuc.Mang.VanMb = PhienThuyLuc.DuLieu.VanMb;
             HinhPhang hinh = SoDoKg.Dung(PhienThuyLuc.Mang, coKq ? kq : null, PhienThuyLuc.DauVao, pc, dz, caoChu * heSo, PhienThuyLuc.SoDoGhiKq(), PhienThuyLuc.SoDoCaoDo());
             TT_ChepMau(db, hinh);
             HinhPhang matBang = TT_HinhMatBang(db, caoChu * heSo); if (matBang != null) TT_ChepMau(db, matBang);

@@ -35,6 +35,7 @@ namespace TKPCCC
             public double ZNoc = double.NaN, ZHien = double.NaN, Buoc = MaiNha.BUOC; // NaN = cao tim ống của tầng, độ dốc quy ước
             public Dictionary<string, object> ThamSo = new Dictionary<string, object>();
             public int TangMai = -1;                              // tầng đặt mái đã chọn; -1 = tầng có Noc, không có Noc thì tầng cao nhất có đầu phun
+            public Action SauTinh;                                // chạy sau khi tính, trước khi vẽ
             public List<string> Bao = new List<string>();         // cảnh báo, câu quan trọng đứng trước
             public Point3d? Tai;                                  // góc dưới trái sơ đồ không gian; null = chỗ hình vẽ lần trước, chưa có thì bên phải bản vẽ
         }
@@ -140,9 +141,18 @@ namespace TKPCCC
             ThamSo bdk = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_VI_TRI_BDK"); // van báo động vẽ trên mặt bằng thì sơ đồ đặt ở đó, không đặt ở trạm bơm
             if (bdk.Nguon == NguonSo.MacDinh) bdk.GiaTri = ThamSoTl.VI_TRI_BDK[dq.UngVienNguon.Exists(p => p.Length < 4 || p[3] == 0) ? 1 : 0];
             if (y.ThamSo.Count > 0) ThamSoTl.GhiDe(PhienThuyLuc.DsThamSo, y.ThamSo, PhienThuyLuc.VeBom, PhienThuyLuc.HangOng, bao);
+            ThamSo q1 = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_Q1"); if (q1.Nguon == NguonSo.MacDinh) { q1.GiaTri = ""; q1.Nguon = NguonSo.Tinh; } // q1 máy nâng ở lần vẽ trước: tính lại từ đầu
             TT_TinhVaIn(ed);
-
-            KetQuaMang kq = PhienThuyLuc.KetQua; bool coKq = kq != null && kq.Loi.Count == 0; double chu = PhienThuyLuc.CaoChuSoDo() / HeSoMet(db);
+            KetQuaMang kq = PhienThuyLuc.KetQua; DauVaoMang dv0 = PhienThuyLuc.DauVao;
+            if (kq != null && kq.Loi.Count == 0 && !kq.ChiHong && kq.DauChuDao >= 0 && double.IsNaN(dv0.Q1) && kq.P1 < dv0.PMinHang)
+            {
+                double k0 = PhienThuyLuc.Mang.Nut[kq.DauChuDao].K; if (!(k0 > 0)) k0 = dv0.KMacDinh;
+                q1.GiaTri = SoVn.Viet(Math.Ceiling(1000 * k0 * Math.Sqrt(dv0.PMinHang)) / 1000, 3); q1.Nguon = NguonSo.MacDinh;
+                bao.Insert(0, "Đầu chủ đạo theo Ω·i = " + SoVn.Viet(kq.Q1, 3) + " l/s chỉ có P1 = " + SoVn.Viet(kq.P1, 4) + " MPa, dưới áp tối thiểu " + SoVn.VietGon(dv0.PMinHang, 3) + " MPa của đầu phun (TCVN 7336:2021 B.1.9): máy lấy q1 = " + q1.GiaTri + " l/s rồi tính lại vùng, bơm, bể; muốn số khác thì nhập tham số TL_Q1.");
+                TT_TinhVaIn(ed); kq = PhienThuyLuc.KetQua;
+            }
+            bool coKq = kq != null && kq.Loi.Count == 0; if (coKq && y.SauTinh != null) y.SauTinh();
+            double chu = PhienThuyLuc.CaoChuSoDo() / HeSoMet(db);
             if (!coKq)
                 using (Transaction tr = db.TransactionManager.StartTransaction())
                 {
@@ -164,7 +174,7 @@ namespace TKPCCC
                 Extents3d kg = TT_HopDau(db, (v, p, e) => v == "thuyluc").Value; Extents3d? cu = TT_HopDau(db, (v, p, e) => v == "bom"); // góc trên trái sơ đồ bơm: chỗ cũ, sơ đồ không gian lấn tới thì sang phải
                 bool lan = cu == null || (cu.Value.MinPoint.X < kg.MaxPoint.X && cu.Value.MaxPoint.X > kg.MinPoint.X && cu.Value.MinPoint.Y < kg.MaxPoint.Y && cu.Value.MaxPoint.Y > kg.MinPoint.Y);
                 Point3d g = lan ? new Point3d(kg.MaxPoint.X + 40 * chu, kg.MaxPoint.Y, 0) : new Point3d(cu.Value.MinPoint.X, cu.Value.MaxPoint.Y, 0);
-                ve += TT_VeSoDoBom(doc, g); bao.Insert(0, "Sơ đồ bơm: DN có dấu * do máy tự chọn; DN đường xả, mồi nước, cấp nước bể, họng tiếp nước, dung tích bình tích áp là trị số thường dùng, chưa tính: kiểm lại."); ra["bom"] = new object[] { Math.Round(g.X, 3), Math.Round(g.Y, 3) };
+                ve += TT_VeSoDoBom(doc, g); bao.Insert(0, "Sơ đồ bơm: " + TT_DnTuChon() + "DN đường xả, mồi nước, cấp nước bể, họng tiếp nước, dung tích bình tích áp là trị số thường dùng, chưa tính: kiểm lại."); ra["bom"] = new object[] { Math.Round(g.X, 3), Math.Round(g.Y, 3) };
                 BomChon b = TrinhBayTl.ChonBom(kq, PhienThuyLuc.DauVao); ra["q_ls"] = Math.Round(b.Q, 2); ra["h_m"] = Math.Round(b.H, 2); ra["be_m3"] = Math.Round(b.VBe, 1);
                 ra["ket_luan"] = SoTinh.ChuMuc(kq.So.KetLuan());
                 List<PhepKiem> hong = kq.So.Kiem.FindAll(k => k.Muc == MucDat.KhongDat); if (hong.Count > 0) ra["chua_dat"] = hong.ConvertAll(k => k.Ten + ": " + k.GiaTri + "; cần " + k.DieuKien).ToArray();
@@ -179,6 +189,14 @@ namespace TKPCCC
             TT_In(ed, "SDNL", "ve=" + ve + " dau=" + ra["dau_phun"] + " tu=" + ra["tu"] + " ong=" + SoVn.Inv(dai, 1) + " tinh=" + (coKq ? 1 : 0) + " tai=" + SoVn.Inv(tai.X, 3) + ";" + SoVn.Inv(tai.Y, 3));
             PhienThuyLuc.XongLenh(coKq ? "Đã vẽ sơ đồ không gian và sơ đồ nguyên lý bơm." : "Đã vẽ sơ đồ không gian; chưa tính được nên chưa có sơ đồ bơm: " + (kq == null ? "" : kq.Loi[0]));
             return ra;
+        }
+
+        /// Các cỡ ống trạm bơm máy tự chọn vì bảng Về bơm không có: báo ở cảnh báo, không in lên hình.
+        static string TT_DnTuChon()
+        {
+            SoLieuBom s = SoLieuBom.Tu(PhienThuyLuc.Mang, PhienThuyLuc.KetQua, PhienThuyLuc.DauVao); List<string> ds = new List<string>(); if (s.HutTuChon) ds.Add("hút DN" + s.DnHut); if (s.DayTuChon) ds.Add("đẩy, góp DN" + s.DnDay); ds.Add("bơm bù DN" + s.DnBu);
+            foreach (RaBom r in s.Ra) if (r.TuChon) ds.Add(r.Ten.Substring(0, 1).ToLower() + r.Ten.Substring(1) + " DN" + r.Dn);
+            return "ống máy tự chọn theo vận tốc hút ≤ " + SoVn.VietGon(TriSoTl.V_HUT, 1) + " m/s, đẩy ≤ " + SoVn.VietGon(TriSoTl.V_MAX, 1) + " m/s (TCVN 7336:2021 B.1.9): " + string.Join(", ", ds.ToArray()) + "; ";
         }
 
         /// Hộp bao các đối tượng ModelSpace mà chon(giá trị khoá "sodo", khoá "pa", null = không có; đối tượng) nhận; null = không có.
@@ -241,7 +259,8 @@ namespace TKPCCC
             // lỗi giữa chừng thì dấu vẫn phải khớp phiên: phiên còn của bản vẽ cũ thì giữ dấu cũ, đã sang bản vẽ này thì ghi dấu mới
             try { TT_QuetSdnl(g.Doc, y); } finally { if (!cung && TT_CungBanVe(g.Doc)) TT_TuSpec.Clear(); }
             Dictionary<string, object> ra;
-            try { ra = TT_VeSdnl(g.Doc, y); List<string> them = new List<string>(); CvTheoChuDao(g, them); if (ra.ContainsKey("canh_bao")) them.InsertRange(0, (string[])ra["canh_bao"]); if (them.Count > 0) ra["canh_bao"] = them.ToArray(); ra["op"] = "so_do_chua_chay"; }
+            List<string> them = new List<string>(); y.SauTinh = delegate { CvTheoChuDao(g, them); };
+            try { ra = TT_VeSdnl(g.Doc, y); if (ra.ContainsKey("canh_bao")) them.InsertRange(0, (string[])ra["canh_bao"]); if (them.Count > 0) ra["canh_bao"] = them.ToArray(); ra["op"] = "so_do_chua_chay"; }
             finally
             {
                 foreach (string ma in y.ThamSo.Keys) { ThamSo t = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, ma); if (t != null) TT_TuSpec.Add(ma + "=" + t.GiaTri); }

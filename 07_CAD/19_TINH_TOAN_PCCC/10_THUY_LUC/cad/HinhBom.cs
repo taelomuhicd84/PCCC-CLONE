@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace TKPCCC.TinhToan.ThuyLuc
 {
-    /// Một tuyến ra khỏi ống góp đẩy: BaoDong = qua cụm van báo động (sprinkler), không thì qua van cổng (họng, ngoài nhà).
+    /// Một tuyến ra khỏi ống góp đẩy: BaoDong = qua cụm van báo động (sprinkler), không thì chỉ qua van cổng giám sát (họng, ngoài nhà).
     /// Nut: các chỗ nước vào mạng mà tuyến cấp tới; sơ đồ không gian lấy DN đường về bơm theo đó.
     /// MotChieu = van giám sát + van một chiều (trục không mang van báo động của sơ đồ phân tầng); Y = cao độ tuyến trên hình, ghi khi vẽ.
     /// Truc = tuyến lên trục cấp của mạng trong nhà (không phải mạch họng riêng, ngoài nhà).
@@ -15,7 +15,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         const int DN_NGOAI_MIN = 100; // QCVN 10:2025/BCA H.1.4.5 (qcvn10-2025-phu-luc-h.md:119): khu dân cư, cơ sở sản xuất "không được nhỏ hơn 100 mm"
         public BomChon Bom;
         public int DnHut, DnDay, DnGop, DnBu;
-        public bool HutTuChon, DayTuChon;             // DN không có ở bảng "Về bơm" ⇒ ghi dấu *
+        public bool HutTuChon, DayTuChon;             // DN không có ở bảng "Về bơm": máy chọn, lệnh vẽ báo ở cảnh báo, không ghi lên hình
         public List<RaBom> Ra = new List<RaBom>();
 
         public static SoLieuBom Tu(MangOng m, KetQuaMang kq, DauVaoMang dv)
@@ -73,7 +73,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 s.DnGop = s.DnDay;
             }
             s.DnBu = DnNho(s.Bom.QBu, TriSoTl.V_HUT, dv); // quy ước plugin: ống đẩy bơm bù áp cùng DN ống hút
-            if (dv.ViTriBdk == "nguon") foreach (RaBom t in s.Ra) t.BaoDong = false; // van báo động ở chỗ nước vào mạng (sơ đồ không gian vẽ), trạm bơm chỉ có van cổng
+            if (dv.ViTriBdk == "nguon") foreach (RaBom t in s.Ra) t.BaoDong = false; // van báo động ở chỗ nước vào mạng (sơ đồ không gian vẽ), trạm bơm chỉ có van cổng giám sát
             return s;
         }
 
@@ -127,9 +127,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             { "VAN_GIAM_SAT", VAN }, { "VAN_KHOA", KHOA }, { "BOM", BOM }, { "BOM_BU", BOM }, { "VAN_BAO_DONG", BOM }, { "VAN_1_CHIEU", KY }, { "KHOP_MEM", KY }, { "Y_LOC", KY },
             { "DONG_HO", KY }, { "BINH_TICH_AP", KY }, { "TU_BOM", KY }, { "VAN_PHAO", KY }, { "HONG_TIEP_BOM", KY } }; // không có ở đây: layer ống
         static readonly Dictionary<string, double> TI_LE = new Dictionary<string, double> {
-            { "VAN_GIAM_SAT", 0.8 }, { "VAN_CONG", 0.8 }, { "VAN_KHOA", 0.8 }, { "VAN_1_CHIEU", 0.91 }, { "VAN_AN_TOAN", 0.8 }, { "VAN_BAO_DONG", 0.58 }, { "RO_HUT", 1.1 }, { "DONG_HO", 0.9 },
+            { "VAN_GIAM_SAT", 0.8 }, { "VAN_KHOA", 0.8 }, { "VAN_1_CHIEU", 0.91 }, { "VAN_AN_TOAN", 0.8 }, { "VAN_BAO_DONG", 0.58 }, { "RO_HUT", 1.1 }, { "DONG_HO", 0.9 },
             { "HONG_TIEP_BOM", 0.73 }, { "HONG_LAY", 0.65 } }; // không có ở đây: 1
-        static readonly string[] BANG_KY_HIEU = { "VAN_GIAM_SAT", "VAN_BAO_DONG", "VAN_CONG", "VAN_KHOA", "VAN_1_CHIEU", "VAN_AN_TOAN", "KHOP_MEM", "Y_LOC", "RO_HUT", "DONG_HO", "CONG_TAC_AP", "HONG_TIEP_BOM", "HONG_LAY" };
+        static readonly string[] BANG_KY_HIEU = { "VAN_GIAM_SAT", "VAN_BAO_DONG", "VAN_KHOA", "VAN_1_CHIEU", "VAN_AN_TOAN", "KHOP_MEM", "Y_LOC", "RO_HUT", "DONG_HO", "CONG_TAC_AP", "HONG_TIEP_BOM", "HONG_LAY" };
 
         readonly HinhPhang h = new HinhPhang();
 
@@ -194,8 +194,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 Day(ONG, NET_ONG, xh, -68.2, xh, y, xh + 1, y); Dat("RO_HUT", xh, -68.2, 0);
                 Tuyen(xh + 1, y, 0, XG - xh - 1, "DONG_HO", 122.3 - xh, "VAN_GIAM_SAT", 129.5 - xh, "Y_LOC", 145.1 - xh, "KHOP_MEM", 151.3 - xh, bu ? "BOM_BU" : "BOM", 159.35 - xh,
                     "KHOP_MEM", 173.8 + GIAN - xh, "VAN_1_CHIEU", 180.7 + GIAN - xh, "DONG_HO", 188.3 + GIAN - xh, "VAN_GIAM_SAT", 195.7 + GIAN - xh);
-                Viet(101.2, y + 0.8, Dn(bu ? s.DnBu : s.DnHut, bu || s.HutTuChon));
-                Viet(175.2 + GIAN, y + 2.7, Dn(bu ? s.DnBu : s.DnDay, bu || s.DayTuChon));
+                Viet(101.2, y + 0.8, Dn(bu ? s.DnBu : s.DnHut));
+                Viet(175.2 + GIAN, y + 2.7, Dn(bu ? s.DnBu : s.DnDay));
                 So(156.8, y + 5.6 - 0.4 * i, i + 1); Viet(163.6, y + (bu ? 1.1 : 2.7), ten[i]);
                 // cáp từ tủ điều khiển, bo góc
                 NetPhang cap = Net(DIEN, false, 91, yt, xc - r[i], yt, xc, yt - r[i], xc, yCap[i] + r[i], xc - r[i], yCap[i], 161.35, yCap[i], 160.35, yCap[i] - 1, 160.35, yd);
@@ -205,7 +205,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             // ống thông: vượt tuyến JP bằng cung
             Tuyen(137.2, -0.6, 270, 11.85, "VAN_GIAM_SAT", 6.7); Net(ONG, false, 137.2, -12.45, 137.2, -14.35).Dinh[0][2] = -1; Net(ONG, false, 137.2, -14.35, 137.2, -26.2);
-            Doc(139.6, -19.8, Dn(s.DnHut, s.HutTuChon));
+            Doc(139.6, -19.8, Dn(s.DnHut));
 
             Net(ONG, false, 12, 5, 118.7, 5); Viet(12, 6.2, "ĐƯỜNG MỒI NƯỚC"); Viet(12, 1, "DN" + DN_MOI + " NỐI ĐẾN HỆ THỐNG CẤP NƯỚC");
             Tuyen(114.7, 5, 270, 31.2, "VAN_KHOA", 25.6); Tuyen(118.7, 5, 270, 5.6, "VAN_KHOA", 2.6);
@@ -224,7 +224,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Viet(48, -72.4, "Cảm biến mực nước"); ChiDan(1.2, 48, -73.4, 84, -73.4, 85.2, -73.4);
         }
 
-        /// Tuyến ra: qua van báo động ở trên (chồng cao dần), qua van cổng ở dưới (thấp dần). Trả mép dưới của bảng ký hiệu.
+        /// Tuyến ra: qua van báo động ở trên (chồng cao dần), tuyến khác ở dưới (thấp dần); tuyến nào cũng qua van có giám sát (TCVN 7336:2021 5.1.15). Trả mép dưới của bảng ký hiệu.
         double TuyenRa(SoLieuBom s)
         {
             int tren = 0, duoi = 0;
@@ -236,10 +236,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 double y = r.BaoDong ? -5.3 + BUOC_RA * (tren - 1 - iTren++) : -24.3 - BUOC_RA * duoi++;
                 r.Y = y;
                 if (r.MotChieu) Tuyen(XG, y, 0, X_RA - XG, "VAN_GIAM_SAT", 8.95, "VAN_1_CHIEU", 20);
-                else Tuyen(XG, y, 0, X_RA - XG, r.BaoDong ? "VAN_GIAM_SAT" : "VAN_CONG", 8.95);
+                else Tuyen(XG, y, 0, X_RA - XG, "VAN_GIAM_SAT", 8.95);
                 MuiTen(ONG, X_RA, y, 0);
                 if (r.BaoDong) Dat("VAN_BAO_DONG", 222.7 + GIAN, y, -90);
-                Viet(232.5 + GIAN, y + 0.8, Dn(r.Dn, r.TuChon)); Viet(232.1 + GIAN, y - 5.5, r.Ten);
+                Viet(232.5 + GIAN, y + 0.8, Dn(r.Dn)); Viet(232.1 + GIAN, y - 5.5, r.Ten);
             }
             yRaCuoi = Math.Min(-37, -24.3 - BUOC_RA * (duoi - 1)); yRaDau = yMay;
             if (tren == 0) return 21.3;
@@ -255,7 +255,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             double yt = Math.Min(-52, yRaCuoi - 18), dinh = Math.Max(30.3, yRaDau), x1 = 229.6 + GIAN, x2 = 240 + GIAN;
             Net(ONG, false, XG, yt - 4.5, XG, dinh);
             foreach (double y in new double[] { yt - 4.5, yt - 5, dinh, dinh + 0.5 }) Day(ONG, NET_ONG, XG - 0.9, y, XG + 0.9, y);
-            Doc(XG + 2.3, (yRaCuoi + yt) / 2, Dn(s.DnGop, s.DayTuChon));
+            Doc(XG + 2.3, (yRaCuoi + yt) / 2, Dn(s.DnGop));
             Tuyen(194.15 + GIAN, -38.4, 0, XG - 194.15 - GIAN, "BINH_TICH_AP", 0); So(198.4 + GIAN, -43.2, 4);
 
             Net(ONG, false, XG, yt, x2, yt, x2, yt + 3.5); Dat("HONG_LAY", x2, yt + 3.5, 0);
@@ -330,13 +330,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             for (int i = 0; i < 3; i++)
                 for (int j = 0; j < 4; j++) { double yc = hang[i + 3] - 2.5; if (j < 2) Viet(x[j] + 2, yc - 1.25, o[i, j]); else Giua((x[j] + x[j + 1]) / 2, yc, o[i, j]); }
 
-            string[] gc = { "Ghi chú:", "- Van trên đường ống hút, ống đẩy là van có tín hiệu giám sát trạng thái đóng - mở.",
-                "- DN có dấu * do máy tự chọn: nhỏ nhất đạt vận tốc ống hút ≤ " + SoVn.VietGon(TriSoTl.V_HUT, 1) + " m/s, ống đẩy ≤ " + SoVn.VietGon(TriSoTl.V_MAX, 1) + " m/s",
-                "  (TCVN 7336:2021 B.1.9), ống đẩy không nhỏ hơn ống ra trục, ống ngoài nhà không nhỏ hơn", "  DN100." };
+            string[] gc = { "Ghi chú:", "- Van trên đường ống hút, ống đẩy là van có tín hiệu giám sát trạng thái đóng - mở." };
             for (int i = 0; i < gc.Length; i++) Viet(x[4] + 6, y - 3.75 - 4.7 * i, gc[i]);
         }
 
-        static string Dn(int dn, bool tuChon) { return "DN" + (dn > 0 ? dn.ToString() : "?") + (tuChon ? "*" : ""); }
+        static string Dn(int dn) { return "DN" + (dn > 0 ? dn.ToString() : "?"); }
 
         /// Ống thẳng dài L từ (x, y) theo hướng quay (độ, bội 90), kh = "ký hiệu", khoảng cách từ đầu ống…; ống ngắt ở hai mép ký hiệu.
         void Tuyen(double x, double y, int quay, double L, params object[] kh)

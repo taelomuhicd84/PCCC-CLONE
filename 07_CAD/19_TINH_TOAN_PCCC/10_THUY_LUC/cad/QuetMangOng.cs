@@ -493,6 +493,7 @@ namespace TKPCCC
             if (k.Tang < 0) return;
             TT_HeChung(dq, k.Tang, p, out k.X, out k.Y);
             if (theoHinh && c.Hinh.Chua(btr.Origin)) TT_HeChung(dq, k.Tang, br.Position, out k.XChen, out k.YChen);
+            int loaiVan = ma == null ? -1 : ma.StartsWith("SPR_VAN_OSY", StringComparison.Ordinal) ? 0 : ma == "SPR_VAN_XK" ? 1 : ma == "DH_AP" ? 2 : -1; if (loaiVan >= 0) dq.VanMb.Add(new double[] { k.X, k.Y, k.Tang, loaiVan });
             if (ma == "SPR_VAN_BD" || ma == "SPR_CTDC") { dq.UngVienNguon.Add(new double[] { k.X, k.Y, k.Tang, ma == "SPR_CTDC" ? 1 : 0 }); return; }
             k.XdDau = xd.ContainsKey("k") && TT_NhanK(br, xd, g.Bc, g.Qu) == 0;
             k.XdDung = string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase) || xd.ContainsKey("dung");

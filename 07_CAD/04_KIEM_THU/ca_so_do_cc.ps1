@@ -45,6 +45,8 @@ $ccVbd = { param($y, $a, $b) CcSd 600000 $y @((CcT 'T1' 0 ",`"dem`":{`"SPR_DAU_U
 CcGhi 'cc_van' @((& $ccVbd 0 ',"SPR_VAN_BD":1' ',"SPR_VAN_BD":1'), (& $ccVbd 200000 ',"SPR_VAN_BD":1' ''), (& $ccVbd 400000 '' ''))
 # --- khong co so lieu bom; chi co tu; gioi han mot cum van bao dong
 CcGhi 'cc_khac2' @((CcSd 800000 0 @((CcT 'T1' 0 ',"dem":{"SPR_DAU_UP":9}')) ',"truc":["ONG_DN100","ONG_DN100"]'), (CcSd 800000 200000 @((CcT 'T1' 0 ',"dem":{"HVT_TU":2}')) ',"truc":["ONG_DN65"],"bom":{"q":5,"h":40,"be":54}'))
+# --- van tren mat bang: hai van cong kep van bao dong, van xa khi, dong ho ap, hong tiep nuoc ve dung cho, dung so
+CcGhi 'cc_mb' (@(CcTang 0 60000 6 0 1 @(@('SPR_VAN_BD', 3000, 1000), @('SPR_VAN_OSY_DN80', 2000, 1000), @('SPR_VAN_OSY_DN80', 4000, 1000), @('SPR_VAN_XK', 9000, 3500), @('DH_AP', 9500, 3500), @('NUOC_TIEP', 1500, 500))) + (CcSd 1600000 0 @((CcT 'T1' 0 ",`"hop`":$(CcHop 0 60000)")) $ccBom))
 $ccCum = { param($y, $ds) CcSd 1000000 $y @($i = 0; foreach ($d in $ds) { CcT "T$i" ($i * 3000) ",`"dem`":{$d}"; $i++ }) $ccBom }
 CcGhi 'cc_cum' @((& $ccCum 0 @('"SPR_DAU_UP":801')), (& $ccCum 200000 @('"SPR_DAU_UP":801,"SPR_CTDC":1')), (& $ccCum 400000 @('"SPR_DAU_UP":1201,"SPR_CTDC":1')), (& $ccCum 600000 @('"SPR_DAU_UP":700,"SPR_VAN_BD":1', '"SPR_DAU_UP":700,"SPR_VAN_BD":1')))
 # --- bang dau_phun: bac du phong, n_tinh, tong cac so_do dung truoc
@@ -59,7 +61,7 @@ $ccSai = [ordered]@{
   de = @('"p"', (CcSd 0 0 @((CcT 'T1' 0 ",`"hop`":$(CcHop 0 0)")) $ccBom))
 }
 foreach ($x in $ccSai.Keys) { CcGhi "cc_s_$x" @($ccSai[$x][1]) }
-[void](ChayKb 'cckb1' ((CcGoi 'cc_tang') + (CcXuat 'cc_x1') + (CcGoi 'cc_khac') + (CcXuat 'cc_x2') + (CcGoi 'cc_lai') + (CcXuat 'cc_x3') + (CcGoi 'cc_dem') + (CcGoi 'cc_van') + (CcGoi 'cc_khac2') + (CcGoi 'cc_cum') +
+[void](ChayKb 'cckb1' ((CcGoi 'cc_tang') + (CcXuat 'cc_x1') + (CcGoi 'cc_khac') + (CcXuat 'cc_x2') + (CcGoi 'cc_lai') + (CcXuat 'cc_x3') + (CcGoi 'cc_dem') + (CcGoi 'cc_van') + (CcGoi 'cc_khac2') + (CcGoi 'cc_cum') + (CcGoi 'cc_mb') +
   @($ccBang | ForEach-Object { CcGoi "cc_b$($_[0])" }) + (CcGoi 'cc_bn') + @($ccSai.Keys | ForEach-Object { CcGoi "cc_s_$_" }) + (CcXuat 'cc_x4')))
 $kCc = DocKq 'cc_tang'; $xCc = CcDoc 'cc_x1'; $ccD = @($kCc.doc)
 Kiem ($kCc.ok -and $ccD[0].dau -eq 20 -and $ccD[0].tu -eq 2 -and $ccD[0].bom -eq 'spec' -and (CcKhoi $xCc 'CONG_TAC_DONG') -eq 5 -and (CcKhoi $xCc 'TU_1') -eq 3 -and (CcKhoi $xCc 'VAN_XA_KHI') -eq 3 -and (CcKhoi $xCc 'VAN_BAO_DONG') -eq 3) `
@@ -80,6 +82,8 @@ Kiem ($kCc.ok -and $ccV[0] -eq '3 0' -and $ccV[1] -eq '2 5' -and $ccV[2] -eq '3 
 $kCc = DocKq 'cc_khac2'; $ccV = CcTrong $x4Cc 760000 -90000 900000 100000; $ccW = CcTrong $x4Cc 760000 110000 900000 300000
 Kiem ($kCc.ok -and @($kCc.doc)[0].bom -eq 'khong' -and (CcBao $kCc 0 'so_do_chua_chay') -eq 1 -and (CcKhoi $ccV 'BOM') -eq 0 -and (CcKhoi $ccW 'BOM') -gt 0) "so_do spr khong co so lieu bom: khong ve tram bom, co canh bao ($(CcKhoi $ccV 'BOM') / $(CcKhoi $ccW 'BOM') bom) $(CcLoi $kCc)"
 Kiem (@($ccW | Where-Object { $_.n -match 'DAU_|VAN_BAO_DONG|CONG_TAC_DONG' -and $_.k -eq 'INSERT' }).Count -eq 0 -and (CcKhoi $ccW 'TU_1') -eq 3) "so_do spr chi co tu: khong dau phun, khong van bao dong, khong cong tac dong chay; 2 tu + bang ky hieu"
+$kCc = DocKq 'cc_mb'; $ccV = CcTrong $x4Cc 1560000 -90000 1700000 100000
+Kiem ($kCc.ok -and (CcKhoi $ccV 'VAN_BAO_DONG') -eq 2 -and (CcKhoi $ccV 'VAN_XA_KHI') -eq 2 -and (CcKhoi $ccV 'VAN_CONG') -eq 0 -and @($ccV | Where-Object { $_.n -match '^DN50 X' }).Count -eq 1) "so_do spr theo mat bang: 1 van bao dong, 1 van xa khi (them bang ky hieu), khong van cong thuong, 1 ong xa cuoi vong (bd $(CcKhoi $ccV 'VAN_BAO_DONG') xk $(CcKhoi $ccV 'VAN_XA_KHI')) $(CcLoi $kCc)"
 $kCc = DocKq 'cc_cum'; $ccV = @(0..3 | ForEach-Object { CcBao $kCc $_ 'M.t c.m van b.o ..ng' })
 Kiem ($kCc.ok -and ($ccV -join ' ') -eq '1 0 1 0') "so_do spr qua so dau mot cum van bao dong: 801 co, 801 du cong tac dong chay khong, 1201 co, 2 x 700 moi tang mot van khong ($($ccV -join ' ')) $(CcLoi $kCc)"
 $ccV = @($ccBang | ForEach-Object { $q = DocKq "cc_b$($_[0])"; @($q.doc)[1].du_phong.SPR_DAU_UP }); $kCc = DocKq 'cc_bn'; $q = @($kCc.doc)[1].du_phong

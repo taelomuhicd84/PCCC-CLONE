@@ -8,21 +8,24 @@ namespace TKPCCC.TinhToan.ThuyLuc
 {
     public partial class SoDoKg
     {
+        readonly double[] khungMb; // khung người dùng quét: ra ngoài là khung tên, hình khác
+        readonly double[] nha; // hộp bao đầu phun của tầng nới ra tường ngoài {u1, v1, u2, v2}; null = không phải mặt bằng
         readonly double[] tranh; // đỉnh vùng chữ dẫn không được đè {u, v, …}; null = không có
 
         /// Hình theo toạ độ chung của tầng có đầu phun chủ đạo (m, trừ gốc tầng). Không có đầu phun hoạt động ⇒ hình rỗng. chuCo: hộp {x1, y1, x2, y2} của chữ,
         /// kích thước có sẵn trên mặt bằng, chữ dẫn né các hộp đó. quay (radian): phương ngang màn hình khi khung nhìn đang xoay; hình trả theo hệ đã quay, lúc vẽ phải quay trả lại.
-        public static HinhPhang MatBang(MangOng m, KetQuaMang kq, double caoChu, List<double[]> chuCo, double quay = 0)
+        public static HinhPhang MatBang(MangOng m, KetQuaMang kq, double caoChu, List<double[]> chuCo, double quay = 0, double[] khung = null)
         {
-            return kq.DauHoatDong.Count == 0 || kq.DauChuDao < 0 ? new HinhPhang() : new SoDoKg(m, kq, caoChu, chuCo, quay).h;
+            return kq.DauHoatDong.Count == 0 || kq.DauChuDao < 0 ? new HinhPhang() : new SoDoKg(m, kq, caoChu, chuCo, quay, khung).h;
         }
 
         // shortcut: chữ dẫn không né nét tường; cần thì đưa thêm nét nền vào "can"
-        SoDoKg(MangOng m, KetQuaMang kq, double caoChu, List<double[]> chuCo, double quay)
+        SoDoKg(MangOng m, KetQuaMang kq, double caoChu, List<double[]> chuCo, double quay, double[] khung)
         {
             double cq = Math.Cos(quay), sq = Math.Sin(quay); Func<double, double, double[]> Q = (x, y) => D(x * cq + y * sq, y * cq - x * sq);
-            foreach (double[] b0 in chuCo) { double[] g1 = Q(b0[0], b0[1]), g2 = Q(b0[2], b0[3]), b = { Math.Min(g1[0], g2[0]), Math.Min(g1[1], g2[1]), Math.Max(g1[0], g2[0]), Math.Max(g1[1], g2[1]) }; can.Add(new double[] { b[0], b[1], b[2], b[3], 2 }); can.Add(new double[] { b[0], b[3], b[2], b[1], 2 }); }
-            this.m = m; this.kq = kq; c = caoChu / 1.6; caoDo = ""; // chữ dẫn cao 1,6 c: trên mặt bằng lấy đúng cỡ chữ in
+            if (khung != null) { double[] g1 = Q(khung[0], khung[1]), g2 = Q(khung[2], khung[3]); khungMb = new double[] { Math.Min(g1[0], g2[0]), Math.Min(g1[1], g2[1]), Math.Max(g1[0], g2[0]), Math.Max(g1[1], g2[1]) }; }
+            c = caoChu / 1.6; foreach (double[] b0 in chuCo) { double[] g1 = Q(b0[0], b0[1]), g2 = Q(b0[2], b0[3]), b = { Math.Min(g1[0], g2[0]), Math.Min(g1[1], g2[1]), Math.Max(g1[0], g2[0]), Math.Max(g1[1], g2[1]) }; can.Add(new double[] { b[0], b[1], b[2], b[3], 2 }); can.Add(new double[] { b[0], b[3], b[2], b[1], 2 }); if (b[3] - b[1] < 3 * c) can.Add(new double[] { b[0], (b[1] + b[3]) / 2, b[2], (b[1] + b[3]) / 2, 2 }); }
+            this.m = m; this.kq = kq; caoDo = ""; // chữ dẫn cao 1,6 c: trên mặt bằng lấy đúng cỡ chữ in
             int tang = m.Nut[kq.DauChuDao].Tang; uv = new double[m.Nut.Count][];
             foreach (NutMang n in m.Nut) if (n.Tang == tang) uv[n.Id] = Q(n.X, n.Y);
             foreach (DoanMang d in m.Doan)
@@ -31,7 +34,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 List<double[]> p = new List<double[]>(); p.Add(uv[d.Tu]); if (d.Duong != null) p.AddRange(d.Duong.ConvertAll(x => Q(x[0], x[1]))); p.Add(uv[d.Toi]);
                 for (int i = 1; i < p.Count; i++) can.Add(new double[] { p[i - 1][0], p[i - 1][1], p[i][0], p[i][1], 1 });
             }
-            foreach (NutMang n in m.Nut) if (n.Loai == LoaiNut.DauPhun && uv[n.Id] != null) can.Add(new double[] { uv[n.Id][0] - 0.5 * c, uv[n.Id][1], uv[n.Id][0] + 0.5 * c, uv[n.Id][1], 3 });
+            foreach (NutMang n in m.Nut) if (n.Loai == LoaiNut.DauPhun && uv[n.Id] != null) 
+                {
+                    double[] p = uv[n.Id]; foreach (int z in new int[] { -1, 1 }) can.Add(new double[] { p[0] - c, p[1] - z * c, p[0] + c, p[1] + z * c, 3 });
+                    nha = nha == null ? new double[] { p[0], p[1], p[0], p[1] } : new double[] { Math.Min(nha[0], p[0]), Math.Min(nha[1], p[1]), Math.Max(nha[2], p[0]), Math.Max(nha[3], p[1]) };
+                }
+            if (nha != null) { const double TUONG = 2; nha[0] -= TUONG; nha[1] -= TUONG; nha[2] += TUONG; nha[3] += TUONG; } // đầu phun cách tường không quá nửa bước, cộng bề dày tường
             tranh = MayVuong(3 * c);
             TenNut();
             ChuDan(tranh, ChuKhuVuc());
