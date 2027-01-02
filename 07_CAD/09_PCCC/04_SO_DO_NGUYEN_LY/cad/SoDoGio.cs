@@ -535,7 +535,7 @@ namespace TKPCCC
 
         static void GioGhiChu(HinhGio v, List<HeGio> he, double phai)
         {
-            bool hut = he.Exists(h => h.Hut || h.TrenMai), bu = he.Exists(h => h.Loai == "bu" || h.Loai == "lam"), ta = he.Exists(h => !h.HanhLang && !h.TrenMai), quat = he.Exists(h => h.CoQuat); const string QC = "QCVN 06:2022/BXD, ", QU = " (quy ước theo hồ sơ mẫu).";
+            bool hut = he.Exists(h => h.Hut || h.TrenMai), bu = he.Exists(h => h.Loai == "bu" || h.Loai == "lam"), ta = he.Exists(h => !h.HanhLang && !h.TrenMai), cap = ta || he.Exists(h => h.Loai == "bu"), quat = he.Exists(h => h.CoQuat); const string QC = "QCVN 06:2022/BXD, ", QU = " (quy ước theo hồ sơ mẫu).";
             Func<string, string> so = k => SoVn.VietGon(HangSo.So(PhienTangAp.DU_LIEU, k), 1);
             List<string> ten = new List<string>(), d = new List<string>(); if (hut) ten.Add("HÚT KHÓI"); if (bu) ten.Add("BÙ KHÍ"); if (ta) ten.Add("TĂNG ÁP");
             v.Chu(phai / 2, -13, 0, "SƠ ĐỒ NGUYÊN LÝ HỆ THỐNG " + string.Join(", ", ten), 5);
@@ -545,11 +545,11 @@ namespace TKPCCC
             if (hut) d.Add("Khi bật hút khói: tắt thông gió, điều hòa không khí chung, đóng van ngăn cháy thường mở (" + QC + "D.1.4).");
             if (quat) d.Add("Cáp cấp nguồn quạt là cáp chống cháy, mỗi quạt một đường cáp riêng" + QU);
             d.Add("Chỗ ống, cáp xuyên tường, sàn bịt kín bằng vật liệu chống cháy" + QU);
-            if (he.Exists(h => h.Van)) d.Add("Van MFD là van ngăn cháy thường đóng có động cơ. Giới hạn chịu lửa của ống, van: " + QC + (hut ? "D.9 b, D.9 c (hút)" : "") + (hut && (bu || ta) ? "; " : "") + (bu || ta ? "D.13 b, D.13 d (cấp)" : "") + ".");
+            if (he.Exists(h => h.Van)) d.Add("Van MFD là van ngăn cháy thường đóng có động cơ. Giới hạn chịu lửa của ống, van: " + QC + (hut ? "D.9 b, D.9 c (hút)" : "") + (hut && cap ? "; " : "") + (cap ? "D.13 b, D.13 d (cấp)" : "") + ".");
             if (bu) d.Add("Miệng bù khí thấp hơn miệng hút ít nhất " + SoVn.VietGon(BtSo("gio_cach_bu"), 1) + " m (" + QC + "D.13 f)" + (he.Exists(h => h.Loai == "lam") ? "; vận tốc gió qua lam không quá " + SoVn.VietGon(BtSo("gio_v_lam"), 1) + " m/s (D.14.5 a)." : "."));
             if (he.Exists(h => h.Hut || h.Loai == "mai") && he.Exists(h => h.CoQuat && !h.Hut && !h.TrenMai)) d.Add("Cửa lấy gió cách cửa xả khói ít nhất " + SoVn.VietGon(BtSo("gio_cach_xa"), 1) + " m (" + QC + "D.13 c).");
             if (ta) d.Add("Áp suất dư trong buồng thang, khoang đệm, giếng thang máy từ " + so("dp_min") + " Pa đến " + so("dp_max") + " Pa (" + QC + "D.11).");
-            d.Add((hut ? "SEAG: miệng hút khói. " : "") + (bu || ta ? "SAG: miệng cấp gió. " : "") + "OBD: cánh chỉnh lưu lượng. MFD: van ngăn cháy thường đóng có động cơ. c/w I.S: kèm lưới chắn côn trùng.");
+            d.Add((hut ? "SEAG: miệng hút khói. " : "") + (cap ? "SAG: miệng cấp gió. " : "") + "OBD: cánh chỉnh lưu lượng. MFD: van ngăn cháy thường đóng có động cơ. c/w I.S: kèm lưới chắn côn trùng.");
             double y = -23; v.Chu(3, y, -1, "GHI CHÚ:", 2.5); double w = 0;
             for (int i = 0; i < d.Count; i++) { string s = (i + 1) + ". " + d[i]; v.Chu(3, y -= 3.8, -1, s, 1.9); w = Math.Max(w, HinhPhang.RongChu(s, 1.9)); }
             v.Hop(GIO_CHU, 0, y - 3, w + 6, -20);
