@@ -123,14 +123,17 @@ namespace TKPCCC
             foreach (int i in di)
             {
                 List<double[]> m = n.Duong.Mau(i), cut = m.FindAll(p => xa(p) == double.MaxValue);
-                if (cut.Count > 2 || cut.Count > 0 && cut.Count == m.Count) n.Bao.Add(n.Mb.Phong[i].Ten + " (" + n.O(cut[0][0], cut[0][1]) + "): không thấy đường đi tới lối ra nào đã khai, chưa đặt biển chỉ hướng. Thiếu lối ra thì thêm vào loi_ra, cửa chưa nhận được thì vẽ lại");
+                if (cut.Count > 8 || cut.Count > 0 && cut.Count == m.Count) n.Bao.Add(n.Mb.Phong[i].Ten + " (" + n.O(cut[0][0], cut[0][1]) + "): không thấy đường đi tới lối ra nào đã khai, chưa đặt biển chỉ hướng. Thiếu lối ra thì thêm vào loi_ra, cửa chưa nhận được thì vẽ lại");
                 mau.AddRange(m.Except(cut));
             }
             if (mau.Count == 0) return;
             n.Duong.BaoXuyen(n.Ra.Select(r => r.P).ToList(), mau);
             // Biển trong phòng không nhìn thấy từ hành lang nên không tính
             List<BtDo> bien = n.Dat.Where(d => ExLaBien(d.Ma) && di.Contains(d.Phong)).ToList(); List<string> sai = new List<string>(), mo = new List<string>(), la = new List<string>();
-            bool[] thay = mau.Select(p => bien.Exists(d => ExNhin(n, d, p, max) > 0)).ToArray();
+            // Tường đâm vào giữa ô cửa: biển nằm ngay đầu tường, không chắc ai thấy
+            List<BtDo> che = bien.FindAll(d => n.Duong.Chan(d.Fx + d.Nx * 0.1 - d.Ny * 0.15, d.Fy + d.Ny * 0.1 + d.Nx * 0.15, d.Fx + d.Nx * 0.1 + d.Ny * 0.15, d.Fy + d.Ny * 0.1 - d.Nx * 0.15, false));
+            if (che.Count > 0) n.Bao.Add("có tường đâm vào giữa ô cửa lối ra, không tính là nhìn thấy biển EXIT ở đó, soát lại chỗ cửa trên bản vẽ: " + string.Join(", ", che.Select(d => n.O(d.X, d.Y))));
+            bool[] thay = mau.Select(p => bien.Exists(d => !che.Contains(d) && ExNhin(n, d, p, max) > 0)).ToArray();
             foreach (ExCho c in ExCoSan(n, co, di))
             {
                 if (c.Mui == null) mo.Add(n.O(c.D.X, c.D.Y)); else if (!c.Mui.TrueForAll(u => ExMui(n, di, c.P, u, ra) < double.MaxValue)) { sai.Add(n.O(c.D.X, c.D.Y)); continue; }
@@ -144,11 +147,11 @@ namespace TKPCCC
             if (la.Count > 0) n.Bao.Add("biển EXIT có sẵn không nằm ở lối ra nào đã khai, không tính các biển này: " + string.Join(", ", la) + ". Đúng là lối ra thì thêm vào loi_ra, không thì xoá biển");
 
             List<ExCho> cho = ExChoGan(n, co, di, xa, ra);
-            // Bước một hai bước là thấy thì thôi
+            // Bước một hai bước là thấy thì thôi. Chỗ thấy phải cách tường 0,45 m: dải vài cm sát tường mới nhìn được biển thì coi như không thấy
             Func<List<int>> khuat = () =>
             {
-                List<double[]> da = mau.Where((p, k) => thay[k]).ToList();
-                return Enumerable.Range(0, mau.Count).Where(k => !thay[k] && !da.Exists(q => TinhDoRoi.Cach(mau[k], q) <= 1.5 && !n.Duong.Chan(mau[k][0], mau[k][1], q[0], q[1], true))).ToList();
+                List<double[]> da = mau.Where((p, k) => thay[k] && p[3] >= 0.45).ToList();
+                return Enumerable.Range(0, mau.Count).Where(k => !thay[k] && !da.Exists(q => TinhDoRoi.Cach(mau[k], q) <= 1.25 && !n.Duong.Chan(mau[k][0], mau[k][1], q[0], q[1], true))).ToList();
             };
             List<int> con = khuat();
             if (con.Count > 0)
@@ -247,7 +250,7 @@ namespace TKPCCC
         /// Đứng ở p nhìn thấy mặt biển b: trong max m, phía trước biển, không quá xiên, không có tường, vách một nét, kính, cửa che (nhìn qua kính thì vẫn không đi tới được). 0 = không; nhìn rõ 1, nhìn xiên 0,7. Biển có sẵn không tựa tường, không biết quay mặt đâu thì chỉ xét vật che.
         static double ExNhin(BtNen n, BtDo b, double[] p, double max)
         {
-            double[] f = BtDiem(b); double l = TinhDoRoi.Cach(f, p), sin = b.Nx == 0 && b.Ny == 0 ? 1 : ((p[0] - b.Fx) * b.Nx + (p[1] - b.Fy) * b.Ny) / Math.Max(l, 0.3);
+            double[] f = BtDiem(b); double l = TinhDoRoi.Cach(f, p), sin = b.Nx == 0 && b.Ny == 0 ? 1 : ((p[0] - b.Fx) * b.Nx + (p[1] - b.Fy) * b.Ny - 0.06) / Math.Max(l, 0.3); // mặt biển nhô khỏi tường 6 cm
             return l > max || sin < Math.Sin(BtSo("exit_goc_nhin") * Math.PI / 180) || n.Duong.Chan(p[0], p[1], f[0], f[1], true) ? 0 : sin >= 0.34 ? 1 : 0.7;
         }
 
