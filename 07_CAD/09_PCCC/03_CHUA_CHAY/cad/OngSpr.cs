@@ -627,17 +627,16 @@ namespace TKPCCC
             static bool Trong(double[] h, List<double[]> ds) { return !ds.Exists(k => h[0] < k[2] && k[0] < h[2] && h[1] < k[3] && k[1] < h[3]); }
             /// Góc chữ dọc theo u (radian) để người xem đọc xuôi: không lộn ngược trên khung nhìn đang xoay.
             public double Goc(Vector2d u) { double a = Math.Abs(u.X) >= Math.Abs(u.Y) ? 0 : Math.PI / 2, x = a + Xoay; return Math.Cos(x) < -0.02 || Math.Abs(Math.Cos(x)) <= 0.02 && Math.Sin(x) < 0 ? a + Math.PI : a; }
-            /// Đặt hình dài w (dọc ống), cao c, tâm cách tim ống lech, quanh chỗ cách a một khoảng s, trượt tối đa truot. Trả tâm, null = không chỗ nào trống.
-            public Point2d? Dat(Point2d a, Vector2d u, double s, double truot, double w, double c, double lech)
+            /// Đặt hình dài w (dọc ống), cao c, tâm cách tim ống lech, quanh chỗ cách a một khoảng s, trượt tối đa truot. deTuong: cho đè biên phòng. Trả tâm, null = không chỗ nào trống.
+            public Point2d? Dat(Point2d a, Vector2d u, double s, double truot, double w, double c, double lech, bool deTuong)
             {
                 double g = Goc(u); Vector2d v = new Vector2d(-Math.Sin(g), Math.Cos(g)); bool ngang = Math.Abs(v.Y) > 0.5; // v: phía trên dòng chữ
-                foreach (bool tuong in new bool[] { true, false })
                 for (double t = 0; t <= truot + 1e-9; t += 0.15)
                     foreach (int phia in new int[] { 1, -1 })
                         foreach (int z in t == 0 ? new int[] { 1 } : new int[] { 1, -1 })
                         {
                             Point2d p = a + u * (s + z * t) + v * (phia * lech); double x = (ngang ? w : c) / 2, y = (ngang ? c : w) / 2; double[] h = { p.X - x, p.Y - y, p.X + x, p.Y + y };
-                            if (!Trong(h, Hop) || tuong && !Trong(h, Tuong)) continue;
+                            if (!Trong(h, Hop) || !deTuong && !Trong(h, Tuong)) continue;
                             Hop.Add(h); return p;
                         }
                 return null;
@@ -668,9 +667,11 @@ namespace TKPCCC
                 }
                 bool ong = lopOng.Contains(t.Layer) && (t is Polyline || t is Line);
                 if (!ong && !(t is DBText) && !(t is MText) && !(t is Dimension) && !(t is BlockReference && CaiDat.LopPlugin(t.Layer))) continue;
-                Extents3d? b = HopBao(t); if (!b.HasValue || b.Value.MaxPoint.X < h[0] || b.Value.MinPoint.X > h[2] || b.Value.MaxPoint.Y < h[1] || b.Value.MinPoint.Y > h[3]) continue;
+                Extents3d? b = HopBao(t); Dimension kt = t as Dimension;
+                if (!b.HasValue && kt != null) { t.UpgradeOpen(); kt.RecomputeDimensionBlock(true); b = HopBao(t); } // kích thước vừa vẽ trong cùng gói chưa có hình
+                if (!b.HasValue || b.Value.MaxPoint.X < h[0] || b.Value.MinPoint.X > h[2] || b.Value.MaxPoint.Y < h[1] || b.Value.MinPoint.Y > h[3]) continue;
                 if (ong) { conLai.Add(t); continue; }
-                Dimension kt = t as Dimension; Point2d p0 = OsCucBo(n, b.Value.MinPoint), p1 = OsCucBo(n, b.Value.MaxPoint);
+                Point2d p0 = OsCucBo(n, b.Value.MinPoint), p1 = OsCucBo(n, b.Value.MaxPoint);
                 if (kt != null) { Point2d c = OsCucBo(n, kt.TextPosition); p0 = new Point2d(c.X - 0.3, c.Y - 0.3); p1 = new Point2d(c.X + 0.3, c.Y + 0.3); }
                 else if (t is BlockReference && Math.Max(p1.X - p0.X, p1.Y - p0.Y) > 3) continue;
                 cho.Hop.Add(new double[] { p0.X, p0.Y, p1.X, p1.Y });
@@ -705,7 +706,8 @@ namespace TKPCCC
             Action<Point2d, Point2d> muiTen = (a, b) =>
             {
                 double l = a.GetDistanceTo(b); if (l < 0.8) return; Vector2d u = (b - a) / l;
-                Point2d? p = cho.Dat(a, u, Math.Max(0.4, l / 4), Math.Min(3, l / 4 - 0.2), 0.6, 0.46, 0.35); if (!p.HasValue) { bo++; return; }
+                double s = Math.Max(0.4, l / 4), truot = Math.Min(3, l / 4 - 0.2);
+                Point2d? p = cho.Dat(a, u, s, truot, 0.6, 0.46, 0.35, false) ?? cho.Dat(a, u, s, truot, 0.6, 0.46, 0.35, true); if (!p.HasValue) { bo++; return; }
                 BlockReference r = (BlockReference)g.Tr.GetObject(ChenThietBi(g.Db, g.Tr, mui, wcs(p.Value), k, Math.Atan2(u.Y, u.X)), OpenMode.ForWrite); dauXd(r); g.Ve++; MoHop(g, new Extents3d(r.Position, r.Position));
             };
             foreach (List<Point2d> q in kq.Nguon) { int i = Enumerable.Range(0, q.Count - 1).OrderByDescending(j => q[j].GetDistanceTo(q[j + 1])).First(); muiTen(q[i], q[i + 1]); }
@@ -720,20 +722,22 @@ namespace TKPCCC
             // Chữ cỡ ống
             double co = LaySo(NhomKyHieu("chu"), "cao", 250) * 0.001; ObjectId lop = DamBaoLayer(g.Db, g.Tr, LAYER_NHAN, 7); string cb; HangB2 hang = Bang7336.OngTheoDn("khi_nuoc", dn(chinh), out cb);
             string bop = double.IsNaN(caoOng) || hang == null ? null : "BOP " + (caoOng - hang.Od / 2000).ToString("+0.000;-0.000", CultureInfo.InvariantCulture);
-            Func<Point2d, Point2d, double, double, string, bool> chu = (a, b, s, truot, t) =>
+            Func<Point2d, Point2d, double, double, string, bool, bool> chu = (a, b, s, truot, t, deTuong) =>
             {
                 string[] dong = t.Split('\n'); double w = dong.Max(x => x.Length) * co * 0.88, c = co * (1 + 1.67 * (dong.Length - 1)), l = a.GetDistanceTo(b); Vector2d u = (b - a) / l;
                 if (l < 1.5 * w) return true;                                // nhịp ngắn: không ghi, layer vẫn nói cỡ ống
-                Point2d? p = cho.Dat(a, u, s, Math.Min(truot, (l - w) / 2), w, c, c / 2 + 0.35 * co); if (!p.HasValue) return false;
+                Point2d? p = cho.Dat(a, u, s, Math.Min(truot, (l - w) / 2), w, c, c / 2 + 0.35 * co, deTuong); if (!p.HasValue) return false;
                 MText x2 = TaoChu(g, wcs(p.Value), t, co / m, cho.Goc(u) * 180 / Math.PI, true, lop); Them(g, x2); dauXd(x2); return true;
             };
-            string cChinh = chinh.ma.Substring(4) + (bop == null ? "" : "\n" + bop);
+            int thieu = 0; string cChinh = chinh.ma.Substring(4) + (bop == null ? "" : "\n" + bop);
             foreach (Point2d[] s in kq.Canh.Select(c => new Point2d[] { c.A, c.B }).Concat(kq.Nguon.SelectMany(q => Enumerable.Range(0, q.Count - 1).Select(i => new Point2d[] { q[i], q[i + 1] }))))
             {
                 double l = s[0].GetDistanceTo(s[1]); int so = Math.Max(1, (int)Math.Round(l / n.So("nhan_chinh")));
-                for (int i = 0; i < so; i++) if (!chu(s[0], s[1], (i + 0.5) * l / so, l / so / 2 - 1, cChinh) && !(bop != null && chu(s[0], s[1], (i + 0.5) * l / so, l / so / 2, chinh.ma.Substring(4)))) bo++;
+                for (int i = 0; i < so; i++) // đủ hai dòng; chật thì chỉ cỡ ống; rồi mới đè lên tường
+                    if (!new bool[] { false, true }.Any(de => new string[] { cChinh, chinh.ma.Substring(4) }.Any(x => { if (!chu(s[0], s[1], (i + 0.5) * l / so, l / so / 2 - 1, x, de)) return false; if (bop != null && x != cChinh) thieu++; return true; }))) bo++;
             }
-            for (int i = 0; i < nh.Count; i++) { double l = nh[i].A.GetDistanceTo(nh[i].B); if (!chu(nh[i].A, nh[i].B, l / 2, l, cua[i].ma.Substring(4))) bo++; }
+            for (int i = 0; i < nh.Count; i++) { double l = nh[i].A.GetDistanceTo(nh[i].B); if (!new bool[] { false, true }.Any(de => chu(nh[i].A, nh[i].B, l / 2, l, cua[i].ma.Substring(4), de))) bo++; }
+            if (thieu > 0) n.Bao.Add(thieu + " chữ ống chính chỉ ghi cỡ, không đủ chỗ cho dòng " + bop);
             if (bo > 0) n.Bao.Add(bo + " chữ cỡ ống, mũi tên không ghi vì hết chỗ trống (đè chữ, ký hiệu có sẵn); layer ống vẫn đúng cỡ");
             return new Dictionary<string, object> { { "m", dai.ToDictionary(x => "DN" + x.Key, x => (object)Math.Round(x.Value, 2)) }, { "thay", cu.Count } };
         }

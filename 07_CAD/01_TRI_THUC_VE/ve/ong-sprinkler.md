@@ -25,4 +25,4 @@ Hành lang: vùng tên hành lang, hoặc vùng máy đoán theo hình mà có t
 ## Nguồn, cỡ ống, chữ
 - Một hoặc hai điểm `nguon`; ống nguồn đi đường ngắn nhất không cắt nhánh, không đè đầu phun, hai chân cách nhau từ 0,5 m. Một nguồn thì nhắc 02 đường cấp (TCVN 7336:2021 5.2.24).
 - Nhánh: cỡ theo số đầu phía sau, Bảng B.3 TCVN 7336:2021. Ống chính khép vòng: cả mạng một cỡ theo tổng số đầu. Tất cả là sơ bộ, chờ tính thủy lực.
-- Chữ DN nằm dọc ống, xuôi theo khung nhìn đang xem; có `cao_ong` thì ống chính thêm dòng `BOP` (đáy ống). Mũi tên kèm số 1 trên nguồn và mỗi ống chính. Hết chỗ trống thì bỏ chữ và đếm vào cảnh báo.
+- Chữ DN nằm dọc ống, xuôi theo khung nhìn đang xem; có `cao_ong` thì ống chính thêm dòng `BOP` (đáy ống). Mũi tên kèm số 1 trên nguồn và mỗi ống chính. Chật thì ống chính chỉ ghi cỡ, rồi mới tới đè tường; hết chỗ thì bỏ chữ. Chỗ nào thiếu đều đếm vào cảnh báo.
