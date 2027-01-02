@@ -19,11 +19,11 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
    Vùng dài và hẹp mà ô Loại vùng đang để là phòng thì máy nhắc. Là hành lang thì đổi ô đó, công thức khác hẳn.
 2. Enter, rồi bấm điểm đặt quạt (hoặc trục hút). Phòng nằm trọn trong phòng khác, vd lõi thang giữa hầm, tự thành lỗ và được trừ diện tích.
 3. Xem ô của từng vùng trước hết: **Loại vùng, vật cháy**, **Cao từ sàn tới mép dưới lớp khói**, **Có sprinkler**. Ba ô này đổi Q nhiều nhất.
-4. Bấm **2 Đề xuất tuyến** (`PCCC_TT_HK_DEXUAT`): máy vẽ tim ống, miệng hút, nhãn cỡ.
+4. Bấm **2 Đề xuất tuyến** (`PCCC_TT_HK_DEXUAT`): máy vẽ ống, miệng hút, nhãn cỡ (hình ở mục 11.6).
 5. Kéo sửa tuyến bằng lệnh AutoCAD thường: dời miệng, kéo đỉnh, thêm nhánh. Sửa cỡ ống thì sửa chữ ở nhãn, vd `600x300`; lần sau máy giữ đúng cỡ đó.
 6. Bấm **3 Quét lại tuyến** (`PCCC_TT_HK_TUYEN`), Enter. Tuyến tự vẽ từ đầu thì chọn tim ống (Line, Polyline, Arc) và miệng hút (polyline kín hoặc block). Vừa thêm nhánh thì chọn cả tuyến cũ, miệng cũ lẫn nhánh mới: Enter chỉ lấy nét máy đã nhận từ trước.
 7. Thay số tạm tính ở các ô Ống xả, trục đứng; Miệng, van; Đường kính cổ quạt.
-8. Bấm **4 Vẽ kết quả** (`PCCC_TT_HK_VE`): nhãn, số nút, hai bảng lên bản vẽ. Enter = giữ chỗ bảng cũ.
+8. Bấm **4 Vẽ kết quả** (`PCCC_TT_HK_VE`): nhãn, chuỗi kích thước, hai bảng lên bản vẽ; số nút, m³/h từng đoạn ở layer không in. Enter = giữ chỗ bảng cũ.
 9. **Thuyết minh** (HTML, in ra PDF) · **Excel** (bảng cột áp đúng mẫu, công thức sống). Hai nút này chỉ chạy khi đã có tuyến ống không lỗi.
 
 - Tuyến lỗi (hở, vòng kín, miệng xa ống) thì có vòng đỏ và chữ ngay tại chỗ sai trên bản vẽ. Sửa xong bấm 3 thì vòng đỏ mất.
@@ -112,7 +112,8 @@ Q quạt = tổng hoặc lớn nhất của các vùng, theo ô Nhiều vùng ch
 Phòng: `max(1; ⌈A/1000⌉; ⌈Q/5000⌉)`; 1.000 m² một miệng theo `[C8]`, 5.000 m³/h một miệng là quy ước. Hành lang thêm điều kiện chiều dài một miệng: 45 m thẳng, 30 m gấp khúc, 20 m vòng khép kín `[C7]`.
 
 ### Bước 5 — Cỡ ống
-`rộng = Q/(3600·V·cao)`, làm tròn lên bội 50 mm; lấy cao lớn nhất mà rộng ≥ cao; cạnh nhỏ nhất 200 mm; cỡ không nhỏ lại khi về quạt. Bội 50, cạnh 200 và V đều là quy ước.
+`rộng = Q/(3600·V·cao)`, làm tròn lên bội 50 mm. Cả tuyến một cao: thấp nhất từ 200 mm mà đoạn lớn nhất không rộng quá 3 lần cao, không quá ô Cao ống lớn nhất; về phía quạt chỉ tăng rộng, rộng luôn từ 2 lần cao, không nhỏ lại. Bội 50, cạnh 200, V là quy ước; tỉ lệ 2 tới 3 là đề xuất rút từ bộ bản vẽ mẫu.
+Miệng hút vẫn chọn theo cách cũ: cao lớn nhất mà rộng ≥ cao.
 Thứ tự ưu tiên: nhãn sửa tay trên bản vẽ, rồi ô Một cỡ cho cả tuyến, rồi máy chọn.
 
 ### Bước 6 — Ma sát ống thẳng (y bảng mẫu; ASHRAE 2001, chương 34)
@@ -289,3 +290,13 @@ Lệnh `PCCC_TT_HK_TUDONG`, nút **Tự động từ vùng**. Kết quả chỉ 
 2. Bấm **Thay block**, chọn vai trò, bấm **Lấy block trên bản vẽ thay**, rồi bấm vào block đó.
 3. Máy vẽ lại mọi hệ đang giữ. Vừa mở lại bản vẽ, chưa mở hệ nào thì hình chưa đổi: hệ máy vẽ tự động thì bấm **Tự động từ vùng**, hệ quét tay thì bấm **1 Quét mặt bằng** rồi **4 Vẽ kết quả**. Các bản vẽ sau cũng dùng block này. **Trả về mẫu** là bỏ block đã thay.
 Block động có đúng tên tham số như block mẫu thì đổi cỡ theo ống: ống `Rong`, `Dai`; co `Rong`, `Kieu`; côn `Rong1`, `Rong2`, `Dai`; tê, chữ thập `Rong1`, `Rong2`, `RongN`; chạc ba `Rong`, `RongN`; miệng `Rong`, `Cao`; van `Rong`, `Loai`; quạt `Rong`, `Cao`, `Kieu`. Block khác thì máy co giãn cho khít khung block mẫu.
+
+### 11.6 Hình trên mặt bằng
+- Ống hai nét, màu 6. `RỘNGxCAO EInn` nằm giữa lòng ống, xoay theo ống; đoạn dài ghi lặp; lòng hẹp hơn chữ thì đặt sát ngoài ống. Sửa một nhãn là đủ cho cả đoạn. Cạnh miệng: `SEAG <cỡ> + OBD`.
+- EI ống theo D.9 b: gara kín 60, còn lại trong khoang cháy 30, ống đứng 45. EI van theo D.9 c: gara 60, hút thẳng từ phòng 45, hành lang, sảnh 30. Ống ra ngoài khoang cháy (EI 120) máy không tự biết, phải chọn lại ô Giới hạn chịu lửa.
+- Quạt ở tường ngoài: thân quạt nằm dọc ống ở đoạn thẳng đầu tiên đủ chỗ kể từ tường, côn và nối mềm hai đầu, khung bao, khung số liệu, louver + lưới côn trùng ở tường. Không đoạn nào đủ dài thì chỉ vẽ ký hiệu quạt và nhắc kèm toạ độ. Hệ này không qua giếng thu khói nên không vẽ van MFD; gõ ô Số van chặn lửa thì máy vẽ.
+- Trục đứng: chữ nhật đỏ, nét dẫn `TRỤC ĐỨNG <cỡ>` kèm tên hệ; van MFD sát trục. Muốn kéo quạt dọc ống thì bật layer `PCCC_TT_HK_SOAT`, kéo ô ký hiệu ở tường.
+- Chuỗi kích thước từ mặt tường (ranh vùng) qua tim từng miệng thẳng hàng.
+- Không in: tim ống (`PCCC_TT_HK_TUYEN`), ranh vùng (`PCCC_TT_HK_VUNG`), số nút, m³/h từng đoạn, tên vùng (`PCCC_TT_HK_SOAT`).
+- Phòng đã xét là không phải hút: ghi lý do ngay trong phòng. Lý do còn phải xem lại (công năng, số tầng) thì ghi ở layer không in. Phòng hẹp không vừa chữ thì kể ở Lưu ý.
+- Nhắc thêm: ống rộng hơn 0,75 m phải xét đầu phun dưới ống (TCVN 7336:2021, 5.2.15); hệ chưa có bù khí (D.14.5).
