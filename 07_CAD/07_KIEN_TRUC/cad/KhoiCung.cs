@@ -1634,6 +1634,16 @@ namespace TKPCCC
             return r.IsOff || r.IsFrozen;
         }
 
+        /// Block trên layer TẮT (không đóng băng): AutoCAD vẫn hiện nét con ở layer khác, người đọc bản vẽ vẫn thấy cửa sổ. Chỉ ghi vào KinhTho, nhận vùng giữ như cũ.
+        /// shortcut: chỉ xét chính block đó, không đọc block lồng bên trong; gặp mặt bằng gói trong block trên layer tắt thì cho DocKhoi đi tiếp vào
+        static void KinhLopTat(NenKhoi n, BlockReference br, Matrix3d xf, string lop)
+        {
+            LayerTable lt = (LayerTable)n.Tr.GetObject(n.Db.LayerTableId, OpenMode.ForRead);
+            if (br == null || br is Table || CaiDat.LopPlugin(lop) || !lt.Has(lop) || ((LayerTableRecord)n.Tr.GetObject(lt[lop], OpenMode.ForRead)).IsFrozen) return;
+            List<Point2d> d = DaiCuaSo(n, br, xf);
+            if (d != null && ((BlockTableRecord)n.Tr.GetObject(br.BlockTableRecord, OpenMode.ForRead)).Cast<ObjectId>().Any(id => { string l = ((Entity)n.Tr.GetObject(id, OpenMode.ForRead)).Layer; return l != "0" && !LopTatKhoi(n, l); })) n.KinhTho.Add(d);
+        }
+
         /// Layer tường theo tên (TUONG, WALL): trong block nội thất / thiết bị vẫn đọc (vách giếng thang máy nhà phố).
         static bool LopTuong(string lop)
         {
@@ -1699,7 +1709,7 @@ namespace TKPCCC
                 bool noiThat = false;
                 if (LopBoKhoi(n, lop))
                 {
-                    if (!(e is BlockReference) || !LopNoiThat(lop) || LopTatKhoi(n, lop)) continue;
+                    if (!(e is BlockReference) || !LopNoiThat(lop) || LopTatKhoi(n, lop)) { KinhLopTat(n, e as BlockReference, xf, lop); continue; }
                     noiThat = true;
                 }
                 if (sau == 0 && n.Khung != null)
@@ -2731,7 +2741,7 @@ namespace TKPCCC
             // đầu ab nối thẳng vào ô cửa đi thì không gối: lấn qua bản lề thì DoanCua không thấy má để kéo đường cửa tới
             Func<Point2d, Point2d, Vector2d, Vector2d> keo = (a, b, u) => n.DuongCua.Any(s => s.Any(z => CachDoan(new[] { a, b }, z) <= khung) && s.Max(z => (z - a).DotProduct(u)) >= 0.9 * s[0].GetDistanceTo(s[1])) ? new Vector2d() : u * goi;
             List<List<Point2d>> cau = n.Cau.ToList(), kinh = n.Kinh;
-            n.KinhTho = kinh;
+            n.KinhTho.AddRange(kinh);
             n.Kinh = new List<List<Point2d>>(); // từ đây là dải đã nhận làm ranh
             foreach (List<Point2d> k in kinh)
             {

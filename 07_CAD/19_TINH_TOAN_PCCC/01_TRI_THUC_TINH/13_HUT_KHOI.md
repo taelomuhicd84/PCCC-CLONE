@@ -269,7 +269,7 @@ Lệnh `PCCC_TT_HK_TUDONG`, nút **Tự động từ vùng**. Kết quả chỉ 
 
 ### 11.2a Cửa xả ở tường ngoài và ô cửa
 - QCVN 06, D.9 d `[C11]`: cửa xả trên tường ngoài cách ô cửa từ 5 m theo cả phương ngang và phương đứng, cách mặt đất hơn 2 m; chỉ được gần hơn khi vận tốc xả từ 20 m/s. Ba số nằm ở `hut_khoi.json`.
-- Máy đo trên mặt bằng, mép louver tới mép ô cửa: cửa đi, lối mở, cửa sổ vẽ bằng block hoặc có nét kính nằm trong tường, ở mặt ngoài của cả tầng, kể cả phòng không có vùng. Cùng mặt tường thì đo dọc tường; ô ở mặt nhà đối lưng thì bỏ qua.
+- Máy đo trên mặt bằng, mép louver tới mép ô cửa: cửa đi, lối mở, cửa sổ vẽ bằng block (kể cả block nằm trên layer tắt mà nét bên trong vẫn hiện) hoặc có nét kính nằm trong tường, ở mặt ngoài của cả tầng, kể cả phòng không có vùng. Cùng mặt tường thì đo dọc tường; ô ở mặt nhà đối lưng thì bỏ qua.
 - Tìm đoạn tường đủ 5 m trước, kể cả tường khác của cùng vùng, miễn tổng chiều dài ống không quá 1,5 lần phương án có cột áp nhỏ nhất (quy ước). Không có thì lấy chỗ xa ô cửa nhất và ghi KHÔNG ĐẠT kèm khoảng cách thật, vận tốc xả, hai lối ra: đưa ống lên quá mái, hoặc quạt gắn mái.
 - Máy chưa kiểm phương đứng (ô cửa tầng trên, tầng dưới), cao độ cách đất, và cửa sổ chỉ vẽ một nét ở mặt tường: câu in ra luôn nhắc ba điều này.
 - Quạt ở tường ngoài thì cột áp tính theo đúng hình: không ống đứng, không co ngoài mặt bằng, không van MFD. Tổn thất louver, lưới côn trùng lấy theo catalogue, gõ ô `HK_DPL`. Muốn đưa ống lên mái thì gõ `HK_LX`, `HK_NCX`, `HK_NVAN`.

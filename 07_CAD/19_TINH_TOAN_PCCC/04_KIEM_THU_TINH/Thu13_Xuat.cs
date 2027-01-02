@@ -209,6 +209,24 @@ public class Thu13_Xuat
         h = TrinhBayHk.Hinh(kq, 0.25);
         int dq = h.Chu.FindIndex(c => c.Chu.StartsWith("Quạt "));
         k.Dung("HK-NHAN quạt ở tường: khung số liệu kẻ quanh chữ, có louver", h.Net.Exists(n => n.Kin && n.Lop == Hk.LOP_NHAN && n.Dinh.Count == 4 && n.Dinh[0][0] < h.Chu[dq].U && n.Dinh[2][0] > h.Chu[dq].U && n.Dinh[2][1] > h.Chu[dq].V && n.Dinh[0][1] < h.Chu[dq + 1].V) && h.Chu.Exists(c => c.Chu.StartsWith("LOUVER")) && !h.Chu.Exists(c => c.Chu.StartsWith("TRỤC ĐỨNG")));
+        // Ống đứng về quạt ở tường nam: nét dẫn louver từng chạy xuyên khung số liệu quạt
+        List<string> cat = new List<string>();
+        for (int lan = 0; lan < 24; lan++)
+        {
+            double xn = 4 + lan / 2 * 2.25, cn = lan % 2 == 0 ? 0.25 : 0.35;
+            ThoHk nam = new ThoHk { Quat = new double[] { xn, 0 } }; nam.Mieng.Add(new MiengHk { X = xn, Y = 4.75, Rong = 2000, Cao = 500 }); nam.Ong.Add(new List<double[]> { new double[] { xn, 4.75 }, new double[] { xn, 0 } });
+            KqHk kn = new KqHk { Ts = kq.Ts, QQuat = 28000, QTinh = 28000, Vung = kq.Vung, Tuyen = DungTuyenHk.Dung(nam, kq.Vung) }; CotApHk.Tinh(kn);
+            kn.Ve = new HinhHk { Quat = new double[] { xn, 1.42, Math.PI / 2, 1.18, 0.82 } };
+            HinhPhang hn = TrinhBayHk.Hinh(kn, cn);
+            NetPhang kh = hn.Net.Find(n => n.Kin && n.Lop == Hk.LOP_NHAN && n.Dinh.Count == 4);
+            foreach (NetPhang n in hn.Net.FindAll(n => !n.Kin && n.Lop == Hk.LOP_NHAN && n.Dinh.Count == 3))
+                for (int i = 0; i <= 100; i++)
+                {
+                    double x = n.Dinh[0][0] + (n.Dinh[1][0] - n.Dinh[0][0]) * i / 100, y = n.Dinh[0][1] + (n.Dinh[1][1] - n.Dinh[0][1]) * i / 100;
+                    if (x > kh.Dinh[0][0] && x < kh.Dinh[2][0] && y > kh.Dinh[0][1] && y < kh.Dinh[2][1]) { cat.Add(xn + "/" + cn); break; }
+                }
+        }
+        k.Dung("HK-NHAN nét dẫn louver không cắt khung số liệu quạt, quạt ở 12 chỗ dọc tường, hai cỡ chữ", cat.Count == 0, string.Join(" ", cat.ToArray()));
     }
 
     /// Hành lang hẹp: nhãn in nằm lọt trong lòng hành lang; không lọt được thì ra ngoài, có nét dẫn từ đúng chỗ miệng, ống.

@@ -1267,10 +1267,12 @@ namespace TKPCCC.ThuTinh
             foreach (int x in new int[] { -50000, 0 }) { phong(x - 200, -200, x + 4200, 3200); phong(x, 0, x + 4000, 3000); ChuHk(x + 800, 1400, "PHÒNG NGỦ", 250); ChuHk(x, -3000, x == 0 ? "MẶT BẰNG TẦNG 1" : "MẶT BẰNG TẦNG 4", 500); }
             // Kho 4.000 m²: nửa trái chỉ tường nam có hai cửa sổ, nửa phải cửa sổ dày khắp ba mặt, không chỗ nào cách đủ 5 m
             phong(99800, -200, 180200, 50200); phong(100000, 0, 180000, 50000);
+            Layer("KINH_THU"); Layer("TAT_THU");
+            ((LayerTableRecord)tr.GetObject(((LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead))["TAT_THU"], OpenMode.ForWrite)).IsOff = true;
             BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
             BlockTableRecord b = new BlockTableRecord(); b.Name = "CS_THU"; ObjectId id = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
-            foreach (Entity e in new Entity[] { KhungHk(0, 0, 3000, 200), new Line(new Point3d(-1500, 0, 0), new Point3d(1500, 0, 0)) }) { e.Layer = "0"; b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
-            Action<double, double, double> cuaSo = delegate(double x, double y, double g) { BlockReference br = new BlockReference(new Point3d(x, y, 0), id); br.Rotation = g; br.Layer = "0"; Them(br); };
+            foreach (Entity e in new Entity[] { KhungHk(0, 0, 3000, 200), new Line(new Point3d(-1500, 0, 0), new Point3d(1500, 0, 0)) }) { e.Layer = "KINH_THU"; b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
+            Action<double, double, double> cuaSo = delegate(double x, double y, double g) { BlockReference br = new BlockReference(new Point3d(x, y, 0), id); br.Rotation = g; br.Layer = y < 0 && x > 130000 ? "TAT_THU" : "0"; Them(br); }; // hàng cửa sổ tường nam nửa phải: layer tắt, nét con vẫn hiện
             cuaSo(104000, -100, 0); cuaSo(112000, -100, 0);
             for (int i = 0; i < 6; i++) { cuaSo(137000 + 8000 * i, -100, 0); cuaSo(137000 + 8000 * i, 50100, 0); cuaSo(180100, 5000 + 8000 * i, Math.PI / 2); }
             ChuHk(120000, 24000, "KHO", 500); ChuHk(130000, -4000, "MẶT BẰNG TẦNG 2", 500);
