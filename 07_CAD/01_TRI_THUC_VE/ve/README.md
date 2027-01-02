@@ -11,6 +11,7 @@ Cú pháp thao tác spec: `07_CAD/01_TRI_THUC_VE/TU_VUNG.md`. Nhận dạng bả
 | `tu-duy-di-day-di-ong.md` | tư duy chung: phân khu, chia zone, đi dây, đi ống sprinkler (người dùng dạy 11/11) |
 | `so-do-nguyen-ly.md` | sơ đồ nguyên lý sprinkler, báo cháy, hút khói + tăng áp (thao tác `so_do`) |
 | `so-do-chua-chay.md` | sơ đồ chữa cháy: sơ đồ không gian + sơ đồ nguyên lý bơm theo bản mẫu đã duyệt, mái kèo / giật cấp, block và layer mẫu (thao tác `so_do_chua_chay`, `mai`) |
+| `to-in.md` | bộ tờ nộp: khung tên, mỗi tầng mỗi hệ một tờ, bìa, danh mục, tỉ lệ, đánh số (thao tác `to_in`) |
 | `mau-thuyet-minh-pccc.md` | văn thuyết minh mẫu chép nguyên văn theo hệ (`PCCC_THUYETMINH`; `build.bat` chép cạnh DLL) |
 
 Chữa cháy (sprinkler, họng): đi ống ở `tu-duy-di-day-di-ong.md`, luật máy tự đi cả mạng sprinkler ở `ong-sprinkler.md`, sơ đồ không gian và cụm bơm ở `so-do-chua-chay.md`, sơ đồ trục đứng theo tầng ở `so-do-nguyen-ly.md`; có thêm luật thì lập `chua_chay/`.

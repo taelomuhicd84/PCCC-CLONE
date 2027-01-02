@@ -71,8 +71,8 @@ namespace TKPCCC
         }
 
         /// Dựng bảng (chưa thêm vào bản vẽ). kyHieu: bảng KÝ HIỆU (ma = mã cần liệt kê; > 7 dòng thì chia 2 cặp cột như bản mẫu),
-        /// không thì bảng QUY ĐỊNH. p = góc trên trái, h = cao chữ. Viền xanh lá, chữ xanh dương như bản mẫu.
-        static Table DungBang(Database db, Transaction tr, bool kyHieu, List<string> ma, FileDanhMuc dm, Point3d p, double h, ObjectId lop)
+        /// không thì bảng QUY ĐỊNH. sl: số lượng từng mã, có thì thêm cột SỐ LƯỢNG (tuyến, chú thích: gạch ngang). p = góc trên trái, h = cao chữ. Viền xanh lá, chữ xanh dương như bản mẫu.
+        static Table DungBang(Database db, Transaction tr, bool kyHieu, List<string> ma, FileDanhMuc dm, Point3d p, double h, ObjectId lop, Dictionary<string, double> sl = null)
         {
             BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
             ObjectId kieu = DamBaoKieuChu(db, tr);
@@ -87,14 +87,14 @@ namespace TKPCCC
             if (kyHieu)
             {
                 LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
-                int cap = ma.Count > 7 ? 2 : 1, n = (ma.Count + cap - 1) / cap;
-                nCot = 2 * cap; nDong = n + 1; dau = 1;
+                int cap = ma.Count > 7 ? 2 : 1, moi = sl == null ? 2 : 3, n = (ma.Count + cap - 1) / cap;
+                nCot = moi * cap; nDong = n + 1; dau = 1;
                 t.SetSize(nDong, nCot);
                 try { t.UnmergeCells(CellRange.Create(t, 0, 0, 0, nCot - 1)); } catch (Autodesk.AutoCAD.Runtime.Exception) { } // kiểu bảng gộp sẵn dòng tiêu đề
-                for (int c = 0; c < cap; c++) { t.Cells[0, 2 * c].TextString = "KÝ HIỆU"; t.Cells[0, 2 * c + 1].TextString = "TÊN THIẾT BỊ"; }
+                for (int c = 0; c < cap; c++) { t.Cells[0, moi * c].TextString = "KÝ HIỆU"; t.Cells[0, moi * c + 1].TextString = "TÊN THIẾT BỊ"; if (sl != null) t.Cells[0, moi * c + 2].TextString = "SỐ LƯỢNG"; }
                 for (int i = 0; i < ma.Count; i++)
                 {
-                    int r = i % n + 1, c = 2 * (i / n);
+                    int r = i % n + 1, c = moi * (i / n);
                     VatTu v = TimMa(dm, ma[i]);
                     ObjectId kh = KL_KhoiCo(bt, tr, ma[i]); // block của người dùng thay mẫu, trùng tên mà khác hình thì không lấy
                     if (!kh.IsNull && (v == null || v.loai != "tuyen"))
@@ -112,8 +112,9 @@ namespace TKPCCC
                         if (lt.Has(l)) mauDay[r * 10 + c] = ((LayerTableRecord)tr.GetObject(lt[l], OpenMode.ForRead)).Color;
                     }
                     t.Cells[r, c + 1].TextString = " " + (v != null ? v.ten : ma[i]).ToUpper(CultureInfo.GetCultureInfo("vi-VN"));
+                    double so; if (sl != null) t.Cells[r, c + 2].TextString = (v == null || v.loai != "tuyen") && sl.TryGetValue(ma[i], out so) ? so.ToString("00", CultureInfo.InvariantCulture) : "–";
                 }
-                rong = Enumerable.Range(0, nCot).Select(c => c % 2 == 0 ? 6.0 : Math.Max(26, 0.9 * ma.Skip(c / 2 * n).Take(n).Max(x => (TimMa(dm, x) == null ? x : TimMa(dm, x).ten).Length + 1))).ToArray(); // tên dài không xuống dòng
+                rong = Enumerable.Range(0, nCot).Select(c => c % moi == 0 ? 6.0 : c % moi == 2 ? 8.0 : Math.Max(26, 0.9 * ma.Skip(c / moi * n).Take(n).Max(x => (TimMa(dm, x) == null ? x : TimMa(dm, x).ten).Length + 1))).ToArray(); // tên dài không xuống dòng
             }
             else
             {
@@ -128,7 +129,7 @@ namespace TKPCCC
                     for (int c = 0; c < nCot; c++) t.Cells[i + 2, c].TextString = (c == 0 ? " " : "") + ds[i][c];
                 rong = new double[] { 27, 11, 13, 13 };
             }
-            DinhDangBang(t, kieu, h, rong, r => (kyHieu && r >= dau ? 2.6 : 2.2) * (!kyHieu && r == 1 ? 2 : 1), (r, c) => r >= dau && (kyHieu ? c % 2 == 1 : c == 0), mauDay);
+            DinhDangBang(t, kieu, h, rong, r => (kyHieu && r >= dau ? 2.6 : 2.2) * (!kyHieu && r == 1 ? 2 : 1), (r, c) => r >= dau && (kyHieu ? c % (sl == null ? 2 : 3) == 1 : c == 0), mauDay);
             return t;
         }
 
@@ -327,7 +328,7 @@ namespace TKPCCC
             if (loai != "ky_hieu" && loai != "quy_dinh") throw new System.Exception("bang: \"loai\" là \"ky_hieu\", \"quy_dinh\" hoặc \"dau_phun\"");
             bool kyHieu = loai == "ky_hieu";
             double h = LaySo(o, "cao", 0.25 / HeSoMet(g.Db));
-            List<string> ma = null;
+            List<string> ma = null; Dictionary<string, double> sl = null;
             if (kyHieu)
             {
                 double[] hop = HopOp(g, o);
@@ -344,10 +345,10 @@ namespace TKPCCC
                     }
                     ids.Add(id);
                 }
-                ma = MaTrongVung(g.Db, g.Tr, ids, g.Dm);
+                ma = MaTrongVung(g.Db, g.Tr, ids, g.Dm); if (LayCo(o, "sl", false)) sl = DemTrongVung(g.Db, g.Tr, ids, g.Dm).Tong;
                 if (ma.Count == 0) throw new System.Exception("bang ky_hieu: vùng không có thiết bị, tuyến PCCC nào");
             }
-            Table t = DungBang(g.Db, g.Tr, kyHieu, ma, g.Dm, P(g, Lay(o, "p"), "p"), h, DamBaoLayer(g.Db, g.Tr, LAYER_BANG, 3));
+            Table t = DungBang(g.Db, g.Tr, kyHieu, ma, g.Dm, P(g, Lay(o, "p"), "p"), h, DamBaoLayer(g.Db, g.Tr, LAYER_BANG, 3), sl);
             Them(g, t); BangTranh(g, t, h, kyHieu ? "BẢNG KÝ HIỆU" : "");
         }
 
