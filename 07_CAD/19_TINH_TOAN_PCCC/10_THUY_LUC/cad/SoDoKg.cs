@@ -476,6 +476,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     {
                         double gm = Math.Atan2(v + ho / 2 - 1.75 * cao - vm, u - Math.Sign(u - um) * w / 2 - um);
                         d += Cham(um + 2 * c * Math.Cos(gm), vm + 2 * c * Math.Sin(gm), gm, 3 * c, 0.8 * c) >= DAY ? 1 : 0;
+                        double ld = (u - Math.Sign(u - um) * w / 2 - um) / Math.Cos(gm) - 4 * c; // đường dẫn không gạch qua van, chữ, ký hiệu khác
+                        if (ld > 0) d += Cham(um + (3.5 * c + ld / 2) * Math.Cos(gm), vm + (3.5 * c + ld / 2) * Math.Sin(gm), gm, ld, 0.1 * c, 2) > 0 ? 0.5 : 0;
                     }
                     if (d < tot) { tot = d; ut = u; vt = v; }
                 }

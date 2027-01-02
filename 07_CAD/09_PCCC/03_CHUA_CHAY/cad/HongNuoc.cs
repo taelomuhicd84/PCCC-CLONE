@@ -230,9 +230,15 @@ namespace TKPCCC
                     BlockReference br = id.IsErased ? null : g.Tr.GetObject(id, OpenMode.ForWrite) as BlockReference; if (br == null) continue;
                     double x = br.Position.X * k.M - k.Gx, y = br.Position.Y * k.M - k.Gy; HnTb t = k.Tb.Find(z => z.Ma == HN_TU && Math.Abs(z.X - x) + Math.Abs(z.Y - y) < 0.01); int i = n.Mb.PhongTai(x, y); if (t == null || i < 0) continue;
                     double[] q; double xa = n.Mb.Phong[i].ToiRanh(x, y, out q), c = Math.Cos(br.Rotation), s = Math.Sin(br.Rotation); bool de = lon.Exists(z => BtCham(t.K, HnKhoi(z), 0.03));
-                    bool ap = xa <= co.B + 0.1 && Math.Abs(c * q[2] + s * q[3]) > 0.98 && -s * (x - q[0]) + c * (y - q[1]) > -1e-6; if (!de && (ap || xa > 0.6)) continue;
+                    bool ap = xa <= co.B + 0.1 && Math.Abs(c * q[2] + s * q[3]) > 0.98 && -s * (x - q[0]) + c * (y - q[1]) > -1e-6;
+                    // Cạnh cột thì áp vào mặt cột trước: nét dầm chạy qua cột hay bị nhận là tường
+                    Func<BtDo, double> toi = z => TinhDoRoi.Cach(new double[] { z.X, z.Y }, new double[] { x, y });
+                    BtDo cot = ap && !de ? null : k.Cot.SelectMany(z => new double[][] { new double[] { z.Ux, z.Uy, z.A }, new double[] { -z.Ux, -z.Uy, z.A }, new double[] { -z.Uy, z.Ux, z.B }, new double[] { z.Uy, -z.Ux, z.B } }.Select(f => BtGan(i, z.X + f[0] * f[2], z.Y + f[1] * f[2], f[0], f[1], co)))
+                        .Where(z => toi(z) < 0.6 && n.Mb.PhongTai(z.X, z.Y) == i && !n.Chan.Exists(b => Math.Abs(b.X - x) + Math.Abs(b.Y - y) > 0.01 && BtCham(z.K, b, 0.02))).OrderBy(toi).FirstOrDefault();
+                    if (cot != null && !de && Math.Cos(cot.Goc - br.Rotation) > 0.98 && Math.Abs((y - cot.Y) * Math.Cos(cot.Goc) - (x - cot.X) * Math.Sin(cot.Goc)) < 0.1) continue; // đã áp mặt cột
+                    if (!de && cot == null && (ap || xa > 0.6)) continue;
                     n.Chan.RemoveAll(z => Math.Abs(z.X - x) + Math.Abs(z.Y - y) < 0.01);
-                    BtDo d = (BtCanh(n, i, q[0], q[1], q[2], q[3], 0, 0, 0, 0, tim, tim, BtSo("nut_trong_truoc"), co) ?? new List<BtDo> { null })[0];
+                    BtDo d = cot ?? (BtCanh(n, i, q[0], q[1], q[2], q[3], 0, 0, 0, 0, tim, tim, BtSo("nut_trong_truoc"), co) ?? new List<BtDo> { null })[0];
                     if (d == null)
                     {
                         double nx = -q[3], ny = q[2]; if (nx * (x - q[0]) + ny * (y - q[1]) < 0) { nx = -nx; ny = -ny; }
@@ -369,12 +375,12 @@ namespace TKPCCC
         {
             int min = (int)BtSo("hn_ong_min"), dn = (int)BtSo("hn_nhanh"); List<HnOng> lon = k.Ong.FindAll(o => o.Dn >= min); List<BtDo> tu = n.Dat.FindAll(d => d.Ma == HN_TU); if (tu.Count == 0) return;
             if (lon.Count == 0) { n.Bao.Add("trong \"hop\" chưa có ống DN" + min + " trở lên nên chưa vẽ nhánh vào tủ: vẽ ống xong gọi lại thao tác này"); return; }
-            List<string> cat = new List<string>(), de = new List<string>(), thieu = new List<string>();
+            List<string> cat = new List<string>(), de = new List<string>(), thieu = new List<string>(); List<BtKhoi> het = new List<BtKhoi>();
             foreach (BtDo d in tu)
             {
                 HnTb t = k.Tb.Find(x => x.Ma == HN_TU && TinhDoRoi.Cach(new double[] { x.X, x.Y }, new double[] { d.X, d.Y }) < 0.02); double goc = t != null ? t.Goc : d.Goc, cx = (co.X0 + co.X1) / 2, cy = (co.Y0 + co.Y1) / 2, u1 = Math.Cos(goc), u2 = Math.Sin(goc);
                 BtKhoi h = new BtKhoi { X = d.X + cx * u1 - cy * u2, Y = d.Y + cx * u2 + cy * u1, Ux = u1, Uy = u2, A = co.A, B = co.B, T = HN_TU };
-                BtKhoi[] khung = { h, t != null ? t.K : h }; // tủ của kỹ sư khác cỡ block thư viện: xét cả khung thật
+                BtKhoi[] khung = { h, t != null ? t.K : h }; het.Add(khung[1]); // tủ của kỹ sư khác cỡ block thư viện: xét cả khung thật
                 List<HnOng> cham = k.Ong.FindAll(o => o.Dn >= dn && khung.Any(q => BtCham(q, HnKhoi(o), 0.03))); // nhánh đầu phun đi ngang qua tủ thì không tính
                 if (cham.Exists(o => khung.Any(q => o.D1 && BtCham(q, HnDiem(o.X1, o.Y1), 0.03) || o.D2 && BtCham(q, HnDiem(o.X2, o.Y2), 0.03)))) continue; // người dùng đã nối ống vào tủ
                 if (cham.Exists(o => o.Dn >= min)) de.Add(n.O(d.X, d.Y)); // ống chính đi ngang qua tủ không phải là đã nối
@@ -386,10 +392,27 @@ namespace TKPCCC
                 if (soCat > 0) cat.Add(n.O(d.X, d.Y));
                 if (!HnVeOng(k, tot, dn, HN_DAU)) thieu.Add(n.O(d.X, d.Y)); double[] cuoi = tot[tot.Count - 1]; kq.Add(new Dictionary<string, object> { { "tu", n.Ra2(d.X, d.Y) }, { "noi", n.Ra2(cuoi[0], cuoi[1]) }, { "dn", dn } });
             }
+            int mat = HnMotDoan(k, het, dn); if (mat > BtSo("hn_mot_doan")) n.Bao.Add("khoá một đoạn ống thì " + mat + " tủ mất nước: đặt thêm van khoá trên ống chính (dat SPR_VAN_OSY_DN...) để mỗi đoạn khoá nhiều nhất " + BtSo("hn_mot_doan") + " họng trên một tầng (" + BtCanCu("hn_mot_doan") + ")");
             if (kq.Count > 0) n.Bao.Add("nhánh vào tủ vẽ DN" + dn + ": " + LayChu((Dictionary<string, object>)btDl["hn_nhanh"], "ghi_chu", "") + " (" + BtCanCu("hn_nhanh") + ")");
             if (thieu.Count > 0) n.Bao.Add("nhánh của tủ " + BtGon(thieu) + " ngắn, không có chỗ ghi cỡ mà không lẫn với ống bên cạnh: tự ghi DN" + dn);
             if (de.Count > 0) n.Bao.Add("tủ " + BtGon(de) + " nằm đè lên ống chính đi ngang: dời tủ ra khỏi ống");
             if (cat.Count > 0) n.Bao.Add("nhánh của tủ " + BtGon(cat) + " cắt ngang ống khác vì không còn đường nào: bộ tính thủy lực coi chỗ cắt là chỗ nối, sửa tay");
+        }
+
+        static readonly string[] HN_VAN_KHOA = { "SPR_VAN_OSY", "SPR_VAN_BUOM", "HVT_VAN_CHAN", "VAN_CONG", "VAN_BUOM", "VAN_BI" };
+        /// Số tủ nhiều nhất trên một đoạn ống: ống nối liền nhau mà giữa không có van khoá là một đoạn.
+        static int HnMotDoan(HnMb k, List<BtKhoi> tu, int dn)
+        {
+            List<HnOng> o = k.Ong.FindAll(x => x.Dn >= dn); Func<HnOng, double, double, double> toi = (x, a, b) => BtToiDoan((x.X1 + x.X2) / 2, (x.Y1 + x.Y2) / 2, (x.X2 - x.X1) / x.L, (x.Y2 - x.Y1) / x.L, x.L / 2, a, b);
+            foreach (HnTb v in k.Tb.Where(x => HN_VAN_KHOA.Any(m => x.Ma.StartsWith(m, StringComparison.Ordinal))))
+                foreach (HnOng x in o.FindAll(y => toi(y, v.X, v.Y) < 0.05))
+                {
+                    double u = (x.X2 - x.X1) / x.L, w = (x.Y2 - x.Y1) / x.L, s = (v.X - x.X1) * u + (v.Y - x.Y1) * w; o.Remove(x);
+                    foreach (double[] d in new double[][] { new double[] { 0, s - 0.1 }, new double[] { s + 0.1, x.L } }) if (d[1] - d[0] > 0.01) o.Add(new HnOng { X1 = x.X1 + u * d[0], Y1 = x.Y1 + w * d[0], X2 = x.X1 + u * d[1], Y2 = x.Y1 + w * d[1], Dn = x.Dn });
+                }
+            int[] cha = Enumerable.Range(0, o.Count).ToArray(); Func<int, int> goc = i => { while (cha[i] != i) i = cha[i]; return i; };
+            for (int i = 0; i < o.Count; i++) for (int j = i + 1; j < o.Count; j++) if (toi(o[i], o[j].X1, o[j].Y1) < 0.03 || toi(o[i], o[j].X2, o[j].Y2) < 0.03 || toi(o[j], o[i].X1, o[i].Y1) < 0.03 || toi(o[j], o[i].X2, o[i].Y2) < 0.03) cha[goc(i)] = goc(j);
+            return tu.Select(t => o.FindIndex(x => BtCham(t, HnKhoi(x), 0.03))).Where(i => i >= 0).GroupBy(goc).Select(x => x.Count()).DefaultIfEmpty(0).Max();
         }
 
         /// Đường trải vòi từ mỗi tủ tới chỗ xa nhất mà tủ đó là tủ gần nhất.

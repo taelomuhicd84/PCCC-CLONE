@@ -113,6 +113,14 @@ namespace TKPCCC
                 if (d == null) n.Dau.Add(new OsDau { P = p, So = 1, Phong = n.CoVung ? n.Mb.PhongTai(t.X, t.Y) : -1 }); else d.So++; // đầu lên + đầu xuống cùng chỗ: một nút
             }
             if (n.Dau.Count == 0) throw new System.Exception("không có đầu phun (SPR_DAU_...) nào trong \"hop\"" + (drencher > 0 ? ", chỉ có " + drencher + " đầu hở SPR_DRENCHER" : "") + ": rải đầu phun trước");
+            List<TbMp> dau = n.Mb.Tb.FindAll(t => t.Ma != "SPR_DRENCHER"); List<int> phong = dau.ConvertAll(t => n.CoVung ? n.Mb.PhongTai(t.X, t.Y) : -1); int soGan = 0; double ganNhat = TriSoTl.KC_MIN - 0.005; Point2d choGan = new Point2d();
+            for (int i = 0; i < dau.Count; i++)
+                for (int j = i + 1; j < dau.Count; j++)
+                {
+                    double x = dau[i].X - dau[j].X, y = dau[i].Y - dau[j].Y, l = Math.Sqrt(x * x + y * y); if (l < 0.05 || l >= TriSoTl.KC_MIN - 0.005 || dau[i].Ma != dau[j].Ma || phong[i] != phong[j]) continue; // đầu lên cạnh đầu xuống: hai lớp trần khác nhau
+                    soGan++; if (l < ganNhat) { ganNhat = l; choGan = new Point2d(dau[i].X, dau[i].Y); }
+                }
+            if (soGan > 0) n.Bao.Add(soGan + " cặp đầu phun cách nhau dưới " + SoVn.VietGon(TriSoTl.KC_MIN, 1) + " m, gần nhất " + SoVn.VietGon(ganNhat, 2) + " m ở " + n.O(choGan) + ": dời đầu phun (TCVN 7336:2021 5.2.22)");
             int k = Lay(o, "truc") != null ? 1 : OsCum(n);
             if (k > 1 && n.CoVung) throw new System.Exception("\"hop\" ôm " + k + " cụm vùng cách nhau trên " + TT_HK_CACH_CUM + " m: mỗi lần gọi một mặt bằng; đúng là một tầng thì vẽ vùng chỗ nối hai cụm, hoặc khai \"truc\"");
             if (k > 1) n.Bao.Add("đầu phun nằm thành " + k + " cụm cách nhau trên " + 2 * TT_HK_CACH_CUM + " m: là hai mặt bằng thì gọi riêng từng \"hop\"");
@@ -772,8 +780,8 @@ namespace TKPCCC
             Func<Point2d, Point2d, double, double, string, bool, bool> chu = (a, b, s, truot, t, deTuong) =>
             {
                 string[] dong = t.Split('\n'); double w = dong.Max(x => x.Length) * co * 0.88, c = co * (1 + 1.67 * (dong.Length - 1)), l = a.GetDistanceTo(b); Vector2d u = (b - a) / l;
-                if (ngan(l, t)) return ngan(l, dong[0]); // chỉ thiếu chỗ cho dòng BOP thì để thử lại một dòng
-                Point2d? p = cho.Dat(a, u, s, Math.Min(truot, (l - w) / 2), w, c, c / 2 + 0.35 * co, deTuong); if (!p.HasValue) return false;
+                if (truot > 0 && ngan(l, t)) return ngan(l, dong[0]); // chỉ thiếu chỗ cho dòng BOP thì để thử lại một dòng. truot = 0: ghi cả ở nhịp ngắn
+                Point2d? p = truot > 0 ? cho.Dat(a, u, s, Math.Min(truot, (l - w) / 2), w, c, c / 2 + 0.35 * co, deTuong) : new double[] { 0, 0.2, 0.4 }.Select(x => cho.Dat(a, u, s, 0.3, w, c, c / 2 + 0.35 * co + x, deTuong)).FirstOrDefault(x => x.HasValue); if (!p.HasValue) return false;
                 MText x2 = TaoChu(g, wcs(p.Value), t, co / m, cho.Goc(u) * 180 / Math.PI, true, lop); Them(g, x2); dauXd(x2); return true;
             };
             int thieu = 0; string cChinh = chinh.ma.Substring(4) + (bop == null ? "" : "\n" + bop);
@@ -783,7 +791,7 @@ namespace TKPCCC
                 for (int i = 0; i < so; i++) // đủ hai dòng; chật thì chỉ cỡ ống; rồi mới đè lên tường
                     if (!new bool[] { false, true }.Any(de => new string[] { cChinh, chinh.ma.Substring(4) }.Any(x => { if (!chu(s[0], s[1], (i + 0.5) * l / so, l / so / 2 - 1, x, de)) return false; if (bop != null && x != cChinh) thieu++; return true; }))) bo++;
             }
-            // Nhịp nhánh: ghi chỗ không đè tường trước; nhịp còn lại mà nhánh đã có chữ cùng cỡ thì thôi, chưa có thì mới đè lên tường
+            // Nhịp nhánh: ghi chỗ không đè tường trước; nhịp còn lại mà nhánh đã có chữ cùng cỡ thì thôi, chưa có thì mới đè lên tường, rồi mới ghi cạnh nhịp ngắn hơn chữ
             HashSet<string> coChu = new HashSet<string>(); Func<int, string> khoaChu = i => nh[i].Nhanh < 0 ? "gop" + i : nh[i].Nhanh + cua[i].ma;
             foreach (bool de in new bool[] { false, true })
                 for (int i = 0; i < nh.Count; i++)
@@ -792,6 +800,11 @@ namespace TKPCCC
                     double l = nh[i].A.GetDistanceTo(nh[i].B); string t = cua[i].ma.Substring(4); if (ngan(l, t)) continue;
                     if (chu(nh[i].A, nh[i].B, l / 2, l, t, de)) coChu.Add(khoaChu(i)); else if (de) bo++;
                 }
+            foreach (IGrouping<string, int> x in Enumerable.Range(0, nh.Count).Where(i => nh[i].Nhanh >= 0 && !coChu.Contains(khoaChu(i))).GroupBy(khoaChu).ToList())
+            {
+                List<int> dai2 = x.Where(i => ngan(nh[i].A.GetDistanceTo(nh[i].B), cua[i].ma.Substring(4))).OrderByDescending(i => nh[i].A.GetDistanceTo(nh[i].B)).ToList();
+                if (dai2.Count == x.Count() && !new bool[] { false, true }.Any(de => dai2.Exists(i => chu(nh[i].A, nh[i].B, nh[i].A.GetDistanceTo(nh[i].B) / 2, 0, cua[i].ma.Substring(4), de)))) bo++;
+            }
             if (thieu > 0) n.Bao.Add(thieu + " chữ ống chính chỉ ghi cỡ, không đủ chỗ cho dòng " + bop);
             if (bo > 0) n.Bao.Add(bo + " chữ cỡ ống, mũi tên không ghi vì hết chỗ trống (đè chữ, ký hiệu có sẵn); layer ống vẫn đúng cỡ");
             return new Dictionary<string, object> { { "m", dai.ToDictionary(x => "DN" + x.Key, x => (object)Math.Round(x.Value, 2)) }, { "thay", cu.Count } };
