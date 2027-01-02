@@ -85,6 +85,18 @@ Kiem ($tiQ.ok -and (TiM2 $tiQ 0) -eq '50+150' -and $tiQ.doc[1].n -eq 2) "tach_vu
 Kiem ($tiRa -match 'PCCC_TACHVUNG vung=3 m2=(50\+50\+400|50\+400\+50|400\+50\+50)\b') 'PCCC_TACHVUNG go tay: duong qua 2 diem keo dai het vung, chu U ra 3 vung'
 Kiem ($tiRa -match 'PCCC_TACHVUNG vung=2 m2=80\+120\b') 'PCCC_TACHVUNG go tay: vung ve cung chieu kim dong ho van tach duoc 80 + 120 m2'
 
+# --- Vung co canh cong (mot cung; chu S hai cung bu nhau, dien tich dung 100 m2): lenh tay va spec deu tu choi, vung cu con du cung. BC_BEAM_DC rai nhu BC_BEAM.
+TiGhi 'ti_beam' @('{"op":"net","l":"PCCC_VUNG","kin":true,"p":[[100000,0],[130000,0],[130000,20000],[100000,20000]]}', '{"op":"rai_phong","ma":"BC_BEAM_DC","hop":[99000,-1000,131000,21000]}',
+  '{"op":"rai","ma":"BC_BEAM_DC","hop":[100000,0,130000,20000]}', '{"op":"doc","gi":"dt","l":"PCCC_BC_TIA"}', '{"op":"dem"}')
+$tiRa = ChayKb 'ti_kb5' (@('OSMODE', '0', '_.PLINE', '0,0', '10000,0', '_A', '10000,5000', '10000,10000', '_L', '0,10000', '_C', (TiGhiH 'ti_cong' '{"op":"tach_vung","h":"@H","qua":[[5000,-1000],[5000,11000]]}'),
+  'PCCC_TACHVUNG', 'L', '5000,-1000', '5000,11000') + @(TiSpec 'ti_cong') + @('_.PLINE', '0,60000', '10000,60000', '_A', '10000,70000', '_L', '0,70000', '_C', 'PCCC_TACHVUNG', 'L', '5000,59000', '5000,71000',
+  '(progn (setq nTi 0 sTi (ssget "_X" (list (cons 0 "LWPOLYLINE")))) (repeat (setq iTi (sslength sTi)) (foreach xTi (entget (ssname sTi (setq iTi (1- iTi)))) (if (and (= 42 (car xTi)) (/= 0.0 (cdr xTi))) (setq nTi (1+ nTi))))) (princ (strcat "\nCONG=" (itoa (sslength sTi)) "," (itoa nTi) ";")) (princ))') + @(TiSpec 'ti_beam'))
+$tiQ = TiKq 'ti_cong'
+Kiem ([regex]::Matches($tiRa, '\[TKPCCC\] L.i: .*c.nh cong').Count -eq 2 -and $tiRa -notmatch 'PCCC_TACHVUNG vung=' -and $tiRa -match 'CONG=2,3;') "PCCC_TACHVUNG go tay: vung mot cung, vung chu S hai cung bu nhau deu bao canh cong, giu nguyen ($([regex]::Match($tiRa, 'CONG=\d+,\d+').Value))"
+Kiem ((TiLoi $tiQ 0 'c.nh cong') -and $tiQ.xoa -eq 0) 'tach_vung: vung chu S hai cung bu nhau (dien tich khong lech) cung bao canh cong'
+$tiQ = TiKq 'ti_beam'
+Kiem ($tiQ.dem.BC_BEAM_DC -eq 2 -and @($tiQ.loi).Count -eq 1 -and (TiLoi $tiQ 2 'tia chi.u')) "BC_BEAM_DC lay tri so tia chieu nhu BC_BEAM: phong 30 x 20 m ra $($tiQ.dem.BC_BEAM_DC) tia, khong doi s; rai nhac dung PCCC_RAI"
+
 # --- thoat_nan, vong_bv, ban ve mm
 TiGhi 'ti_tn' @('{"op":"thoat_nan","p":[[0,0],[10000,0],[10000,2000],[0,2000]]}',
   '{"op":"net","l":"HANH_LANG","kin":true,"p":[[0,5000],[20000,5000],[20000,7000],[0,7000]]}',

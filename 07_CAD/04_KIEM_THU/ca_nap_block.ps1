@@ -193,3 +193,29 @@ Move-Item $nbDich "$T\PCCC_SUU_TAM.tam.dwg"; $nbCu = (Get-FileHash "$T\PCCC_SUU_
 $nb10 = ChayKb 'nb_10' @('PCCC_NAPBLOCK', "$T\nb_ds6.json")
 Kiem ($nb10 -match '\[TKPCCC\] L.i: .*PCCC_SUU_TAM\.tam\.dwg' -and $nb10 -notmatch 'nap=' -and -not (Test-Path $nbDich) -and (Get-FileHash "$T\PCCC_SUU_TAM.tam.dwg").Hash -eq $nbCu) 'nap_block: mat kho ma con ban .tam.dwg thi dung va bao, khong de, khong xoa'
 Remove-Item "$T\PCCC_SUU_TAM.tam.dwg"
+
+# Nguon khong don vi, ve met: cao chu tuyet doi \H2.5; trong MTEXT doi theo co block, \H0.5x; va dau gach cheo that giu nguyen. Nap xong khong con nho don vi doan cua nguon da dong.
+@'
+using System.Collections; using System.Reflection; using Autodesk.AutoCAD.Runtime; using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
+public class NbNho { [CommandMethod("NB_NHO")] public void Nho() {
+  IDictionary d = (IDictionary)typeof(TKPCCC.Lenh).GetField("doanUnitless", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+  AcApp.DocumentManager.MdiActiveDocument.Editor.WriteMessage("\nNHO=" + d.Count + ";"); } }
+'@ | Set-Content -Encoding ascii "$T\NbNho.cs"
+& "$FW\csc.exe" /nologo /target:library /platform:x64 /out:"$T\NbNho.dll" /r:"$env:ACAD_GOC\acdbmgd.dll" /r:"$env:ACAD_GOC\accoremgd.dll" /r:"$T\TKPCCC.Cad.dll" "$T\NbNho.cs"
+$null = ChayKb 'nb_h' @('INSUNITS', '0', $nbNap, '(nbk "CAO_CHU" 0)', '(nbd 0. 0. 1. 0. "0" nil)',
+  '(entmake (list (quote (0 . "MTEXT")) (quote (100 . "AcDbEntity")) (quote (8 . "0")) (quote (100 . "AcDbMText")) (list 10 0. 1. 0.) (quote (40 . 0.25)) (quote (41 . 0.0)) (quote (71 . 1)) (quote (1 . "AB {\\H2.5;CD} {\\H0.5x;EF} \\\\H9;"))))', '(nbh)',
+  '(nbd 0. 0. 30. 20. "0" nil)', '_.ZOOM', '_E')
+NbDs 'nb_ds7' @(@{ tep = 'nb_h.dwg'; khoi = 'CAO_CHU'; ten = 'THU_H1' }, @{ tep = 'nb_h.dwg'; khoi = 'CAO_CHU'; ten = 'THU_H2'; tl = 2 })
+$nb11 = ChayKb 'nb_11' @('PCCC_NAPBLOCK', "$T\nb_ds7.json", 'NETLOAD', "`"$T\NbNho.dll`"", 'NB_NHO', $nbNap, '-INSERT', "`"$nbDich`"", '0,0', '1', '1', '0', '(nbdo "THU_H1" "H1")', '(nbdo "THU_H2" "H2")')
+Kiem ((NbDong $nb11 'NB;H1;MTEXT;*;250;AB {\H2500;CD} {\H0.5x;EF} \\H9;*') -eq 1 -and (NbDong $nb11 'NB;H2;MTEXT;*;0.5;AB {\H5;CD} {\H0.5x;EF} \\H9;*') -eq 1) "nap_block: cao chu tuyet doi trong MTEXT doi theo co block, cao tuong doi giu nguyen ($([regex]::Match($nb11, 'NB;H1;MTEXT[^\r\n]*').Value))"
+Kiem ($nb11 -match 'nap=2 loi=0' -and $nb11 -match 'NHO=0;') "nap_block: nguon khong don vi dong roi thi khong con trong bo nho doan don vi ($([regex]::Match($nb11, 'NHO=\d+').Value))"
+
+# dung_thu_vien.ps1 -Ra: thu muc dang co du lieu cua nguoi khac thi dung, khong xoa; thu muc trong hoac cua chinh no thi dung lai. -Dll khong co that nen kich ban dung ngay sau buoc don thu muc, chua mo AutoCAD.
+function NbDung($ra) {
+  $null = Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$GOC\07_CAD\.claude\skills\tkpccc-cad-console\scripts\dung_thu_vien.ps1`" -Dll `"$T\khong_co`" -Ra `"$ra`"" -NoNewWindow -Wait -RedirectStandardOutput "$T\nb_dung.txt" -RedirectStandardError "$T\nb_dung.loi.txt"
+  (Get-Content -Raw "$T\nb_dung.loi.txt") -replace '\s+', ' '
+}
+$null = New-Item -ItemType Directory "$T\nb_la\cu", "$T\nb_trong"; 'giu' | Set-Content "$T\nb_la\cu\cua_toi.txt"
+$nbLa = NbDung "$T\nb_la"; $nbTr1 = NbDung "$T\nb_trong"; 'cu' | Set-Content "$T\nb_trong\cu\lan_truoc.txt"; $nbTr2 = NbDung "$T\nb_trong"
+Kiem ((Test-Path "$T\nb_la\cu\cua_toi.txt") -and $nbLa -match 'dang co du lieu') 'dung_thu_vien.ps1: -Ra la thu muc dang co du lieu thi dung, bao loi, khong xoa gi'
+Kiem ("$nbTr1$nbTr2" -notmatch 'dang co du lieu' -and $nbTr2 -match 'khong_co' -and (Test-Path "$T\nb_trong\moi") -and -not (Test-Path "$T\nb_trong\cu\lan_truoc.txt")) 'dung_thu_vien.ps1: -Ra la thu muc trong, hoac do chinh no tao lan truoc, thi don roi dung lai'

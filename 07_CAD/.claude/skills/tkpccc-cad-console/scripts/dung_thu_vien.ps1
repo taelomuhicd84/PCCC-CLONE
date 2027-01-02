@@ -8,8 +8,14 @@ $ErrorActionPreference = 'Stop'
 $CAD = (Resolve-Path "$PSScriptRoot\..\..\..\..").Path; $TV = "$CAD\15_THU_VIEN_BLOCK\01_PCCC"
 $ACAD = if ($env:ACAD_DIR) { $env:ACAD_DIR } else { 'C:\Program Files\Autodesk\AutoCAD 2021' }
 $env:TKPCCC_MAU_RIENG = "$Ra\rieng"; $env:TKPCCC_CAI_DAT = "$Ra\cai_dat.json"; $env:TKPCCC_CAD_HANG_DOI = "$Ra\hd"
-if (Test-Path $Ra) { Remove-Item $Ra -Recurse -Force }
+# Chi xoa thu muc trong hoac thu muc co tep dau cua chinh kich ban nay
+$dau = "$Ra\dung_thu_vien.dau"
+if (Test-Path -LiteralPath $Ra) {
+  if ((Get-ChildItem -LiteralPath $Ra -Force) -and -not (Test-Path -LiteralPath $dau)) { throw "-Ra $Ra dang co du lieu, khong phai thu muc nhap cua dung_thu_vien.ps1: chon thu muc khac hoac tu xoa" }
+  Remove-Item -LiteralPath $Ra -Recurse -Force
+}
 New-Item -ItemType Directory "$Ra\cu", "$Ra\moi", "$Ra\rieng" | Out-Null
+'' | Set-Content -Encoding ascii $dau
 foreach ($d in 'cu', 'moi') { Copy-Item "$Dll\TKPCCC.Cad.dll" "$Ra\$d" }
 # git ghi thang ra tep: di qua ong dan PowerShell thi hong dau tieng Viet
 foreach ($f in @('03_DU_LIEU/vat_tu.json', 'vat_tu.json'), @('07_CAD/15_THU_VIEN_BLOCK/01_PCCC/hinh_bc.json', 'hinh_bc.json')) {

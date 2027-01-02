@@ -286,6 +286,17 @@
    "mau": "CHQ-WSB2/RL"
   },
   {
+   "ma": "BC_COI_DEN_DC",
+   "ten": "Còi đèn kết hợp báo cháy địa chỉ",
+   "mau": "CHQ-WSB2/RL"
+  },
+  {
+   "ma": "BC_TOHOP_DC",
+   "ten": "Tổ hợp nút ấn + chuông + đèn địa chỉ",
+   "mau": "NQ618",
+   "cao_lap": "nut_an_cao"
+  },
+  {
    "ma": "BC_LOA_TRAN",
    "ten": "Loa âm trần thông báo, hướng dẫn thoát nạn",
    "mau": "PC-658R"
