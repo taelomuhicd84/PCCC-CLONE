@@ -200,7 +200,7 @@
     { "ma": "NUOC_LAY", "ten": "Họng lấy nước chữa cháy hai cửa DN65", "dvt": "bộ", "he": "NUOC", "loai": "block", "ky_hieu": "LN2" },
     { "ma": "NUOC_HOP_VOI", "ten": "Hộp vòi chữa cháy ngoài nhà", "dvt": "bộ", "he": "NUOC", "loai": "block", "ky_hieu": "HV" },
     { "ma": "NUOC_HO_VAN", "ten": "Hố van", "dvt": "cái", "he": "NUOC", "loai": "block", "ky_hieu": "HVN" },
-    { "ma": "NUOC_BON_MOI", "ten": "Bồn nước mồi cho bơm", "dvt": "bộ", "he": "NUOC", "loai": "block", "ky_hieu": "BM" },
+    { "ma": "NUOC_BON_MOI", "ten": "Bồn nước mồi cho bơm", "dvt": "bộ", "he": "NUOC", "loai": "block", "ky_hieu": "BNM" },
     { "ma": "NUOC_TU_HT", "ten": "Tủ hiển thị trạng thái bơm đặt ở phòng trực", "dvt": "bộ", "he": "NUOC", "loai": "block", "ky_hieu": "HTB" },
     { "ma": "VAN_THUONG_DONG", "ten": "Van chặn thường đóng", "dvt": "cái", "he": "NUOC", "loai": "block", "ky_hieu": "NC" },
     { "ma": "VAN_DIEN_TU", "ten": "Van điện từ trên đường ống nước", "dvt": "cái", "he": "NUOC", "loai": "block", "ky_hieu": "S" },
