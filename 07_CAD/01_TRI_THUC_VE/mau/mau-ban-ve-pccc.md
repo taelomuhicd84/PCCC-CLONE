@@ -1,5 +1,7 @@
 # Bản vẽ PCCC mẫu của người dùng: cách thể hiện, cách rải, cách đi dây và đi ống
 
+Chữa cháy nước: bài này rút từ ít hồ sơ; chỗ trái với số đông 25 công trình ghi ở `hoc-chua-chay-nuoc.md` (các dòng "Trái bài").
+
 Bổ sung 14/11/2026: học thêm 5 bộ DWG (kho, xưởng, nhà nhiều tầng) ở `hoc-ban-ve-mau-dwg.md`; văn thuyết minh mẫu ở `mau-thuyet-minh-pccc.md`.
 
 Nguồn: bộ PDF 4 tờ người dùng gửi 2026-11-11 (nhà karaoke 2 tầng, mặt bằng 41,0 × 20,3 m, phòng hát hai bên hành lang).

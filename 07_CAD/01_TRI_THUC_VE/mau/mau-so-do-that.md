@@ -1,5 +1,7 @@
 # Sơ đồ nguyên lý trong hồ sơ PCCC thật (đọc 2026-11-12)
 
+Chữa cháy nước: nhà nhiều tầng có vẽ sơ đồ phẳng, xem `hoc-chua-chay-nuoc.md` mục 4.
+
 Nguồn: hồ sơ thiết kế PCCC một công trình karaoke 2 tầng do người dùng gửi (PDF 63 trang, để ở `12_KET_QUA/cad_mau/drive_goc/`, KHÔNG commit vì là hồ sơ khách).
 Mục lục trang (tên bản vẽ quét từ khung tên): `12_KET_QUA/cad_mau/drive_goc/muc_luc.txt`. Đọc trang nào thì render đúng trang đó, không đọc cả file.
 Trang có sơ đồ: 11 nguyên lý báo cháy (BC-08), 22 không gian sprinkler (CC-09), 23 không gian vách tường, 46 nguyên lý âm thanh, 58 nguyên lý hút khói, 63 nguyên lý cấp điện PCCC.

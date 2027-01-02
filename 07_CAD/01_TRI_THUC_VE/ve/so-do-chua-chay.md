@@ -1,5 +1,7 @@
 # Sơ đồ chữa cháy (không gian + nguyên lý cụm bơm)
 
+Bài này đo trên một hồ sơ; góc trục, màu, chỗ đặt chữ ở các hồ sơ khác: `../mau/hoc-chua-chay-nuoc.md` mục 4, 5.
+
 Nguồn: tờ sơ đồ không gian và tờ nguyên lý bơm của một hồ sơ thẩm định nhà xưởng đã được duyệt (bộ CAD thật người dùng chỉ định làm mẫu ngày 24/12/2026).
 Repo công khai: không ghi tên khách, tên công trình, khung tên, mây sửa đổi. Đường dẫn bộ hồ sơ mẫu nằm trong memory của Claude trên máy, không ghi ở đây.
 

@@ -18,3 +18,4 @@ KHÔNG sửa file gốc, cần thao tác thì chép ra `12_KET_QUA/<việc>/` (n
 | `hoc-cach-rai-khach-san.md` | cách người dùng rải đầu báo từng vùng ở một khách sạn 5 tầng đã thẩm duyệt (256 đầu, 73 vùng), so với vùng máy (22/12) |
 | `hoc-bao-chay-dia-chi.md` | báo cháy địa chỉ trong 64 công trình đã thẩm duyệt: ký hiệu, module, mạch vòng, sơ đồ nguyên lý (02/01/2027) |
 | `hoc-5-loai-cong-trinh.md` | karaoke, phòng khám, nhà xưởng, lưu trú, trường học bố trí báo cháy, EXIT khác nhau thế nào; luật đề xuất đã đưa vào `chuong_nut_den`, `den_exit`, chờ người dùng chốt (02/01/2027) |
+| `hoc-chua-chay-nuoc.md` | sprinkler, họng nước, trụ, sơ đồ, cỡ ống, ký hiệu ở 25 công trình đã thẩm duyệt; 13 luật đề xuất cho plugin, chờ người dùng duyệt (02/01/2027) |
