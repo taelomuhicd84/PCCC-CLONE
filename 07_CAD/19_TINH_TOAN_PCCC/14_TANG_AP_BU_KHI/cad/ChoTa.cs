@@ -286,7 +286,7 @@ namespace TKPCCC.TinhToan.TangAp
             for (int i = 0; i <= 4; i++)
                 for (int j = 0; j <= 4; j++)
                 {
-                    double[] p = c.Khe.Ra(c.Xa + c.B * (0.02 + 0.24 * i), c.A * (-0.48 + 0.24 * j));
+                    double[] p = c.Khe.Ra(c.Xa + c.B * (0.02 + 0.24 * i), c.Ngang + c.A * (-0.48 + 0.24 * j));
                     int o = mb.PhongTai(p[0], p[1]);
                     if (o != c.Ben && !(o < 0 && mb.Phong[c.Ben].ToiRanh(p[0], p[1]) <= 0.25) || mb.Vach.TrongTuong(p[0], p[1], LoaiVach.TatCa)) return false;
                 }
@@ -371,7 +371,7 @@ namespace TKPCCC.TinhToan.TangAp
             else
             {
                 double rx = Math.Max(hx, DAN_MAX) + w / 2, ry = Math.Max(hy, DAN_MAX) + h;
-                for (double y = -ry; y <= ry; y += cao) for (double x = -rx; x <= rx; x += 2 * cao) ds.Add(new double[] { cx + x, cy + y, 1 });
+                for (double y = -ry; y <= ry; y += cao) for (double x = -rx; x <= rx; x += cao) ds.Add(new double[] { cx + x, cy + y, 1 });
             }
             double[] tot = ds[0], vung = { cx - DAN_MAX - hx - w, cy - DAN_MAX - hy - h, cx + DAN_MAX + hx + w, cy + DAN_MAX + hy + h };
             can = can.FindAll(c => De(c, vung, 0)); net = net.FindAll(c => Cat(c, vung)); List<double[]> neDan = can.FindAll(c => c[4] >= 20 && !(cx > c[0] && cx < c[2] && cy > c[1] && cy < c[3]));

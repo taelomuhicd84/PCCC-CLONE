@@ -908,7 +908,7 @@ namespace TKPCCC.ThuTinh
         {
             foreach (HeTa h in PhienTangAp.He)
             {
-                ed.WriteMessage("\n[THU] TAHE " + h.Loai + " khoa=" + h.Khoa + " ten=" + h.Ten() + (h.Loai == LoaiHe.KhoangDem ? " kieu=" + Hk.Chu(h.Ts, "TA_KIEU") : ""));
+                ed.WriteMessage("\n[THU] TAHE " + h.Loai + " khoa=" + h.Khoa + " quat=" + Hk.Chon(h.Ts, "TA_QUAT") + " ten=" + h.Ten() + (h.Loai == LoaiHe.KhoangDem ? " kieu=" + Hk.Chu(h.Ts, "TA_KIEU") : ""));
                 foreach (CuaTa c in h.Cua) ed.WriteMessage("\n[THU] TACUA " + h.Loai + " tang=" + c.Tang.Replace(" ", "") + " loai=" + Array.IndexOf(CuaTa.LOAI, c.Loai) + " rong=" + c.Rong + " cao=" + c.Cao + " canh=" + c.Canh + " mo=" + Array.IndexOf(CuaTa.MO, c.Mo) + " khoa=" + c.Khoa + " ten=" + c.Ten);
             }
             int n = 0, bang = 0;

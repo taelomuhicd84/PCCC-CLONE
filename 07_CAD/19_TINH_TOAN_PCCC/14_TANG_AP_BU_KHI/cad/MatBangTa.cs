@@ -78,9 +78,9 @@ namespace TKPCCC
             List<Action> tra = new List<Action>(); List<object> dsHe = new List<object>(), dsDo = new List<object>(); int ve = 0, xoa = 0;
             try
             {
-                string s;
+                string s; HashSet<ThamSo> daBo = new HashSet<ThamSo>(PhienTangAp.He.Where(x => giu.Contains(x.Khoa)).SelectMany(x => x.Ts)); // số của "dat" trả lại sau lượt này; riêng vị trí quạt giữ trị đã vẽ cho sơ đồ nguyên lý đọc, trừ hệ ngoài cửa sổ
                 foreach (ThamSo t in PhienTangAp.He.SelectMany(x => x.Ts))
-                    if (dat.TryGetValue(t.Ma, out s) && s != "") { ThamSo t0 = t; string gt = t.GiaTri; NguonSo ng = t.Nguon; tra.Add(delegate { t0.GiaTri = gt; t0.Nguon = ng; }); TT_HkDatO(t, s, NguonSo.Nhap); }
+                    if (dat.TryGetValue(t.Ma, out s) && s != "") { ThamSo t0 = t; string gt = t.GiaTri; NguonSo ng = t.Nguon; tra.Add(delegate { if (t0.Ma != "TA_QUAT" || daBo.Contains(t0)) t0.GiaTri = gt; t0.Nguon = ng; }); TT_HkDatO(t, s, NguonSo.Nhap); }
                 KqPhienTa kq = PhienTangAp.Tinh();
                 using (Transaction tr = g.Db.TransactionManager.StartTransaction())
                 {
@@ -199,7 +199,7 @@ namespace TKPCCC
             v.Ds = mb.Phong.ConvertAll(p => TT_HkVungMoi(p.Bien.ConvertAll(q => new Point2d((q[0] + mb.GocX) / m, (q[1] + mb.GocY) / m)), m));
             v.Can = v.Nk.Khoi.SelectMany(k => k.Vong).Concat(v.Nk.Cau).Concat(v.Ds.Select(d => d.D)).SelectMany(d => d.Select((p, i) => new Point2d[] { p, d[(i + 1) % d.Count] })).Concat(v.Nk.DsCua).ToList(); // như TT_HkVungTang
             v.Hop = v.Nk.Khoi.Where(k => k.Nguon == "hop" && Math.Min(k.X1 - k.X0, k.Y1 - k.Y0) * m >= TT_HK_HOP_MIN).Select(k => cb(k.X0, k.Y0, k.X1, k.Y1)).ToList();
-            v.Ban.AddRange(v.Nk.Khoi.Where(k => k.Nguon != "hop" && Math.Min(k.X1 - k.X0, k.Y1 - k.Y0) * m > 0.15 && Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * m < 1.5).Select(k => cb(k.X0, k.Y0, k.X1, k.Y1))); // cột: không xuyên trục, không khoét van
+            v.Ban.AddRange(v.Nk.Khoi.Where(k => k.Nguon != "hop" && Math.Min(k.X1 - k.X0, k.Y1 - k.Y0) * m > 0.19 && Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * m < 1.5).Select(k => cb(k.X0, k.Y0, k.X1, k.Y1))); // cột: không xuyên trục, không khoét van; mảnh tường tô đặc giữa hai cột mỏng hơn 0,19 m không phải cột
             v.Hop.AddRange(mb.Phong.Where(p => TT_TaLaHop(p)).Select(p => TimChoTa.Hop(p.Bien)));
             foreach (KhoiRan k in v.Nk.Khoi.Where(k => Math.Min(k.X1 - k.X0, k.Y1 - k.Y0) * m < 0.6)) v.Chan.Add(cb(k.X0, k.Y0, k.X1, k.Y1).Concat(new double[] { 8 }).ToArray());
             foreach (KeyValuePair<Point2d, string> c in v.Nk.Chu) { double w = HinhPhang.RongChu(c.Value, v.Cao) / 2, x = c.Key.X * m - mb.GocX, y = c.Key.Y * m - mb.GocY; v.Chan.Add(new double[] { x - w, y - v.Cao, x + w, y + v.Cao, 10 }); }
@@ -224,7 +224,7 @@ namespace TKPCCC
                 if (dai > 0.1 && (TT_HkTrong(mb.H, d[0]) || TT_HkTrong(mb.H, d[1]))) v.Net.Add(new double[] { d[0].X * m - mb.GocX, d[0].Y * m - mb.GocY, d[1].X * m - mb.GocX, d[1].Y * m - mb.GocY, dai > 12 ? 1 : 2 });
             }
             foreach (Point2d[] d in v.Can) v.Net.Add(new double[] { d[0].X * m - mb.GocX, d[0].Y * m - mb.GocY, d[1].X * m - mb.GocX, d[1].Y * m - mb.GocY, 10 });
-            foreach (Extents3d k in dac) { double a = (k.MaxPoint.X - k.MinPoint.X) * m, c = (k.MaxPoint.Y - k.MinPoint.Y) * m; if (Math.Min(a, c) > 0.15 && Math.Max(a, c) < 1.5 && TT_HkTrong(mb.H, new Point2d(k.MinPoint.X, k.MinPoint.Y))) v.Ban.Add(cb(k.MinPoint.X, k.MinPoint.Y, k.MaxPoint.X, k.MaxPoint.Y)); } // cột tô đặc mà bộ nhận tường bỏ sót
+            foreach (Extents3d k in dac) { double a = (k.MaxPoint.X - k.MinPoint.X) * m, c = (k.MaxPoint.Y - k.MinPoint.Y) * m; if (Math.Min(a, c) > 0.19 && Math.Max(a, c) < 1.5 && TT_HkTrong(mb.H, new Point2d(k.MinPoint.X, k.MinPoint.Y))) v.Ban.Add(cb(k.MinPoint.X, k.MinPoint.Y, k.MaxPoint.X, k.MaxPoint.Y)); } // cột tô đặc mà bộ nhận tường bỏ sót
             return v;
         }
         static bool TT_TaLaHop(PhongMp p) { return p.LyDoBo.Contains("hộp") || p.Ten != "" && TT_HK_TRUC.IsMatch(ChuVn.BoDau(p.Ten).ToUpperInvariant()); }
@@ -310,6 +310,8 @@ namespace TKPCCC
                 if (pl != null) for (int i = 0; i < pl.NumberOfVertices - (pl.Closed ? 0 : 1); i++) net.Add(new Point2d[] { P2K(pl.GetPoint3dAt(i), tf), P2K(pl.GetPoint3dAt((i + 1) % pl.NumberOfVertices), tf) });
                 // chữ của kiến trúc trong block: hộp thật, nhãn phải né
                 if (sau > 0 && (t != null && !(t is AttributeDefinition) || mt != null)) try { Extents3d x = e.GeometricExtents; x.TransformBy(tf); ra.Add(x); } catch (System.Exception) { }
+                Dimension kd = e as Dimension;                      // kích thước: chữ và nét thật trong khối của nó, không lấy cả khung bao
+                if (kd != null && !kd.DimBlockId.IsNull) { TT_TaKichThuoc((BlockTableRecord)tr.GetObject(kd.DimBlockId, OpenMode.ForRead), tr, tf, 3, ra, new List<KeyValuePair<string, Point3d>>(), new List<Extents3d>(), net); continue; }
                 if (!(e is Dimension || e is Solid || e is Hatch && ((Hatch)e).PatternName == "SOLID")) continue;
                 try { Extents3d x = e.GeometricExtents; x.TransformBy(tf); (e is Dimension ? ra : dac).Add(x); } catch (System.Exception) { }
             }
@@ -325,14 +327,20 @@ namespace TKPCCC
         static void TT_TaLuoi(TT_VeTa v, List<KeyValuePair<string, Point3d>> bong)
         {
             List<KeyValuePair<string, double[]>> ds = bong.Where(c => TT_HkTrong(v.Mb.H, new Point2d(c.Value.X, c.Value.Y))).Select(c => new KeyValuePair<string, double[]>(c.Key, new double[] { c.Value.X * v.M - v.Mb.GocX, c.Value.Y * v.M - v.Mb.GocY })).ToList();
+            int kSo = -1;                                               // k: toạ độ chung của cả hàng bóng; hàng chữ vuông góc với hàng số
             foreach (bool so in new bool[] { true, false })
             {
                 List<KeyValuePair<string, double[]>> l = ds.FindAll(c => char.IsDigit(c.Key[0]) == so);
-                Func<int, int> hang = u => l.Select(a => l.Where(c => Math.Abs(c.Value[u] - a.Value[u]) < 0.15).Select(c => c.Key).Distinct().Count()).DefaultIfEmpty(0).Max();
-                int ngang = hang(1), doc = hang(0), k = ngang >= doc ? 1 : 0; // k: toạ độ chung của cả hàng bóng
-                if (Math.Max(ngang, doc) < 3) continue;
-                double[] goc = l.OrderByDescending(a => l.Where(c => Math.Abs(c.Value[k] - a.Value[k]) < 0.15).Select(c => c.Key).Distinct().Count()).ThenBy(a => a.Value[k]).First().Value;
-                foreach (var t in l.Where(c => Math.Abs(c.Value[k] - goc[k]) < 0.15).GroupBy(c => c.Key)) (k == 1 ? v.TrucX : v.TrucY).Add(new KeyValuePair<string, double>(t.Key, t.First().Value[1 - k]));
+                Func<KeyValuePair<string, double[]>, int, int> hang = (a, u) => l.Where(c => Math.Abs(c.Value[u] - a.Value[u]) < 0.15).Select(c => c.Key).Distinct().Count();
+                int ngang = l.Select(a => hang(a, 1)).DefaultIfEmpty(0).Max(), doc = l.Select(a => hang(a, 0)).DefaultIfEmpty(0).Max(), k = kSo >= 0 ? 1 - kSo : ngang >= doc ? 1 : 0, it = kSo >= 0 ? 2 : 3;
+                if ((k == 1 ? ngang : doc) < it) continue;
+                if (so) kSo = k;
+                List<KeyValuePair<string, double>> ra = k == 1 ? v.TrucX : v.TrucY; double[] goc = null;
+                foreach (var a in l.OrderByDescending(a => hang(a, k)).ThenBy(a => a.Value[k]))
+                {
+                    goc = goc ?? a.Value;                               // nhà chữ L: hàng chữ chia hai khúc lệch nhau; số thì chỉ lấy hàng đủ nhất, số bậc thang cũng thẳng hàng
+                    if (hang(a, k) >= 2 && (!so || Math.Abs(a.Value[k] - goc[k]) < 0.15) && !ra.Exists(c => c.Key == a.Key)) ra.Add(new KeyValuePair<string, double>(a.Key, a.Value[1 - k]));
+                }
             }
         }
         /// Chỗ của tim trục đứng theo lưới trục gần nhất, mm; "" khi bản vẽ không có bóng trục.
@@ -404,7 +412,7 @@ namespace TKPCCC
         {
             if (TT_HkChen(v.Db, v.Tr, k, v.Ra(new double[] { k.X, k.Y }), lop, TT_TaDau(v, v.Ra(new double[] { k.X, k.Y }))) != null) v.Ve++; else TT_TaNet(v, lop, true, thay);
         }
-        static void TT_TaGiu(TT_VeTa v, params double[][] p) { double[] b = TimChoTa.Hop(p.ToList()); v.Ban.Add(b); v.Chan.Add(b.Concat(new double[] { 12 }).ToArray()); }
+        static void TT_TaGiu(TT_VeTa v, params double[][] p) { double[] b = TimChoTa.Hop(p.ToList()); v.Ban.Add(b); v.Chan.Add(b.Concat(new double[] { 30 }).ToArray()); }
 
         /// Mũi tên gió gãy chữ Z trên trục dọc s, từ doc a tới doc b (b là đầu nhọn).
         static void TT_TaMuiTen(TT_VeTa v, KheTa s, double a, double b, double ngang, string lop)

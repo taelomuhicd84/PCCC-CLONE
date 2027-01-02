@@ -103,7 +103,7 @@ namespace TKPCCC
             }
             double cs = (h[0] - cx) / l0, sn = (h[1] - cy) / l0; KheTa gio = new KheTa { X = h[0], Y = h[1], Nx = cs, Ny = sn };
             foreach (int p in new int[] { -1, 1 }) TT_TaMuiTen(v, gio, 0.95, 0.2, p * k.Rong / 4000.0, TT_TA_MIENG);
-            khung = khung ?? TimChoTa.Hop(new List<double[]> { h, new double[] { cx, cy } }); TT_TaGiu(v, new double[] { khung[0], khung[1] }, new double[] { khung[2], khung[3] }, gio.Ra(0.95, rg), gio.Ra(0.95, -rg));
+            khung = khung ?? TimChoTa.Hop(new List<double[]> { h, new double[] { cx, cy } }); TT_TaGiu(v, new double[] { khung[0], khung[1] }, new double[] { khung[2], khung[3] }, gio.Ra(0.95, rg), gio.Ra(0.95, -rg), gio.Ra(hg - l0, rg), gio.Ra(hg - l0, -rg));
             TT_TaNhan(v, khung, new List<string> { "QUẠT TĂNG ÁP", k.Ten().ToUpper(new CultureInfo("vi-VN")), SoVn.Viet(k.QQuat, 0) + " m³/h", SoVn.Viet(k.HChon, 0) + " Pa" }, true, true);
             double[] lg = { h[0] - 0.05, h[1] - 0.05, h[0] + 0.05, h[1] + 0.05 }; TT_TaNhan(v, lg, new List<string> { "LẤY GIÓ: LOUVER + LƯỚI CÔN TRÙNG" }, true, false);
             r["quat"] = TangTa.Goi(t.Ten); r["quat_tai"] = v.Cho(h);

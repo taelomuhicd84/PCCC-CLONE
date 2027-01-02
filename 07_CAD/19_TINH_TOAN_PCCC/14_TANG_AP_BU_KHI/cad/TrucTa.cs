@@ -99,13 +99,20 @@ namespace TKPCCC
 
         static void TT_TaHinhTruc(TT_VeTa v, KqTa k, List<double[]> g) { TT_TaNet(v, TT_TA_VAN, true, g); TT_TaNet(v, TT_TA_VAN, false, new double[][] { g[0], g[2] }); TT_TaGiu(v, g.ToArray()); TT_TaNhanTruc(v, k, g, TT_TaEi(k, v, null, "")); }
 
+        /// Van xả áp cần của hệ, m² và cỡ, theo kết quả phép tính 14; 0 = không cần. Khoang đệm: của các tầng khoa; buồng thang, giếng thang: một van cho cả hệ. Sơ đồ nguyên lý dùng chung.
+        static double TT_TaCoXa(KqTa k, ICollection<string> khoa, out int rong, out int cao)
+        {
+            double a = k.He.Loai != LoaiHe.KhoangDem ? k.AVan : k.Dem.Where(d => d.Khoa == "" || khoa.Contains(d.Khoa)).Select(d => d.AVan).DefaultIfEmpty(0).Max(), chon = Hk.So(k.He.Ts, "TA_AVAN"); rong = cao = 0;
+            if (!(a > 0)) return 0;
+            if (!double.IsNaN(chon)) a = Math.Max(a, chon);
+            CotApHk.ChonCo(3600 * a, 1, TT_TA_CAO_XA, 0, 0, out rong, out cao); return a;
+        }
+
         /// Van xả áp trên vách buồng. ben: giá xả sang phòng bên, âm = cấm; mieng: chỗ miệng cấp, van đặt xa ra.
         static void TT_TaVeXa(KqTa k, TT_VeTa v, List<double[]> bien, Predicate<KheTa> ngoai, Func<int, double> ben, double[] mieng, Dictionary<string, object> kq, List<string> luuY)
         {
-            List<string> khoa = TT_TaKhoaTang(v.T); bool dem = k.He.Loai == LoaiHe.KhoangDem; double a = !dem ? k.AVan : k.Dem.Where(d => d.Khoa == "" || khoa.Contains(d.Khoa)).Select(d => d.AVan).DefaultIfEmpty(0).Max(), chon = Hk.So(k.He.Ts, "TA_AVAN");
+            bool dem = k.He.Loai == LoaiHe.KhoangDem; int rong, cao, phong; double a = TT_TaCoXa(k, TT_TaKhoaTang(v.T), out rong, out cao);
             if (a <= 0) return;
-            if (!double.IsNaN(chon)) a = Math.Max(a, chon);
-            int rong, cao, phong; CotApHk.ChonCo(3600 * a, 1, TT_TA_CAO_XA, 0, 0, out rong, out cao);
             KheTa s = TimChoTa.XaAp(v.Mb, bien, rong / 1000.0, s0 => !v.Ham && ngoai(s0), ben, v.Ban, mieng, out phong); // tường hầm giáp đất: không xả qua đó
             if (s == null) { luuY.Add(k.Ten() + ", " + TangTa.Goi(v.T.Ten) + ", buồng ở " + v.Cho(v.Neo) + ": cần van xả áp thoáng " + SoVn.VietGon(a, 3) + " m² (" + Hk.VietCo(rong, cao) + ") mà " + (dem ? "vách đệm không có mảng tường đặc nào đủ rộng, không vướng miệng cấp: CHƯA VẼ." : "buồng không có mảng tường ngoài nào đủ rộng: CHƯA VẼ. Đặt van ở trần hoặc tường trên cùng, xả ra ngoài trời; không có van thì áp khi mọi cửa đóng vượt " + HangSo.So(PhienTangAp.DU_LIEU, "dp_max") + " Pa (D.12 a, d).")); return; }
             double b = rong / 2000.0; double[][] kh = { s.Ra(0, -b), s.Ra(0, b), s.Ra(s.Day, b), s.Ra(s.Day, -b) };

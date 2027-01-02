@@ -81,6 +81,10 @@ public class Thu14_MatBang
         hoc.Vach = new CoVach(new List<Vach> { W(0, 0.4, 3, 0.6), W(0, -0.2, 3, 0) });
         k.Dung("TA-M miệng thổi vào tường cách dưới 0,7 m: không đặt", TimChoTa.Truc(hoc, bh, 0.6, 0.6, 0.5, 0.5, false, khong, null, kin, i => i == 1 ? 3 : -1, 13, khong, s => 0, -1, i => false) == null, "");
         c = truc(khong, duoi, ngoai, ben, new List<double[]> { new double[] { 1.4, 3.7, 1.5, 3.8 } });
+        MatBangMp lech = new MatBangMp(); lech.Phong.Add(new PhongMp { Ten = "BUỒNG", Bien = H(0, 0, 4, 4) }); lech.Phong.Add(new PhongMp { Ten = "KHO", Bien = H(4.2, 0, 8, 4) });
+        lech.Vach = new CoVach(new List<Vach> { W(4, 0, 4.2, 4), W(0, -0.2, 8, 0), W(0, 4, 8, 4.2), W(-0.2, 0, 0, 4) });
+        ChoTa cl = TimChoTa.Truc(lech, lech.Phong[0].Bien, 0.4, 0.6, 1.2, 0.3, false, khong, new double[] { 4.55, 0.65, 0, 1, 1.2, 0.6 }, kin, i => i == 1 ? 3 : -1, 13, khong, s => 0, -1, i => false);
+        k.Dung("TA-M miệng lệch tim trục đã chốt: soát chỗ trục ở đúng trục, không báo đè tường", cl != null && Math.Abs(cl.Ngang) > 0.2 && !cl.Dam, cl == null ? "null" : cl.Ngang + " " + cl.Dam);
         k.Dung("TA-M trục đã chốt đè hình, cột ở tầng này: vẫn nối, có báo", c != null && c.Dam && !truc(khong, duoi, ngoai, ben, khong).Dam, c == null ? "null" : c.Dam.ToString());
 
         int phong; KheTa xa = TimChoTa.XaAp(mb, dem, 0.5, ngoai, i => 3, khong, new double[] { 0, 1.5 }, out phong);
