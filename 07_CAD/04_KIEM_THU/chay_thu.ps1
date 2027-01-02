@@ -540,7 +540,7 @@ $kdung = if (Test-Path "$T\khoa_dung.kq.json") { Get-Content -Raw -Encoding UTF8
 if ($ksai -and $ksai.ok -eq $false -and $ksai.ve -eq 0 -and $ksai.loi[0].i -eq -1) { 'DAT   ban_ve sai ten: tu choi ca goi, khong ve' } else { 'LOI   ban_ve sai ten van ve'; $loi++ }
 if ($kdung -and $kdung.ok -eq $true -and $kdung.ve -eq 1) { 'DAT   ban_ve dung ten: ve binh thuong' } else { 'LOI   ban_ve dung ten ma khong ve'; $loi++ }
 $kbm = if (Test-Path "$T\bang_mb.kq.json") { Get-Content -Raw -Encoding UTF8 "$T\bang_mb.kq.json" | ConvertFrom-Json }
-if ($kbm -and $kbm.ok -eq $true -and $kbm.ve -eq 2 -and -not $kbm.loi) { 'DAT   spec bang: quy_dinh + ky_hieu (van trong hop) ve 2 bang' } else { 'LOI   spec bang: ' + ($kbm | ConvertTo-Json -Compress); $loi++ }
+if ($kbm -and $kbm.ok -eq $true -and $kbm.ve -eq 3 -and -not $kbm.loi) { 'DAT   spec bang: quy_dinh + ky_hieu (van trong hop) ve 2 bang, 1 dong ten tren bang ky hieu' } else { 'LOI   spec bang: ' + ($kbm | ConvertTo-Json -Compress); $loi++ }
 # --- anh: PNG rong 800 px, co net ve (anh trang tron chi co 1 gia tri byte: vung trong, hoac in truoc khi ve xong) ---
 $ka = if (Test-Path "$T\anh.kq.json") { Get-Content -Raw -Encoding UTF8 "$T\anh.kq.json" | ConvertFrom-Json }
 $fa = if ($ka) { [string]@($ka.anh)[0] }
