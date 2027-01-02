@@ -191,6 +191,14 @@ Kiem ($dcg2.ok -and $dcGy.Count -ge 1 -and @($dcGy | Where-Object { $y0 = $_; @(
 
 $dcb = DocKq 'dc_bc'; $dcp = DocKq 'dc_spr'
 $dxb = DcDoc 'dc_bc_x'; $dxp = DcDoc 'dc_spr_x'
+# Ghi chu dai (soat cuoi 02/01): bang ky hieu lui sang phai, khong de len chu; ghi chu ngan thi bang dung cho cu.
+$dcGhiChu = { param($y, $ghi) '{"op":"so_do","he":"bc_dc","p":[0,' + $y + '],' + $ghi + '"tang":[{"ten":"T1","dem":{"BC_KHOI_DC":12,"BC_NUTAN_DC":2,"BC_COI_DEN":2}}]}' }
+DcGhi 'dc_ghi' @((& $dcGhiChu 0 ('"ghi_chu":"DAI ' + ('W ' * 75) + '",')), (& $dcGhiChu -100000 '"ghi_chu":"NGAN",'), (& $dcGhiChu -200000 ''))
+$dcRaG = ChayKb 'dckbg' ((DcSpec 'dc_ghi') + (DcXuat 'dc_ghi_x') + '(progn (setq eDc (entget (ssname (ssget "_X" (list (cons 0 "MTEXT") (cons 1 "DAI W*"))) 0))) (princ (strcat "\nMEP_GHI=" (rtos (+ (cadr (assoc 10 eDc)) (cdr (assoc 42 eDc))) 2 1) "\n")) (princ))')
+$dxg = DcDoc 'dc_ghi_x'; $dcMepGhi = if ($dcRaG -match 'MEP_GHI=([\d.]+)') { [double]$Matches[1] }
+$dcMepB = @(foreach ($yDc in 0, -100000, -200000) { DcMepBang @($dxg | Where-Object { $_.p[0][1] -gt $yDc - 50000 -and $_.p[0][1] -lt $yDc + 50000 }) })
+Kiem ($dcMepGhi -gt $dcMepB[2] -and $dcMepB[0] -ge $dcMepGhi + 500 -and $dcMepB[1] -eq $dcMepB[2]) "so_do bc_dc ghi chu dai: bang ky hieu (trai $($dcMepB -join ' / ')) khong de len chu (phai $dcMepGhi)"
+
 # Van tay: loai, layer, chu hoac ten block, goc xoay, toa do lam tron 1 mm cua tung doi tuong theo thu tu ve (khong co handle, be rong chu do duoc). Lay tu ma truoc khi sua 02/01.
 # Doi khi co y sua so do bc / spr, sua vi du hoac ten vat tu: xem lai ban ve roi moi ghi van tay moi.
 function DcVan($ds) {
