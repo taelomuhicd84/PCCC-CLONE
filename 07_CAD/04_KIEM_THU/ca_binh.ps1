@@ -22,7 +22,7 @@ foreach ($i in 1..5) { $x = 4000 + 5000 * $i; $biNen += BiTuong 0 @(($x, 0), ($x
 foreach ($i in 0..5) { $x = 6500 + 5000 * $i; $biNen += @((BiCua 0 $x 7000 900 $x 9000), (BiCua 0 $x 5000 900 $x 3000), (BiTen 0 $x 10500 "VAN PHONG $($i + 1)"), (BiTen 0 $x 1500 "PHONG HOP $($i + 1)"), (BiVung 0 ($x - 2400) 7100 ($x + 2400) 11900), (BiVung 0 ($x - 2400) 100 ($x + 2400) 4900)) }
 $biNen += @((BiVung 0 4100 5100 33900 6900), (BiVung 0 100 100 3900 11900), (BiVung 0 34100 100 37900 11900), (BiCua 0 4000 6000 1000 2000 6000), (BiCua 0 34000 6000 1000 36000 6000), (BiTen 0 19000 6000 'HANH LANG'), (BiTen 0 2000 9000 'BUONG THANG BO 1'), (BiTen 0 36000 9000 'BUONG THANG BO 2'))
 $biNen += @((BiTuong 100000 (BiO 0 0 32000 10000) ',"kin":true'), (BiTuong 100000 @((16000, 0), (16000, 10000))), (BiVung 100000 100 100 15900 9900), (BiVung 100000 16100 100 31900 9900), (BiCua 100000 8000 0 1200 8000 -2000), (BiCua 100000 24000 0 1200 24000 -2000), (BiTen 100000 8000 5000 'CUA HANG 1'), (BiTen 100000 24000 5000 'CUA HANG 2'))
-$biNen += @((BiTuong 200000 (BiO 0 0 50000 40000) ',"kin":true'), (BiVung 200000 100 100 49900 39900), (BiCua 200000 25000 0 1600 25000 -2000), (BiCua 200000 25000 40000 1600 25000 42000), (BiTen 200000 22000 20000 'KHO HANG'))
+$biNen += @((BiTuong 200000 (BiO 0 0 50000 40000) ',"kin":true'), (BiVung 200000 100 100 49900 39900), (BiCua 200000 25000 0 1600 25000 -2000), (BiCua 200000 25000 40000 1600 25000 42000), (BiTen 200000 22000 20000 'KHO HANG'), (BiTuong 200000 (BiO 12000 2000 15000 5000) ',"kin":true'))
 $biCot = @(foreach ($i in 1..4) { foreach ($j in 1..3) { $x = 200000 + 10000 * $i - 250; $y = 10000 * $j - 250; BiTo $x $y ($x + 500) ($y + 500) } })
 $biMa = '{"op":"dem"}'; $biLopA = "{`"op`":`"doc`",`"gi`":`"layer`",`"hop`":[-1000,-20000,60000,13000]}"
 BiGhi 'bi_nen' $biNen; BiGhi 'bi_b1' @((BiOp 'binh' $biA), (BiOp 'duong_thoat' $biA))
@@ -50,7 +50,8 @@ $bd = DocKq 'bi_a3'; $gd = $bd.doc[0].tang[0]; $cao = @($gd.muc | Where-Object {
 # phong 23,04 m2 muc cao: 307,1 / 150 + 23,0 / 100 = 2,28 len 3; du tru 10 % len 1; 4 binh
 Kiem ($bd.ok -and @($gd.muc).Count -eq 2 -and [Math]::Abs($cao[0].m2 - 23) -lt 0.3 -and $cao[0].xa_nhat_m -le 15 -and $gd.tinh -eq 3 -and $gd.du_tru -eq 1 -and $gd.bo_tri -eq 4) "binh hai muc trong mot tang, du tru 10 %: 3 + 1 = 4 binh, phong muc cao trong 15 m ($($cao[0].xa_nhat_m))"
 Kiem ($bd.dem.DC_TU -eq 2) "binh: tu pha do tai diem da chi, tu mat na ($($bd.dem.DC_TU))"
-$be = DocKq 'bi_bc'; $bx = @($be.doc[0].dat | ForEach-Object { $_.p[0] })
+$be = DocKq 'bi_bc'; $mk = $be.doc[1].tang[0].muc[0].m2; Kiem ([Math]::Abs($mk - 1982) -lt 1 -and (BiBao $be.doc[1] 'khai "dt"')) "binh: o net kin khong co vung rieng giua kho van la san, khong tru khoi dien tich tinh binh ($mk m2)"
+$bx = @($be.doc[0].dat | ForEach-Object { $_.p[0] })
 Kiem ($be.doc[0].tang[0].tinh -eq 4 -and @($bx | Where-Object { $_ -lt 116000 }).Count -eq 1 -and @($bx | Where-Object { $_ -gt 116000 }).Count -eq 1) "binh hai gian ngan nhau tinh rieng: moi gian 2 binh, khong gop 2,08 len 3 ($($be.doc[0].tang[0].tinh))"
 $bc = $be.doc[1].tang[0]; Kiem ($bc.muc[0].gioi_han_m -eq 15 -and $bc.muc[0].xa_nhat_m -le 15 -and -not $be.doc[1].chua_phu -and $bc.bo_tri -ge 20) "binh kho 2000 m2 muc cao: ke o cot giua gian, xa nhat $($bc.muc[0].xa_nhat_m) m trong 15 m, $($bc.bo_tri) binh"
 Kiem ((BiBao $be.doc[2] '3\.12') -and $be.doc[2].tang[0].muc[0].dinh_muc -eq 300 -and $be.doc[2].tang[0].bo_tri -lt $bc.bo_tri) 'binh: phong ten kho ma khai muc thap thi nhac xem lai'

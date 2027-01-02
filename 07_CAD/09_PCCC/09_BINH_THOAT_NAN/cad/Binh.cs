@@ -64,8 +64,9 @@ namespace TKPCCC
                 if (Lay(o, "pha_do") != null && !(Lay(o, "pha_do") is bool && !(bool)Lay(o, "pha_do")) || matNa > 0) BiTu(g, n, o, matNa);
                 khung[n] = BiTach(n, ke, bo, soBinh);
             }
+            if (ve.TrueForAll(n => !n.Dat.Exists(d => d.Ma == BI_BOT || d.Ma == BI_CO2))) throw new System.Exception("không đặt được kệ bình nào, bản vẽ giữ nguyên: " + string.Join("; ", ve.SelectMany(n => n.Bao)));
             double[] hop = HopOp(g, o); string khoa = string.Join(";", hop.Select(x => Math.Round(x).ToString("0", CultureInfo.InvariantCulture)));
-            Table bangCu = g.Ms.Cast<ObjectId>().Select(id => g.Tr.GetObject(id, OpenMode.ForRead) as Table).FirstOrDefault(t => { string v; return t != null && TT_DocXData(t).TryGetValue("bang_binh", out v) && v == khoa; }); Point3d? cho = Lay(o, "p") != null ? P(g, Lay(o, "p"), "p") : bangCu != null ? bangCu.Position : (Point3d?)null;
+            Table bangCu = g.Ms.Cast<ObjectId>().Select(id => g.Tr.GetObject(id, OpenMode.ForRead) as Table).FirstOrDefault(t => { string v; return t != null && TT_DocXData(t).TryGetValue("bang_binh", out v) && v == khoa; }); Point3d? cho = Lay(o, "p") != null ? P(g, Lay(o, "p"), "p") : bangCu != null ? bangCu.Position : (Point3d?)null; if (Lay(o, "cao") == null && bangCu != null && bangCu.Rows.Count > 1) h = bangCu.Cells[1, 0].TextHeight ?? h; // gọi lại thì giữ cỡ chữ cũ
             g.Xoa += TT_XoaTheoDau(g.Db, g.Tr, "bang_binh", khoa); HnXoa(g, hop, BI_DAU); // tính xong hết mới xoá hình cũ: lỗi giữa chừng thì bản vẽ còn nguyên
             kq = BtVe(g, ds, BI_DAU); kq["dat"] = ((List<object>)kq["dat"]).FindAll(x => ((Dictionary<string, object>)x).ContainsKey("ly_do")); ObjectId lop = DamBaoLopDay(g.Db, g.Tr, CaiDat.TenLop(TimMa(g.Dm, BI_BOT).he));
             foreach (BtNen n in ve)
@@ -127,6 +128,9 @@ namespace TKPCCC
             n.Dat = moi; return khung;
         }
 
+        /// Diện tích để tính số bình, m²: lỗ nào là một phòng khác có vùng riêng thì trừ, lỗ do nét khép kín trong phòng thì vẫn là sàn.
+        static double BiM2(MatBangMp mb, PhongMp p) { return p.A() + p.Lo.Select(l => Math.Abs(PhongMp.DienTich(l))).Where(s => !mb.Phong.Exists(q => q != p && Math.Abs(Math.Abs(PhongMp.DienTich(q.Bien)) - s) < 0.01)).Sum(); }
+
         /// Chọn chỗ đặt của một tầng, ghi vào n.Dat; trả các dòng bảng {nội dung, trị, căn cứ}.
         static List<string[]> BiChon(BtNen n, Dictionary<PhongMp, int> muc, BtCo ke, int soBinh, int moiKe, double duTru, double dt, string loai, List<object> tang, List<object> chua)
         {
@@ -142,8 +146,8 @@ namespace TKPCCC
                 if (r < 0 && mb.Phong[i].A() > 1) { double[] c = BtGiua(mb.Phong[i]); kin.Add(mb.Phong[i].Ten + " " + n.O(c[0], c[1])); } cua[i] = r < 0 ? cum[0] : cum[r]; mau[i].RemoveAll(p => r < 0 || tuRa[r](p) == double.MaxValue); // góc kín sau vách trong phòng: không có đường đi để đo
             }
             if (kin.Count > 0) n.Bao.Add("không đọc được đường đi từ lối ra nào tới: " + BtGon(kin) + ". Diện tích vẫn tính, quãng đường tới đó chưa xét: soát cửa trên bản vẽ; thật là khu ngăn riêng thì phải có bình riêng (" + BtCanCu("binh_rieng") + ")");
-            double tong = di.Sum(i => mb.Phong[i].A()), k0 = dt > 0 ? dt / tong : 1; IList it = (IList)BtTri("binh_it");
-            List<KhuBinh> khu = di.Select(i => new KhuBinh { Ten = mb.Phong[i].Ten, M2 = mb.Phong[i].A() * k0, DinhMuc = D(BiDinhMuc(muc[mb.Phong[i]])[0]), Cum = cua[i] }).ToList();
+            Dictionary<int, double> s0 = di.ToDictionary(i => i, i => BiM2(mb, mb.Phong[i])); double tong = s0.Values.Sum(), k0 = dt > 0 ? dt / tong : 1; IList it = (IList)BtTri("binh_it");
+            List<KhuBinh> khu = di.Select(i => new KhuBinh { Ten = mb.Phong[i].Ten, M2 = s0[i] * k0, DinhMuc = D(BiDinhMuc(muc[mb.Phong[i]])[0]), Cum = cua[i] }).ToList();
             List<CumBinh> can = TinhBinh.Dem(khu, duTru, moiKe, (int)D(it[0]), (int)D(it[1]), D(it[2]));
 
             // Bình kỹ sư đã vẽ thì giữ, tính vào số
@@ -208,6 +212,7 @@ namespace TKPCCC
             int tinh = can.Sum(c => c.So), dTru = can.Sum(c => c.DuTru); b.Add(new string[] { "SỐ BÌNH TÍNH TOÁN", string.Join(" + ", can.Select(c => so(c.Tinh, 2))) + " → " + tinh + " bình", BtCanCu("binh_muc") + ", 7.2.2" + (can.Count > 1 ? "; " + BtCanCu("binh_rieng") : "") });
             if (dTru > 0) b.Add(new string[] { "SỐ BÌNH DỰ TRỮ", so(duTru, 1) + " % → " + dTru + " bình", "Thiết kế khai" });
             string chia = loai == "ABC_CO2" && coSan.Count == 0 ? ": " + datKe + " bột ABC, " + datKe + " CO2" : ""; b.Add(new string[] { "SỐ BÌNH BỐ TRÍ", ve + " bình" + (datKe > 0 ? " (" + datKe + " kệ" + (coSan.Count > 0 ? ", " + coSan.Count + " bình có sẵn" : "") + ")" : "") + chia, BtCanCu("binh_cho") });
+            if (ve < tinh + dTru) n.Bao.Insert(0, "MỚI bố trí được " + ve + "/" + (tinh + dTru) + " bình phải có" + (kin.Count > 0 ? ": phần lớn do không đọc được đường đi, soát cửa và nét thừa (dầm, kệ hàng) trên bản vẽ" : "")); double them0 = di.Sum(i => s0[i] - mb.Phong[i].A()); if (them0 > 1) n.Bao.Add("diện tích gồm cả " + so(them0, 1) + " m² các ô kín không có vùng riêng nằm trong phòng (ô dầm, kệ hàng, hộp kỹ thuật): không phải sàn thì khai \"dt\"");
             if (ve > tinh + dTru + moiKe - 1) n.Bao.Add("bố trí " + ve + " bình, nhiều hơn số tính " + (tinh + dTru) + ": thêm cho đủ quãng đường");
             tang.Add(new Dictionary<string, object> { { "ten", mb.Ten }, { "muc", cacMuc }, { "tinh", tinh }, { "du_tru", dTru }, { "bo_tri", ve }, { "ke", datKe } }); return b;
         }

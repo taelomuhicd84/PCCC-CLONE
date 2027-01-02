@@ -22,12 +22,14 @@ Lối ra, cửa, hành lang nhận như đèn EXIT: `den-exit-su-co.md`.
 | Dự trữ | KHÔNG tự cộng; `du_tru`:10 thì cộng và vẽ luôn như các tờ mẫu | mẫu dẫn TCVN 3890:2023 5.1.1.5, kho chưa có nguyên văn |
 | Hai kệ trong một phòng | không gần nhau dưới 5 m | ĐỀ XUẤT |
 
-Diện tích là tổng lòng các phòng, hành lang, không kể tường, buồng thang, giếng. Muốn tính theo diện tích sàn thì khai `dt`.
+Diện tích là tổng lòng các phòng, hành lang, không kể tường, buồng thang, giếng. Muốn tính theo diện tích sàn thì khai `dt`. Ô nét kín không có vùng riêng nằm trong phòng vẫn tính là sàn, có nhắc.
+Xưởng, kho: nét dầm, khung để hàng vẽ kín trên nền bị đọc thành tường, máy không tìm được đường đi thì báo, không vẽ bừa. Dọn các lớp đó khỏi bản chép rồi gọi lại.
 Kệ vẽ bằng hai block `BINH_BOT` (hoặc một `BINH_BOT` một `BINH_CO2`) trong một khung, nên bóc khối lượng đếm đúng hai bình; kệ bóc theo số bình.
 
 ## 3. Đường thoát nạn
 - Mỗi lối ra một tuyến, từ chỗ xa nhất trong các chỗ gần lối ra đó nhất. Tuyến đi giữa hành lang, L là tổng các đoạn đã vẽ.
 - `tu`:`"diem_xa"` (mặc định) đo từ chỗ xa nhất trong phòng. `"cua"` đo từ tâm cửa phòng, chỉ dùng khi phòng ngăn cháy với đường thoát nạn (QCVN 06:2022/BXD 3.3.2).
+- Phòng chỉ đọc được đường đi ở một góc (nét thừa chắn) thì không lấy làm chỗ xa nhất, báo tên phòng.
 - Cửa phòng nào chưa có tuyến đi qua thì có một nhánh mũi tên nhập vào tuyến, không ghi L.
 - Nhà nhỏ: nét mảnh, mũi tên đặc dài 0,7 m, vòng tròn đôi ở chỗ xa nhất. Xưởng, kho: `dai`:1200 vẽ dải hai nét, mũi tên rỗng, kích thước bề rộng (ĐỀ XUẤT theo tờ mẫu).
 - Giới hạn Phụ lục G phụ thuộc nhóm nhà, bậc chịu lửa, mật độ người: kỹ sư khai `gioi_han`, máy so và báo.

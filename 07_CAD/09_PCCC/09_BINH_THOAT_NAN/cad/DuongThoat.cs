@@ -57,7 +57,7 @@ namespace TKPCCC
             List<double[]> cua = mb.Cua.Where(c => c.Loai == LoaiVach.Cua && c.A >= 0 && c.B >= 0 && !n.VachDon.Contains(c) && phong.Contains(c.A) && phong.Contains(c.B) && BtLoiDi(mb.Phong[c.A]) != BtLoiDi(mb.Phong[c.B]))
                 .Select(c => { bool a = BtLoiDi(mb.Phong[c.A]); double s = a ? 1 : -1; return new double[] { c.X, c.Y, a ? c.A : c.B, -c.Uy * s, c.Ux * s, a ? c.B : c.A }; }).ToList();
             List<double[]> diem = phong.Where(i => !tuCua || BtLoiDi(mb.Phong[i])).SelectMany(i => BtMau(n, i)).ToList(); if (tuCua) { diem = cua.Concat(diem.Where(p => cua.Count == 0)).ToList(); foreach (int i in phong.Where(i => !BtLoiDi(mb.Phong[i]) && !cua.Exists(c => (int)c[5] == i) && !n.Ra.Exists(r => r.Trong == i))) diem.AddRange(BtMau(n, i)); }
-            List<string> kin = diem.Where(p => f.All(x => x(p) == double.MaxValue)).GroupBy(p => (int)p[2]).Where(x => x.Count() * 2 > diem.Count(p => p[2] == x.Key)).Select(x => mb.Phong[x.Key].Ten + " " + n.O(x.First()[0], x.First()[1])).ToList();
+            var bi = diem.Where(p => f.All(x => x(p) == double.MaxValue)).GroupBy(p => (int)p[2]).Where(x => x.Count() * 2 > diem.Count(p => p[2] == x.Key)).ToList(); List<string> kin = bi.Select(x => mb.Phong[x.Key].Ten + " " + n.O(x.First()[0], x.First()[1])).ToList(); diem.RemoveAll(p => bi.Exists(x => x.Key == (int)p[2])); // phòng chỉ đọc được một góc thì không lấy góc đó làm chỗ xa nhất
             if (kin.Count > 0) n.Bao.Add("không đọc được đường đi từ lối ra nào tới: " + BtGon(kin) + ". Chưa vẽ tuyến từ đó, soát cửa trên bản vẽ");
             List<double[]> toi = new List<double[]>();
             for (int j = 0; j < n.Ra.Count; j++)
