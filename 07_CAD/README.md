@@ -31,7 +31,7 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 ├─ 09_PCCC/              NHÓM PCCC (mọi hạng mục riêng của PCCC):
 │  ├─ 01_RAI_THIET_BI/    cad/ Rai.cs (rai, PCCC_RAI, lưới rải, dời vào vùng, phủ kín) · KhoangDam.cs (rải theo khoang dầm, m² khoang) · Tia.cs (BC_BEAM) · LoaiTru.cs (PCCC_LOAITRU, ống gió, xem trước)
 │  ├─ 02_BAO_CHAY/        cad/ DayBc.cs (PCCC_DAYBC hệ thường / địa chỉ) · DayTay.cs (PCCC_DAY) · ui/ BangBoTri.cs (trang Báo cháy 4 tab, PCCC_BOTRI) · BangTraCuu.cs (Tra cứu TCVN khoang dầm)
-│  ├─ 03_CHUA_CHAY/       cad/ Tuyen.cs (tuyen, PCCC_TUYEN, ống nhánh tự chọn DN) · VungBaoVe.cs (PCCC_VUNGBV)
+│  ├─ 03_CHUA_CHAY/       cad/ Tuyen.cs (tuyen, PCCC_TUYEN, ống nhánh tự chọn DN) · VungBaoVe.cs (PCCC_VUNGBV, vong_bv) · HongNuoc.cs (hong_nuoc, duong_voi) · CumVan.cs (cum_van)
 │  ├─ 04_SO_DO_NGUYEN_LY/ cad/ SoDo.cs (so_do spr / bc)
 │  ├─ 05_THONG_KE/        cad/ BocKhoiLuong.cs (PCCC_GAN, PCCC_BOC, PCCC_BANG) · BangMb.cs (PCCC_KYHIEU, PCCC_QUYDINH, PCCC_THUYETMINH, thao tác bang)
 │  ├─ 06_DAM/             cad/ Dam.cs (PCCC_DAM vẽ dầm b x h, PCCC_GANDAM gán cỡ, XData TKPCCC_DAM, thao tác spec dam; PCCC_RAI đọc qua DamThongSo)
@@ -118,6 +118,7 @@ AI chỉ viết một gói thao tác ngắn (spec JSON), plugin sinh hình. Mộ
 | Thuyết minh theo hệ có trên bản vẽ `PCCC_THUYETMINH` (mục chọn ở `MUC_THEO_HE`) | `09_PCCC/05_THONG_KE/cad/BangMb.cs`; văn mẫu `01_TRI_THUC_VE/ve/mau-thuyet-minh-pccc.md` (build.bat chép cạnh DLL) |
 | Dim bước tia beam (`PCCC_RAI` BC_BEAM, layer `PCCC_BC_TIA_KT`); nhãn zone + diện tích, điện trở cuối dây (`PCCC_DAY`) | `09_PCCC/01_RAI_THIET_BI/cad/Tia.cs` (`KtTia`), `09_PCCC/02_BAO_CHAY/cad/DayTay.cs` (`DayTay`) |
 | Rải theo khoang dầm (`PCCC_RAI` từ khoá Dam, đầu khói): bấm nét DẦM mẫu, độ sâu d từ ký hiệu b x h (không có thì hỏi cỡ chung / TungDam), d ≤ 0,3 m bỏ dầm; khoang ≥ 9 m² (trần ≥ 4 m) / 4 m² (2–4 m) rải từng khoang, khoang nhỏ gom rải như trần phẳng | `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs` (`khoangDam`, `hopNho`); nguyên văn 5.9.1.1.6 ở `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md` |
+| Tủ họng nước, nhánh DN50, đường trải vòi (`hong_nuoc`, `duong_voi`); cụm van, họng tiếp nước, van xả khí (`cum_van`) | `09_PCCC/03_CHUA_CHAY/cad/HongNuoc.cs`, `CumVan.cs`; đo tầm vòi ở `19_TINH_TOAN_PCCC/05_NEN_TANG_TINH/cad/BoTriTuong.cs` (`TuVoi`, `BtPhu`); trị số `03_DU_LIEU/bo_tri_chuong_exit.json` |
 | Hatch đường thoát nạn `PCCC_THOATNAN`; vòng bán kính tủ vách tường in được (`PCCC_VUNGBV` mã hệ HVT) | `10_TIEN_ICH/cad/TienIch.cs`, `09_PCCC/03_CHUA_CHAY/cad/VungBaoVe.cs` (`VungBaoVe`) |
 | Đoán đơn vị bản vẽ (INSUNITS sai: mm để inch...; Unitless) | `05_NEN_TANG/cad/DonVi.cs` (`DemCua`, `DonViTheoCua`, `HeSoUnitless`) + `KiemDonVi`, `HeSoMet` ở `05_NEN_TANG/cad/Lenh.cs`; luật `01_TRI_THUC_VE/nhan_dang/don_vi.md` |
 | Ghép tầng khi quét nhiều tầng (dời giữa hai mặt bằng) | `07_KIEN_TRUC/cad/NhanVung.cs` (`DoiTang` theo cặp phòng, dự phòng `DoiTangKhung` theo trục có tên > cột > tường; bóng trục `GomTruc`) |
