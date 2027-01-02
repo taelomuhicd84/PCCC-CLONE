@@ -129,8 +129,8 @@ $osLispX = (@'
  (while b (setq m (1+ m) b (entnext b))) (setq o (open o "w")) (write-line (strcat (itoa (sslength s)) " " (itoa n) " " (rtos tw 2 3) " " (if k (rtos k 2 3) "0") " " (itoa m)) o) (close o) (princ))
 '@) -replace '\r?\n', ''
 $osCu = '(progn (entmake ''((0 . "BLOCK") (2 . "SPR_DAU_DOWN") (70 . 2) (10 0. 0. 0.))) (entmake ''((0 . "LINE") (8 . "0") (10 0. 0. 0.) (11 9. 0. 0.))) (entmake ''((0 . "ATTDEF") (8 . "0") (10 0. 0. 0.) (40 . 1.) (1 . "SPR_DAU_DOWN") (3 . "MA_VT") (2 . "MA_VT") (70 . 3))) (entmake ''((0 . "ENDBLK"))) (princ))'
-$osRa3 = ChayKb 'osxoay' @($osCu, $osLispX, '_.UCS', '_Z', '90', '_.PLAN', '_C', '_.UCS', '_W', 'PCCC_SPEC', "$T\ox1.json", "(nguoc `"$($T -replace '\\', '/')/oxn.txt`")", 'PCCC_SPEC', "$T\ox2.json", 'PCCC_SPEC', "$T\ox3.json",
-  '(foreach n ''("CONG_TAC_DONG" "VAN_BAO_DONG") (setq s (ssget "X" (list (cons 2 (strcat "PCCC_SD_" n))))) (princ (strcat "\n#" n "=" (itoa (if s (sslength s) 0)) "#")))')
+$osRa3 = ChayKb 'osxoay' @($osCu, $osLisp, $osLispX, '_.UCS', '_Z', '90', '_.PLAN', '_C', '_.UCS', '_W', 'PCCC_SPEC', "$T\ox1.json", "(nguoc `"$($T -replace '\\', '/')/oxn.txt`")", 'PCCC_SPEC', "$T\ox2.json", 'PCCC_SPEC', "$T\ox3.json",
+  '(foreach n ''("CONG_TAC_DONG" "VAN_BAO_DONG") (setq s (ssget "X" (list (cons 2 (strcat "PCCC_SD_" n))))) (princ (strcat "\n#" n "=" (itoa (if s (sslength s) 0)) "#")))', (OsLay 'osd6'))
 $ox = DocKq 'ox1'; $oxn = (Get-Content "$T\oxn.txt") -split ' '; $oxb = @($ox.doc | Where-Object { $_.gi -eq 'boc' })[0].dong
 function OsMon($ma) { ($oxb | Where-Object { $_.ma -eq $ma } | Measure-Object dung -Sum).Sum }
 Kiem ($ox.ok -and $ox.loi.Count -eq 0 -and (OsMon 'SPR_CTDC') -eq 2 -and (OsMon 'SPR_DAU_DOWN') -eq 29 -and (OsMon 'SPR_VAN_OSY_DN80') -eq 2) "chuoi tuyen, cum_van, bang, boc: 2 FS, 2 van, 29 dau, khong dem bang ky hieu ($(OsMon 'SPR_CTDC') $(OsMon 'SPR_VAN_OSY_DN80') $(OsMon 'SPR_DAU_DOWN'); $($ox.loi.ly_do))"
@@ -139,4 +139,6 @@ Kiem ([Math]::Abs([double]$oxn[2]) -gt 1 -and [int]$oxn[0] -gt 10 -and [int]$oxn
 Kiem ([int]$oxn[4] -gt 4) "dinh nghia SPR_DAU_DOWN cu khong ai dung duoc thay bang hinh thu vien ($($oxn[4]) net)"
 Kiem ((DocKq 'ox2').loi[0].ly_do -match '\u0111\u00e8') "so_do de len so do da ve: bao loi kem cho dat khac ($((DocKq 'ox2').loi[0].ly_do))"
 Kiem ((DocKq 'ox3').ok -and "$osRa3" -match '#CONG_TAC_DONG=0#' -and "$osRa3" -match '#VAN_BAO_DONG=3#') "doi cum_van sang av: so do khong gian ve mot van bao dong (hai cai nua la o bang ky hieu cua hai so do), het cong tac dong chay ($([regex]::Matches("$osRa3", '#\w+=\d+#').Value); $((DocKq 'ox3').loi.ly_do))"
+$osCd = @((DocKq 'ox3').doc | Where-Object { $_.op -eq 'so_do_chua_chay' })[0].dau_chu_dao; $osXa = @((DocKq 'ox3').doc | Where-Object { $_.op -eq 'cum_van' })[0].xa.p; $osD6 = @(OsDoc 'osd6'); $osAp = @(foreach ($m in 'DH_AP', 'SPR_VAN_XK') { $osD6 | Where-Object { $_.loai -eq 'INSERT' -and $_.ten -eq $m -and $_.p[0][0] -lt 26000 } | ForEach-Object { [Math]::Round([Math]::Sqrt([Math]::Pow($_.p[0][0] - $osCd[0], 2) + [Math]::Pow($_.p[0][1] - $osCd[1], 2))) } })
+Kiem ($osCd -and $osAp.Count -eq 2 -and ($osAp | Measure-Object -Maximum).Maximum -lt 2600) "so_do_chua_chay: dong ho ap, van xa khi dat theo dau phun chu dao ($($osCd -join ','); cach $($osAp -join ' ') mm; dau xa nhat $($osXa -join ','))"
 } catch { Kiem $false "ong_spr: $($_.Exception.Message) (dong $($_.InvocationInfo.ScriptLineNumber))" }

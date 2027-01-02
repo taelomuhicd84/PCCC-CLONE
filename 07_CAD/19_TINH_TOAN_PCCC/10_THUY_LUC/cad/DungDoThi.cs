@@ -1927,7 +1927,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             {
                 int ng = -1; List<int> ho = new List<int>();
                 for (int i = 0; i < ke.Length; i++) if ((nut[i].Loai == LoaiNut.Thuong || nut[i].Loai == LoaiNut.OngDung) && ke[i].Count == 1 && diem(i) >= 0) ho.Add(i);
-                List<int> tiep = DauTiepNuoc(ke, ho);
+                List<int> tiep = DauTheoChu(ke, ho, "tiep_nuoc"), xa = DauTheoChu(ke, ho, "xa"); if (xa.Count < ho.Count) { ho.RemoveAll(i => xa.Contains(i)); tiep.RemoveAll(i => xa.Contains(i)); }
                 if (tiep.Count > 0)
                 {
                     bool het = tiep.Count == ho.Count; string cho = Ke(tiep.ConvertAll(i => Cho(nut[i])));
@@ -1968,13 +1968,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 }
                 return ng;
             }
-            // trong các đầu ống hở ho: đầu gần mỗi chữ chỉ họng tiếp nước xe chữa cháy nhất
-            List<int> DauTiepNuoc(List<int>[] ke, List<int> ho)
+            // trong các đầu ống hở ho: đầu gần mỗi chữ loại "tiep_nuoc" (họng tiếp nước xe chữa cháy) hoặc "xa" (ống xả về hố ga) nhất
+            List<int> DauTheoChu(List<int>[] ke, List<int> ho, string loai)
             {
                 List<int> tiep = new List<int>();
                 foreach (ChuTho c in dq.Chu)
                 {
-                    if (c.Loai != "tiep_nuoc") continue;
+                    if (c.Loai != loai) continue;
                     int t = -1; double kt = 0;
                     foreach (int i in ho) { int dn = DnKeMax(ke, i); double d = Kc(c.X, c.Y, nut[i].X, nut[i].Y); if (nut[i].Tang == c.Tang && d <= GAN_TIEP && (t < 0 || GanHon(d, nut[i].X, nut[i].Y, kt, nut[t].X, nut[t].Y)) && (dn == 0 || dn >= 50)) { t = i; kt = d; } }
                     if (t >= 0 && !tiep.Contains(t)) tiep.Add(t);
@@ -2151,8 +2151,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (int h in nguonHong) if (moi[h] >= 0) m.NutNguonHong.Add(moi[h]);
                 // họng tiếp nước của mỗi mạch có nguồn, nguồn tự chọn hay chỉ tay; chữ gần chính đầu nguồn nhất thì không chuyển sang đầu khác
                 Predicate<int> laAo = s => doan[s].Khoa == MangOng.KHOA_NGUON_AO; List<int> dsNguon = new List<int>(nguonHong); if (nguonSp >= 0) dsNguon.Add(nguonSp);
-                foreach (int i in DauTiepNuoc(ke, ttNut.FindAll(i => dsNguon.Exists(g => tp[i] == tp[g]) && (nut[i].Loai == LoaiNut.Thuong || nut[i].Loai == LoaiNut.OngDung || nut[i].Loai == LoaiNut.Nguon) && ke[i].FindAll(s => !laAo(s)).Count == 1)))
-                    if (nut[i].Loai != LoaiNut.Nguon && !ke[i].Exists(laAo)) m.TiepNuoc.Add(moi[i]);
+                List<int> hoDau = ttNut.FindAll(i => dsNguon.Exists(g => tp[i] == tp[g]) && (nut[i].Loai == LoaiNut.Thuong || nut[i].Loai == LoaiNut.OngDung || nut[i].Loai == LoaiNut.Nguon) && ke[i].FindAll(s => !laAo(s)).Count == 1);
+                foreach (int i in DauTheoChu(ke, hoDau, "xa")) if (nut[i].Loai != LoaiNut.Nguon && !ke[i].Exists(laAo)) m.Xa.Add(moi[i]);
+                foreach (int i in DauTheoChu(ke, hoDau, "tiep_nuoc")) if (nut[i].Loai != LoaiNut.Nguon && !ke[i].Exists(laAo) && !m.Xa.Contains(moi[i])) m.TiepNuoc.Add(moi[i]);
                 return m;
             }
 

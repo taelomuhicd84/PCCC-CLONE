@@ -54,7 +54,7 @@ namespace TKPCCC
                 tk[m] = (int)Math.Round(dem[m]);
                 dp[m] = m == CC_DRENCHER ? (int)DuPhongTheoBac("cc_dp_drencher", dem[m]) : (int)Math.Ceiling(dem[m] * canSpr / tongSpr - 1e-9);
             }
-            Them(g, CcDungBang(g, ma, tk, dp, p, h));
+            Table bang = CcDungBang(g, ma, tk, dp, p, h); Them(g, bang); BangTranh(g, bang, h, "BẢNG THỐNG KÊ ĐẦU PHUN");
             Dictionary<string, object> ra = new Dictionary<string, object> { { "op", "bang" }, { "loai", "dau_phun" }, { "thiet_ke", tk }, { "du_phong", dp } };
             if (bao.Count > 0) ra["canh_bao"] = bao;
             g.KqDoc.Add(ra);

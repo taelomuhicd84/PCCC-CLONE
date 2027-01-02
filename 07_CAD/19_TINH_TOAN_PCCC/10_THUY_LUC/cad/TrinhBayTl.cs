@@ -684,7 +684,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 string cot0 = trongI ? "I" : i <= cuoiNhanh ? LaMa(nhanh + 1) : d.VeBom ? "Về bơm" : "Ống cấp";
 
                 // khối cân bằng tại nút cuối đoạn
-                List<string> kh = new List<string>(); double pDau = d.PDau - (d.VeBom ? 0 : bu), pCuoi = e.PCuoi - (d.VeBom ? 0 : bu), pg = pCuoi, qg = d.Q; bool cuoiOng = !d.VeBom && (sau == null || sau.VeBom);
+                List<string> kh = new List<string>(); if (d == cd[0] && kq.HongThang && !kq.ChiHong && kq.DoiAp > 0) kh.Add("Áp suất trong bảng đã cộng ΔP_họng = " + V(kq.DoiAp, 5) + " MPa vì đường họng nước quyết định cột áp bơm; lưu lượng đầu phun giữ theo áp suất P1 tính riêng cho đầu phun");
+                double pDau = d.PDau - (d.VeBom ? 0 : bu), pCuoi = e.PCuoi - (d.VeBom ? 0 : bu), pg = pCuoi, qg = d.Q; bool cuoiOng = !d.VeBom && (sau == null || sau.VeBom);
                 if (d.VeBom) { }
                 else if (cuoiOng)
                 {

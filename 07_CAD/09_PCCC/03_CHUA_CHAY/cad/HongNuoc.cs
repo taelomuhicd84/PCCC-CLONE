@@ -23,7 +23,7 @@ namespace TKPCCC
         class HnMb
         {
             public GoiSpec G; public CoVach Vach; /* null = không có tường để tránh */ public double[] H; public double M, Gx, Gy, Cao; // H: WCS, đơn vị bản vẽ; M: m trên một đơn vị; Gx, Gy: gốc cục bộ, m; Cao: cỡ chữ, m
-            public List<HnOng> Ong = new List<HnOng>(); public List<HnTb> Tb = new List<HnTb>(); public List<BtKhoi> Chu = new List<BtKhoi>();
+            public List<HnOng> Ong = new List<HnOng>(); public List<HnTb> Tb = new List<HnTb>(); public List<BtKhoi> Chu = new List<BtKhoi>(), Cot = new List<BtKhoi>(); public HashSet<HnTb> CoChu = new HashSet<HnTb>(); // Cot: cột nhà; CoChu: đã có tên đi kèm
             public Point3d W(double x, double y) { return new Point3d((x + Gx) / M, (y + Gy) / M, 0); }
             public double[] Ra(double x, double y) { Point3d p = W(x, y); int le = Math.Max(0, (int)Math.Ceiling(Math.Log10(M / 0.001) - 1e-6)); return new double[] { Math.Round(p.X - G.Gx, le), Math.Round(p.Y - G.Gy, le) }; }
             public string O(double x, double y) { double[] r = Ra(x, y); return "[" + r[0].ToString(CultureInfo.InvariantCulture) + "," + r[1].ToString(CultureInfo.InvariantCulture) + "]"; }
@@ -57,7 +57,27 @@ namespace TKPCCC
                     if (d[i].DistanceTo(d[i + 1]) * k.M > 0.01)
                         k.Ong.Add(new HnOng { X1 = d[i].X * k.M - gx, Y1 = d[i].Y * k.M - gy, X2 = d[i + 1].X * k.M - gx, Y2 = d[i + 1].Y * k.M - gy, Dn = dn, Net = e.Handle.ToString(), D1 = i == 0 && (p == null || !p.Closed), D2 = i == d.Count - 2 && (p == null || !p.Closed) });
             }
-            return k;
+            k.Cot = HnCot(g, h, k.M, gx, gy); return k;
+        }
+
+        /// Cột nhà trong khung h, kể cả cột nằm trong khối lồng: hatch hoặc polyline kín có hai cạnh 0,2 tới 1,2 m. Chỉ dùng để tránh, nhầm món đồ cỡ cột thì ống, chữ chỉ né thêm một chỗ.
+        static List<BtKhoi> HnCot(GoiSpec g, double[] h, double m, double gx, double gy)
+        {
+            List<BtKhoi> ra = new List<BtKhoi>(); HashSet<string> co = new HashSet<string>(); BoiCanh bc = new BoiCanh { Tr = g.Tr, Dm = g.Dm, Alias = DocAlias() };
+            Action<ObjectId, Matrix3d, int> doc = null; doc = (id, x, sau) =>
+            {
+                Entity e = g.Tr.GetObject(id, OpenMode.ForRead) as Entity; BlockReference br = e as BlockReference; Polyline p = e as Polyline; if (e == null || e.Layer.StartsWith("PCCC_", StringComparison.OrdinalIgnoreCase)) return;
+                if (br != null && !(br is Table))
+                {
+                    if (sau > 5 || MaThietBi(br, bc) != null) return; BlockTableRecord b = (BlockTableRecord)g.Tr.GetObject(br.BlockTableRecord, OpenMode.ForRead); if (b.IsFromExternalReference && !b.IsResolved) return;
+                    Matrix3d y = x * br.BlockTransform; foreach (ObjectId con in b) doc(con, y, sau + 1); return;
+                }
+                if (!(e is Hatch) && (p == null || !p.Closed)) return;
+                Extents3d? k = HopBao(e); if (!k.HasValue) return; Extents3d w = k.Value; w.TransformBy(x); double a = (w.MaxPoint.X - w.MinPoint.X) * m, c = (w.MaxPoint.Y - w.MinPoint.Y) * m; if (Math.Min(a, c) < 0.2 || Math.Max(a, c) > 1.2) return;
+                BtKhoi q = HnKhoi(w, m, gx, gy); if (h != null && !TT_HkTrong(h, new Point2d((q.X + gx) / m, (q.Y + gy) / m)) || !co.Add(Math.Round(q.X, 1) + "|" + Math.Round(q.Y, 1))) return; ra.Add(q);
+            };
+            foreach (ObjectId id in g.Ms) doc(id, Matrix3d.Identity, 0);
+            return ra;
         }
 
         /// Ô chữ của đường kích thước (hộp của cả đường kích thước trùm lên cả nhịp); không biết hướng chữ nên lấy ô vuông.
@@ -81,21 +101,21 @@ namespace TKPCCC
         static bool HnChuDoan(HnMb k, double[] a, double[] b, string t, ObjectId lop, bool de, params string[] dau)
         {
             double l = TinhDoRoi.Cach(a, b), g = Math.Atan2(b[1] - a[1], b[0] - a[0]), rong = HnRong(k, t); if (!de && l < rong + 0.1) return false;
-            g = GocDoc(g); double u = Math.Cos(g), v = Math.Sin(g); HnOng nen = new HnOng { X1 = a[0], Y1 = a[1], X2 = b[0], Y2 = b[1] }; List<BtKhoi> can = k.Chu.Concat(k.Tb.Select(t1 => t1.K)).Concat(k.Ong.Select(HnKhoi)).ToList();
+            g = GocDoc(g); double u = Math.Cos(g), v = Math.Sin(g); HnOng nen = new HnOng { X1 = a[0], Y1 = a[1], X2 = b[0], Y2 = b[1] }; List<BtKhoi> can = k.Chu.Concat(k.Tb.Select(t1 => t1.K)).Concat(k.Ong.Select(HnKhoi)).Concat(k.Cot).ToList();
             BtKhoi c = (l > rong + 1 ? new double[] { 0.5, 0.35, 0.65, 0.2, 0.8 } : new double[] { 0.5 }).Where(s => s * l > rong / 2 && (1 - s) * l > rong / 2 || s == 0.5).SelectMany(s => new double[] { 0.9, -0.9 }.Select(d => new BtKhoi { X = a[0] + (b[0] - a[0]) * s - v * k.Cao * d, Y = a[1] + (b[1] - a[1]) * s + u * k.Cao * d, Ux = u, Uy = v, A = rong / 2, B = k.Cao / 2 }))
                 .OrderBy(q => can.Count(z => BtCham(q, z, 0)) + (k.Vach == null ? 0 : new double[] { -0.5, 0.5 }.Sum(d => k.Vach.Cat(q.X - u * q.A - v * d * k.Cao, q.Y - v * q.A + u * d * k.Cao, q.X + u * q.A - v * d * k.Cao, q.Y + v * q.A + u * d * k.Cao, LoaiVach.TatCa).Count))).First();
             double x = c.X, y = c.Y; k.Chu.Add(c);
             HnThem(k.G, TaoChu(k.G, k.W(x, y), t, k.Cao / k.M, g * 180 / Math.PI, true, lop), dau); return true;
         }
-        static double HnRong(HnMb k, string t) { return 0.75 * k.Cao * t.Length; } // m: bề rộng dòng chữ Arial, lấy dư
+        static double HnRong(HnMb k, string t) { return 0.9 * k.Cao * t.Length; } // m: bề rộng dòng chữ Arial viết hoa, số
 
-        /// Chữ nằm ngang (theo khung nhìn đang xoay) cạnh khối q: thử trên, dưới, phải, trái; chỗ nào ít đè chữ, ống, thiết bị nhất thì lấy.
+        /// Chữ nằm ngang (theo khung nhìn đang xoay) cạnh khối q: thử trên, dưới, phải, trái (theo khung nhìn); chỗ nào ít đè chữ, ống, thiết bị nhất thì lấy.
         static void HnChuCanh(HnMb k, BtKhoi q, string t, ObjectId lop, params string[] dau)
         {
-            double f = GocNgang(), u = Math.Cos(f), v = Math.Sin(f), a = HnRong(k, t) / 2, b = k.Cao / 2, ax = a * Math.Abs(u) + b * Math.Abs(v), ay = a * Math.Abs(v) + b * Math.Abs(u), hx = q.A * Math.Abs(q.Ux) + q.B * Math.Abs(q.Uy), hy = q.A * Math.Abs(q.Uy) + q.B * Math.Abs(q.Ux), ho = 0.5 * k.Cao;
-            List<BtKhoi> can = k.Chu.Concat(k.Tb.Select(x => x.K)).Concat(k.Ong.Select(HnKhoi)).ToList();
-            BtKhoi c = new double[][] { new double[] { 0, 1 }, new double[] { 0, -1 }, new double[] { 1, 0 }, new double[] { -1, 0 }, new double[] { 0, 2.5 }, new double[] { 0, -2.5 } }
-                .Select(d => new BtKhoi { X = q.X + d[0] * (hx + ax + ho), Y = q.Y + d[1] * (ay + ho) + Math.Sign(d[1]) * hy, Ux = u, Uy = v, A = a, B = b }).OrderBy(x => can.Count(z => BtCham(x, z, 0.02))).First();
+            double f = GocNgang(), u = Math.Cos(f), v = Math.Sin(f), a = HnRong(k, t) / 2, b = k.Cao / 2, cu = Math.Abs(q.Ux * u + q.Uy * v), cv = Math.Abs(q.Uy * u - q.Ux * v), hx = q.A * cu + q.B * cv, hy = q.A * cv + q.B * cu, ho = 0.5 * k.Cao; // hx, hy: nửa khối q theo phương dòng chữ và phương vuông góc
+            List<BtKhoi> can = k.Chu.Concat(k.Tb.Select(x => x.K)).Concat(k.Ong.Select(HnKhoi)).Concat(k.Cot).ToList();
+            BtKhoi c = new double[][] { new double[] { 0, 1 }, new double[] { 0, -1 }, new double[] { 1, 0 }, new double[] { -1, 0 }, new double[] { 0, 2.5 }, new double[] { 0, -2.5 }, new double[] { 0, 4 }, new double[] { 0, -4 } }
+                .Select(d => new double[] { d[0] * (hx + a + ho), d[1] * (b + ho) + Math.Sign(d[1]) * hy }).Select(d => new BtKhoi { X = q.X + u * d[0] - v * d[1], Y = q.Y + v * d[0] + u * d[1], Ux = u, Uy = v, A = a, B = b }).OrderBy(x => can.Count(z => BtCham(x, z, 0.02))).First();
             k.Chu.Add(c); HnThem(k.G, TaoChu(k.G, k.W(c.X, c.Y), t, k.Cao / k.M, f * 180 / Math.PI, true, lop), dau);
         }
 
@@ -254,7 +274,7 @@ namespace TKPCCC
                         double[] a = p[i], b = p[i + 1]; double l = TinhDoRoi.Cach(a, b); dm += l;
                         sc += k.Ong.Count(q => { double z = HnGap(a, b, q); return !double.IsNaN(z) && !(i == p.Count - 2 && z >= l - HN_CHAM - 1e-6); });
                         if (vach != null) dm += 1.5 * vach.Cat(a[0], a[1], b[0], b[1], LoaiVach.Tuong).Count;
-                        BtKhoi q1 = HnKhoi(new HnOng { X1 = a[0], Y1 = a[1], X2 = b[0], Y2 = b[1] }); dm += k.Tb.Count(x => !BtCham(h, x.K, -0.05) && BtCham(q1, x.K, 0)) + de(q1);
+                        BtKhoi q1 = HnKhoi(new HnOng { X1 = a[0], Y1 = a[1], X2 = b[0], Y2 = b[1] }); dm += k.Tb.Count(x => !BtCham(h, x.K, -0.05) && BtCham(q1, x.K, 0)) + de(q1) + 5 * k.Cot.Count(x => BtCham(q1, x, 0.02)); // ống đi sát mặt cột, không xuyên cột
                     }
                     if (dm + 50 * sc < diem - 1e-6) { diem = dm + 50 * sc; tot = p; cat = sc; }
                 }

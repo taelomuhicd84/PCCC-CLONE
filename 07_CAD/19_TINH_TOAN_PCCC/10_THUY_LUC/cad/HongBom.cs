@@ -71,6 +71,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static double CUC_BO { get { return Bang7336.Nguong("cuc_bo_ti_le"); } }               // B.3.13 :872
         public static double P_HONG_H26 { get { return Bang7336.Nguong("p_van_hong_max"); } }         // QCVN 10 H.2.6 PLH:213
         public static int SO_TIA_TU_MAX { get { return (int)Math.Round(Bang7336.Nguong("so_tia_tu_max")); } }        // H.2.11 CT2 PLH:229
+        public static int DN_XA_MIN { get { return (int)Math.Round(Bang7336.Nguong("dn_xa_min")); } }               // 5.5.6 :420
         public static int DN_HONG_MIN { get { return (int)Math.Round(Bang7336.Nguong("dn_hong_chung_min")); } }      // H.2.15 PLH:234
         public static double Q_HONG_DN50 { get { return Bang7336.Nguong("q_tia_dn50_max"); } }        // H.2.7 CT2 PLH:220
         public static double T_HONG_H { get { return Bang7336.Nguong("t_hong_rieng_h"); } }           // QCVN 10 H.2.9: nhà chỉ có họng nước

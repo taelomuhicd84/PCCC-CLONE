@@ -50,7 +50,7 @@ CcGhi 'cc_cum' @((& $ccCum 0 @('"SPR_DAU_UP":801')), (& $ccCum 200000 @('"SPR_DA
 # --- bang dau_phun: bac du phong, n_tinh, tong cac so_do dung truoc
 $ccBang = @(foreach ($x in @(99, 0), @(100, 0), @(999, 0), @(1000, 0)) { ,$x })
 foreach ($x in $ccBang) { CcGhi "cc_b$($x[0])" @((CcSd 1200000 (200000 * $ccBang.IndexOf($x)) @((CcT 'T1' 0 ",`"dem`":{`"SPR_DAU_UP`":$($x[0])}")) $ccBom), "{`"op`":`"bang`",`"loai`":`"dau_phun`",`"p`":[0,$(-10000 - 5000 * $ccBang.IndexOf($x))]}") }
-CcGhi 'cc_bn' @((CcSd 1400000 0 @((CcT 'T1' 0 ',"dem":{"SPR_DAU_UP":90,"SPR_DAU_DOWN":9}')) $ccBom), '{"op":"bang","loai":"dau_phun","p":[0,-40000],"n_tinh":12}')
+CcGhi 'cc_bn' @((CcSd 1400000 0 @((CcT 'T1' 0 ',"dem":{"SPR_DAU_UP":90,"SPR_DAU_DOWN":9}')) $ccBom), '{"op":"bang","loai":"dau_phun","p":[0,-40000],"n_tinh":12}', '{"op":"bang","loai":"dau_phun","p":[2000,-40200],"n_tinh":12}')
 # --- dau vao sai: moi goi mot loi, khong ve
 $ccSai = [ordered]@{
   truc3 = @('"truc".+3', (CcSd 0 300000 @((CcT 'T1' 0 ',"dem":{"SPR_DAU_UP":9}')) ',"truc":["ONG_DN100","ONG_DN100","ONG_DN100"]'))
@@ -84,6 +84,7 @@ $kCc = DocKq 'cc_cum'; $ccV = @(0..3 | ForEach-Object { CcBao $kCc $_ 'M.t c.m v
 Kiem ($kCc.ok -and ($ccV -join ' ') -eq '1 0 1 0') "so_do spr qua so dau mot cum van bao dong: 801 co, 801 du cong tac dong chay khong, 1201 co, 2 x 700 moi tang mot van khong ($($ccV -join ' ')) $(CcLoi $kCc)"
 $ccV = @($ccBang | ForEach-Object { $q = DocKq "cc_b$($_[0])"; @($q.doc)[1].du_phong.SPR_DAU_UP }); $kCc = DocKq 'cc_bn'; $q = @($kCc.doc)[1].du_phong
 Kiem (($ccV -join ' ') -eq '3 10 10 15' -and $q.SPR_DAU_UP -eq 22 -and $q.SPR_DAU_DOWN -eq 3) "bang dau_phun: du phong 99 / 100 / 999 / 1000 dau ($($ccV -join ' ')); 90 + 9 dau, 12 dau tinh: khong it hon 2 x 12, chia theo loai lam tron len ($($q | ConvertTo-Json -Compress)) $(CcLoi $kCc)"
+$q = @($kCc.doc | Where-Object { $_.doi_cho }); Kiem ($q.Count -eq 1 -and $q[0].doi_cho[0] -gt 14000 -and $q[0].doi_cho[1] -eq -40200) "bang chen de len bang co san: doi sang phai, bao cho moi ($($q.doi_cho -join ','))"
 foreach ($x in $ccSai.Keys) { $kCc = DocKq "cc_s_$x"; Kiem ($kCc -and $kCc.ve -eq 0 -and @($kCc.loi).Count -eq 1 -and $kCc.loi[0].ly_do -match $ccSai[$x][0]) "so_do spr sai ($x): bao mot loi, khong ve $(CcLoi $kCc)" }
 
 # --- block cua nguoi dung co goc dat cach hinh 60 m: thuoc khung chua hinh, khong theo diem chen

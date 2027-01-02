@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using TKPCCC.TinhToan;
 using TKPCCC.TinhToan.ThuyLuc;
 
@@ -24,6 +25,44 @@ public class Thu10_SoDo
         MaiKeoCap(k);
         XoayTang(k);
         HaiKhungMotTang(k);
+        XaVaTiep(k);
+        MayVuong(k);
+    }
+
+    // ống xả ở cuối mạng và họng tiếp nước vẽ sẵn trên mặt bằng, nhận bằng chữ: không lẫn nhau, sơ đồ vẽ đúng chỗ; không vẽ sẵn thì ống xả rẽ ở phía mạng của cụm van (TCVN 7336:2021 5.5.7)
+    static void XaVaTiep(ThuKiem k)
+    {
+        k.Dung("SD chữ chỉ ống xả", NhanDang.LoaiNuoc("DN50 XẢ VỀ HỐ GA") == "xa" && NhanDang.LoaiNuoc("VAN XẢ KHÍ") == "" && NhanDang.LoaiNuoc("HỌNG TIẾP NƯỚC") == "tiep_nuoc");
+        DuLieuQuet q = new DuLieuQuet(); Tang(q, 0, 0); Xuong(q, 0, 0, 6, 80); Ong(q, 0, 0, 18, 0, 20, 50); Ong(q, 0, 0, 1, -3, 1, 80); q.Nguon = new double[] { 0, 0, 0 };
+        q.Chu.Add(new ChuTho { X = 1, Y = 21, Chu = "XẢ VỀ HỐ GA", Loai = "xa" }); q.Chu.Add(new ChuTho { X = -4, Y = 2, Chu = "HỌNG TIẾP NƯỚC", Loai = "tiep_nuoc" });
+        MangOng m = DungDoThi.Dung(q, Dv()); NutMang x = NutTai(m, 0, 20, 0), t = NutTai(m, -3, 1, 0); PhepChieu pc = PhepChieu.TrucDoDeu(); double u, v;
+        k.Dung("SD nhận ống xả và họng tiếp nước bằng chữ", x != null && t != null && m.Xa.Count == 1 && m.Xa[0] == x.Id && m.TiepNuoc.Count == 1 && m.TiepNuoc[0] == t.Id, string.Join(" ", m.Xa) + " | " + string.Join(" ", m.TiepNuoc));
+        HinhPhang h = SoDoKg.Dung(m, null, null, pc, 0, 0.25); pc.Chieu(0, 20, 3, out u, out v); k.Dung("SD ống xả vẽ tiếp từ đầu ống ở cuối mạng", TuNut(h, u, v) && CoChu(h, "XẢ VỀ HỐ GA"));
+        q.Doan.RemoveAll(d => d.Dn == 50); q.Chu.RemoveAt(0); m = DungDoThi.Dung(q, Dv()); DauVaoMang bd = Dv(); bd.ViTriBdk = "nguon"; h = SoDoKg.Dung(m, null, bd, pc, 0, 0.25);
+        pc.Chieu(0, 0, 3, out u, out v); KhoiPhang van = h.Khoi.Find(y => y.Ten == "VAN_BAO_DONG" && Math.Abs(y.U - u) < 5); ChuPhang c = h.Chu.Find(y => y.Chu.Contains("XẢ VỀ HỐ GA"));
+        k.Dung("SD không có ống xả trên mặt bằng: rẽ trên cụm van, phía mạng", c != null && van != null && h.Net.Exists(n => n.Dinh.Count >= 2 && Math.Abs(n.Dinh[0][0] - van.U) < 0.1 && n.Dinh[0][1] > van.V && Math.Abs(n.Dinh[1][1] - n.Dinh[0][1]) < 1e-6 && Math.Abs(n.Dinh[1][0] - van.U) > 0.5), van == null ? "không có van" : "van " + van.U + " " + van.V);
+    }
+
+    // mây trên mặt bằng: cạnh vuông góc, ôm đúng các đầu hoạt động, không lấy đầu không tính
+    static void MayVuong(ThuKiem k)
+    {
+        DuLieuQuet q = new DuLieuQuet(); Tang(q, 0, 0); Xuong(q, 0, 0, 6, 80); q.Nguon = new double[] { 0, 0, 0 };
+        foreach (DoanTho d in q.Doan) if (d.Y1 == 15 && d.Y2 == 15 && d.X2 > 0) { d.Y1 += 0.2; d.Y2 += 0.2; } foreach (DauTho d in q.Dau) if (d.Y == 15 && d.X > 0) d.Y += 0.2; // hàng 5 nửa phải lệch 0,2 m vẫn là một hàng
+        MangOng m = DungDoThi.Dung(q, Dv()); KetQuaMang kq = new KetQuaMang();
+        foreach (NutMang n in m.Nut) if (n.Loai == LoaiNut.DauPhun && (n.Y > 14 || n.Y > 11 && n.X < 0)) kq.DauHoatDong.Add(n.Id); // hàng 5, 6 đủ; hàng 4 nửa trái
+        kq.N = kq.DauHoatDong.Count; kq.DauChuDao = m.Nut.Find(n => n.Loai == LoaiNut.DauPhun && n.Y > 17 && n.X > 8).Id; HinhPhang h = SoDoKg.MatBang(m, kq, 0.25, new List<double[]>());
+        NetPhang may = h.Net.Find(n => n.Lop == "PCCC_TT_SD_VUNG" && n.Kin); string sai = may == null ? "không có mây" : "";
+        if (may != null)
+        {
+            foreach (NutMang n in m.Nut) if (n.Loai == LoaiNut.DauPhun && Trong(may.Dinh, n.X, n.Y) != kq.DauHoatDong.Contains(n.Id)) sai += n.X + "," + n.Y + " ";
+            foreach (NutMang n in m.Nut) if (kq.DauHoatDong.Contains(n.Id)) for (int i = 0; i < may.Dinh.Count; i++)
+                    {
+                        double[] a = may.Dinh[i], b = may.Dinh[(i + 1) % may.Dinh.Count]; // cạnh song song trục
+                        double dx = Math.Max(0, Math.Abs(n.X - (a[0] + b[0]) / 2) - Math.Abs(a[0] - b[0]) / 2), dy = Math.Max(0, Math.Abs(n.Y - (a[1] + b[1]) / 2) - Math.Abs(a[1] - b[1]) / 2); if (dx + dy < 0.3) sai += "sát đầu " + n.X + "," + n.Y + " ";
+                    }
+            for (int i = 0; i < may.Dinh.Count; i++) { double[] a = may.Dinh[i], b = may.Dinh[(i + 1) % may.Dinh.Count]; if (Math.Min(Math.Abs(a[0] - b[0]), Math.Abs(a[1] - b[1])) > 1e-6) sai += "xiên " + i + " "; }
+        }
+        k.Dung("SD mây mặt bằng vuông góc, đúng " + kq.N + " đầu hoạt động", kq.N == 15 && sai == "", sai);
     }
 
     static void Ong(DuLieuQuet q, int t, double x1, double y1, double x2, double y2, int dn)

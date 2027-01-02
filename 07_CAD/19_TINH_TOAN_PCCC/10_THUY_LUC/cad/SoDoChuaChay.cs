@@ -164,7 +164,7 @@ namespace TKPCCC
                 Extents3d kg = TT_HopDau(db, (v, p, e) => v == "thuyluc").Value; Extents3d? cu = TT_HopDau(db, (v, p, e) => v == "bom"); // góc trên trái sơ đồ bơm: chỗ cũ, sơ đồ không gian lấn tới thì sang phải
                 bool lan = cu == null || (cu.Value.MinPoint.X < kg.MaxPoint.X && cu.Value.MaxPoint.X > kg.MinPoint.X && cu.Value.MinPoint.Y < kg.MaxPoint.Y && cu.Value.MaxPoint.Y > kg.MinPoint.Y);
                 Point3d g = lan ? new Point3d(kg.MaxPoint.X + 40 * chu, kg.MaxPoint.Y, 0) : new Point3d(cu.Value.MinPoint.X, cu.Value.MaxPoint.Y, 0);
-                ve += TT_VeSoDoBom(doc, g); ra["bom"] = new object[] { Math.Round(g.X, 3), Math.Round(g.Y, 3) };
+                ve += TT_VeSoDoBom(doc, g); bao.Insert(0, "Sơ đồ bơm: DN có dấu * do máy tự chọn; DN đường xả, mồi nước, cấp nước bể, họng tiếp nước, dung tích bình tích áp là trị số thường dùng, chưa tính: kiểm lại."); ra["bom"] = new object[] { Math.Round(g.X, 3), Math.Round(g.Y, 3) };
                 BomChon b = TrinhBayTl.ChonBom(kq, PhienThuyLuc.DauVao); ra["q_ls"] = Math.Round(b.Q, 2); ra["h_m"] = Math.Round(b.H, 2); ra["be_m3"] = Math.Round(b.VBe, 1);
                 ra["ket_luan"] = SoTinh.ChuMuc(kq.So.KetLuan());
                 List<PhepKiem> hong = kq.So.Kiem.FindAll(k => k.Muc == MucDat.KhongDat); if (hong.Count > 0) ra["chua_dat"] = hong.ConvertAll(k => k.Ten + ": " + k.GiaTri + "; cần " + k.DieuKien).ToArray();
@@ -241,7 +241,7 @@ namespace TKPCCC
             // lỗi giữa chừng thì dấu vẫn phải khớp phiên: phiên còn của bản vẽ cũ thì giữ dấu cũ, đã sang bản vẽ này thì ghi dấu mới
             try { TT_QuetSdnl(g.Doc, y); } finally { if (!cung && TT_CungBanVe(g.Doc)) TT_TuSpec.Clear(); }
             Dictionary<string, object> ra;
-            try { ra = TT_VeSdnl(g.Doc, y); ra["op"] = "so_do_chua_chay"; }
+            try { ra = TT_VeSdnl(g.Doc, y); List<string> them = new List<string>(); CvTheoChuDao(g, them); if (ra.ContainsKey("canh_bao")) them.InsertRange(0, (string[])ra["canh_bao"]); if (them.Count > 0) ra["canh_bao"] = them.ToArray(); ra["op"] = "so_do_chua_chay"; }
             finally
             {
                 foreach (string ma in y.ThamSo.Keys) { ThamSo t = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, ma); if (t != null) TT_TuSpec.Add(ma + "=" + t.GiaTri); }

@@ -384,7 +384,7 @@ namespace TKPCCC
         // chữ của lúc dựng đồ thị (c) và của lúc nhận dạng (n) dùng chung một danh sách đầu mũi
         static void TT_GhepMui(TT_GomQuet g, ChuTho c, ChuNd n, List<MuiNd> mui) { n.Mui = mui; g.ChuMui.Add(new KeyValuePair<ChuTho, List<MuiNd>>(c, mui)); }
 
-        /// Chữ cỡ ống có mũi chỉ ⇒ ghi các đầu mũi, nhận ống xong mới dời chữ về đó; câu "Trục đứng DN…" có mũi chỉ ⇒ trả về cỡ ống đứng; câu chỉ cụm bơm, họng tiếp nước ⇒ ChuTho "bom" / "tiep_nuoc" tại từng đầu mũi, không có mũi thì tại tâm chữ.
+        /// Chữ cỡ ống có mũi chỉ ⇒ ghi các đầu mũi, nhận ống xong mới dời chữ về đó; câu "Trục đứng DN…" có mũi chỉ ⇒ trả về cỡ ống đứng; câu chỉ cụm bơm, họng tiếp nước ⇒ ChuTho "bom" / "tiep_nuoc" / "xa" tại từng đầu mũi, không có mũi thì tại tâm chữ.
         static List<MuiNd> TT_DocMui(TT_GomQuet g)
         {
             DuLieuQuet dq = g.Dq; List<MuiNd> truc = new List<MuiNd>(); HashSet<TT_ChuCad> coMui = new HashSet<TT_ChuCad>();
@@ -411,7 +411,7 @@ namespace TKPCCC
             foreach (TT_ChuCad c in g.ChuTat)
             {
                 if (!coMui.Contains(c)) TT_ThemTrucRoi(g, TT_TimTang(dq, c.P), c.E, c.P, c.Chu);
-                int t = NhanDang.LoaiNuoc(c.Chu) == "" || coMui.Contains(c) ? -1 : TT_TimTang(dq, c.P);
+                int t = NhanDang.LoaiNuoc(c.Chu) == "" || coMui.Contains(c) ? -1 : TT_TimTang(dq, c.P, TT_CHU_NGOAI);
                 if (t < 0) continue;
                 double[] k = TT_HopChu(dq, t, c.E); TangQuet q = dq.Tang[t];
                 TT_ThemNuoc(g, t, k == null ? c.P : new Point3d((k[0] + k[2]) / 2 / dq.HeSoMet + q.GocX, (k[1] + k[3]) / 2 / dq.HeSoMet + q.GocY, 0), c.Chu);
@@ -598,15 +598,18 @@ namespace TKPCCC
             return ma != null || TT_LaTu(ma, ten, qu) || TT_LaDung(br.Layer ?? "", xd, ten, qu) || CoThietBi(br.BlockTableRecord, bc) ? -1 : 0;
         }
 
-        /// Tầng đầu tiên có khung chứa điểm (khung null = cả bản vẽ); không có ⇒ −1.
-        static int TT_TimTang(DuLieuQuet dq, Point3d p)
+        const double TT_CHU_NGOAI = 5; // m: họng tiếp nước, ống xả ở mép nhà, chữ của nó hay nằm ngoài khung tầng; bộ dựng đồ thị chỉ lấy đầu ống cách chữ không quá chừng ấy
+
+        /// Tầng đầu tiên có khung chứa điểm (khung null = cả bản vẽ); không có ⇒ tầng đầu tiên có khung cách điểm không quá ngoai (m); vẫn không ⇒ −1.
+        static int TT_TimTang(DuLieuQuet dq, Point3d p, double ngoai = 0)
         {
             for (int i = 0; i < dq.Tang.Count; i++)
             {
                 double[] k = dq.Tang[i].Khung;
                 if (k == null || (p.X >= k[0] && p.X <= k[2] && p.Y >= k[1] && p.Y <= k[3])) return i;
             }
-            return -1;
+            double r = ngoai / dq.HeSoMet;
+            return ngoai <= 0 ? -1 : dq.Tang.FindIndex(t => p.X >= t.Khung[0] - r && p.X <= t.Khung[2] + r && p.Y >= t.Khung[1] - r && p.Y <= t.Khung[3] + r);
         }
 
         /// WCS (đơn vị bản vẽ) ⇒ hệ chung (m) của tầng t.

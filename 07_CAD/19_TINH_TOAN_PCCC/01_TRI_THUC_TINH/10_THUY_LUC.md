@@ -481,7 +481,7 @@ tính thiếu DN; DN không có ở cả hai loại Bảng B.2 / không có tron
 - **Màu**: xanh ĐẠT · vàng CẢNH BÁO · đỏ KHÔNG ĐẠT; cột Nguồn ở lưới tham số: xanh Bản vẽ, trắng Nhập, xám Mặc định, cam Thiếu.
 - **Nhãn nút**: đầu chủ đạo là 1, các đầu phun tiếp theo trên đường từ đó về nguồn là 2, 3…; nút không phải đầu phun trên đường đó (chỗ nhập dòng, đổi ống, nguồn) đánh chữ A, B, C…; các nút còn lại của
   phần tính đánh số tiếp. Đoạn về bơm lấy chữ tiếp theo, chữ cuối là bơm. Tên TRÙNG giữa bảng, sơ đồ CAD và khung 3D; đoạn "<nút xa>-<nút gần>". Khung 3D: nhấp nút / đoạn phần tính ⇒ hiện P, Q, z, DN, v và tô dòng bảng NÚT / ĐOẠN; chọn dòng bảng ⇒ tô nút / đoạn trên 3D
-  (đoạn nối theo nhãn đoạn; chữ "DN50" trên sơ đồ chỉ để vẽ). Sơ đồ trục đo: phần tính nét đậm, vùng tính khoanh nét liền dạng đám mây + ghi Stt, n tại đầu chủ đạo (B.1.8 `[C17]`).
+  (đoạn nối theo nhãn đoạn; chữ "DN50" trên sơ đồ chỉ để vẽ). Sơ đồ trục đo: phần tính nét đậm, vùng tính khoanh nét liền dạng đám mây + ghi Stt, n tại đầu chủ đạo (B.1.8 `[C17]`). Trên mặt bằng, viền mây vuông góc theo hàng, cột đầu phun, chỉ ôm đầu có tính. Ống xả: đầu ống cạnh chữ XẢ VỀ HỐ GA trên mặt bằng (`cum_van` tự vẽ), không có thì rẽ ở phía mạng của cụm van, DN theo `nguong.dn_xa_min`. Họng tiếp nước, ống xả nhận cả chữ nằm ngoài khung tầng không quá 5 m.
 - **KHÔNG ĐẠT thì sửa gì:**
   - v > 10 m/s ⇒ tăng DN đúng đoạn đó (thẻ Đoạn ống).
   - Q_CT < Q_yc ⇒ kiểm K đầu phun (catalogue), tăng q1 / áp đầu chủ đạo hoặc thêm đầu; tăng DN đường chính KHÔNG làm tăng lưu lượng [KBT:39].

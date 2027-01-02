@@ -1,4 +1,4 @@
-// Thao tác spec "cum_van": cụm van ở đầu cấp nước một tầng, nhánh họng tiếp nước, đồng hồ áp và van xả khí ở đầu phun xa nhất. Ống đọc và nối bằng hàm của HongNuoc.cs.
+// Thao tác spec "cum_van": cụm van ở đầu cấp nước một tầng, nhánh họng tiếp nước, ống xả ở nút ống chính xa nhất, đồng hồ áp và van xả khí ở đầu phun chủ đạo (chưa tính thủy lực thì ở đầu phun xa nhất; so_do_chua_chay tính xong thì dời về đúng đầu chủ đạo). Ống đọc và nối bằng hàm của HongNuoc.cs.
 // Tính và kiểm hết rồi mới xoá thứ nó vẽ lần trước: có lỗi thì bản vẽ còn nguyên. Trị số: 03_DU_LIEU/bo_tri_chuong_exit.json (cv_*). C# 5.
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ namespace TKPCCC
 {
     public partial class Lenh
     {
-        const string CV_DAU = "cum_van", CV_OSY = "SPR_VAN_OSY_DN", CV_BD = "SPR_VAN_BD", CV_FS = "SPR_CTDC", CV_1C = "HVT_VAN_1C", CV_TIEP = "NUOC_TIEP", CV_AP = "DH_AP", CV_XK = "SPR_VAN_XK";
+        const string CV_DAU = "cum_van", CV_OSY = "SPR_VAN_OSY_DN", CV_BD = "SPR_VAN_BD", CV_FS = "SPR_CTDC", CV_1C = "HVT_VAN_1C", CV_TIEP = "NUOC_TIEP", CV_AP = "DH_AP", CV_XK = "SPR_VAN_XK", CV_CHAN = "HVT_VAN_CHAN", CV_O_DAU = "xa"; // CV_O_DAU: trị XData của thứ đặt theo đầu phun chủ đạo
         static readonly string[] CV_MA = new string[] { CV_BD, CV_FS, CV_1C, CV_TIEP, CV_AP, CV_XK }.Concat(new int[] { 50, 65, 80, 100, 125, 150, 200 }.Select(d => CV_OSY + d)).ToArray();
 
         /// Một ký hiệu trên ống: (Ax, Ay) điểm của ký hiệu nằm trên ống, Lui / Toi: nó chiếm bao nhiêu mét ống trước, sau điểm đó; Phi: góc thêm vào hướng ống; Lat: lật 180 độ được (ký hiệu không có chiều).
@@ -49,18 +49,53 @@ namespace TKPCCC
                 if (cat > 0) bao.Add("nhánh họng tiếp nước " + k.O(tn.X, tn.Y) + " cắt ngang ống khác: bộ tính thủy lực coi chỗ cắt là chỗ nối, dời \"tiep_nuoc\" hoặc sửa tay");
                 int j = Enumerable.Range(0, tiep.Count - 1).OrderByDescending(i => Math.Round(TinhDoRoi.Cach(tiep[i], tiep[i + 1]), 2)).First(); CvDoan r = new CvDoan { A = tiep[j], B = tiep[j + 1] }; CvDat(k, mc, r, Math.Min(r.L / 2, 1)); // gần họng, đỡ rơi vào tường ngoài
             }
-            List<CvMon> cuoi = new List<CvMon>(); Dictionary<string, object> xa = CvXa(g, o, k, hop, duong, cuoi, bao);
+            List<CvMon> cuoi = new List<CvMon>(), van = new List<CvMon>(); CvDoan xc = null; Dictionary<string, object> xa = CvXa(g, o, k, hop, duong, cuoi, bao, out xc, van);
             int thay = HnXoa(g, hop, CV_DAU); List<object> dat = new List<object>(); // từ đây mới động vào bản vẽ
             if (tiep != null) HnVeOng(k, tiep, dnTiep, CV_DAU);
-            List<CvMon> tat = duong.SelectMany(d => d.Mon).Concat(cuoi).ToList(); if (tiep != null) { tat.Add(mc); tat.Add(tn); }
-            foreach (CvMon x in tat)
-            {
-                Entity e = (Entity)g.Tr.GetObject(ChenThietBi(g.Db, g.Tr, x.Co.V, k.W(x.X, x.Y), 0.001 / m, x.Goc), OpenMode.ForWrite); g.Ve++; Extents3d? b = HopBao(e); if (b.HasValue) { MoHop(g, b.Value); k.Tb.Add(new HnTb { Ma = x.Ma, X = x.X, Y = x.Y, Goc = x.Goc, K = HnKhoi(b.Value, m, k.Gx, k.Gy) }); }
-                TT_GhiXData(g.Db, g.Tr, e, new Dictionary<string, string> { { CV_DAU, "1" } }); dat.Add(new Dictionary<string, object> { { "ma", x.Ma }, { "p", k.Ra(x.X, x.Y) }, { "goc", Math.Round(x.Goc * 180 / Math.PI, 1) } });
-            }
-            if (tiep != null) HnChuCanh(k, k.Tb[k.Tb.Count - 1].K, "HỌNG TIẾP NƯỚC", DamBaoLayer(g.Db, g.Tr, LAYER_NHAN, 7), CV_DAU, "1"); // bộ tính thủy lực nhận họng tiếp nước bằng chữ này
+            ObjectId lop = DamBaoLayer(g.Db, g.Tr, LAYER_NHAN, 7);
+            if (xc != null) HnThem(g, TaoPline(new List<Point3d> { k.W(xc.A[0], xc.A[1]), k.W(xc.B[0], xc.B[1]) }, false, DamBaoLopDay(g.Db, g.Tr, CaiDat.TenLop("ONG_DN" + xc.O.Dn))), CV_DAU, "1");
+            List<CvMon> tat = duong.SelectMany(d => d.Mon).Concat(van).ToList(); if (tiep != null) { tat.Add(mc); tat.Add(tn); }
+            BtKhoi kTiep = CvChen(g, k, tat, "1", dat); CvChen(g, k, cuoi, CV_O_DAU, dat);
+            if (tiep != null) HnChuCanh(k, kTiep, "HỌNG TIẾP NƯỚC", lop, CV_DAU, "1"); // bộ tính thủy lực nhận họng tiếp nước bằng chữ này
+            if (xc != null) CvNgat(k, xc.B, xc.A, "DN" + xc.O.Dn + " XẢ VỀ HỐ GA", lop); // và ống xả bằng chữ này
+            for (int i = 0; i < duong.Count; i++) CvNgat(k, duong[i].Di[0].A, duong[i].Di[0].B, i == 0 || TinhDoRoi.Cach(duong[0].Di[0].A, duong[i].Di[0].A) > 5 ? "KẾT NỐI CỤM BƠM PCCC" : "", lop);
+            CvChuDau(k, lop);
             bao.Add("nhà có cả sprinkler và họng nước trong nhà phải có họng lấy nước cho xe chữa cháy (" + BtCanCu("cv_lay_nuoc") + "): đặt NUOC_LAY bằng thao tác dat");
-            g.KqDoc.Add(new Dictionary<string, object> { { "op", "cum_van" }, { "dat", dat }, { "thay", thay }, { "xa", xa }, { "canh_bao", bao.Distinct().ToList() } });
+            g.KqDoc.Add(new Dictionary<string, object> { { "op", "cum_van" }, { "dat", dat }, { "thay", thay }, { "xa", xa }, { "ong_xa", xc == null ? null : k.Ra(xc.A[0], xc.A[1]) }, { "canh_bao", bao.Distinct().ToList() } });
+        }
+
+        /// Chèn ký hiệu, ghi dấu. Trả khối của cái cuối.
+        static BtKhoi CvChen(GoiSpec g, HnMb k, List<CvMon> ds, string dau, List<object> dat)
+        {
+            BtKhoi cuoi = null;
+            foreach (CvMon x in ds)
+            {
+                Entity e = (Entity)g.Tr.GetObject(ChenThietBi(g.Db, g.Tr, x.Co.V, k.W(x.X, x.Y), 0.001 / k.M, x.Goc), OpenMode.ForWrite); g.Ve++; Extents3d? b = HopBao(e); if (b.HasValue) { MoHop(g, b.Value); k.Tb.Add(new HnTb { Ma = x.Ma, X = x.X, Y = x.Y, Goc = x.Goc, K = cuoi = HnKhoi(b.Value, k.M, k.Gx, k.Gy) }); }
+                TT_GhiXData(g.Db, g.Tr, e, new Dictionary<string, string> { { CV_DAU, dau } }); dat.Add(new Dictionary<string, object> { { "ma", x.Ma }, { "p", k.Ra(x.X, x.Y) }, { "goc", Math.Round(x.Goc * 180 / Math.PI, 1) } });
+            }
+            return cuoi;
+        }
+
+        /// Tên đồng hồ áp, van xả khí vừa đặt cạnh đầu phun chủ đạo.
+        static void CvChuDau(HnMb k, ObjectId lop)
+        {
+            foreach (HnTb t in k.Tb.Where(t => (t.Ma == CV_AP || t.Ma == CV_XK) && !k.CoChu.Contains(t)).ToList()) { k.CoChu.Add(t); HnChuCanh(k, t.K, t.Ma == CV_AP ? "ĐỒNG HỒ ÁP" : "VAN XẢ KHÍ", lop, CV_DAU, CV_O_DAU); }
+        }
+
+        /// Dấu ngắt ống ở p (ống đi từ q tới p rồi ra ngoài phạm vi mặt bằng), kèm chữ đi tiếp về đâu.
+        static void CvNgat(HnMb k, double[] p, double[] q, string chu, ObjectId lop)
+        {
+            double l = TinhDoRoi.Cach(p, q), ux = (p[0] - q[0]) / l, uy = (p[1] - q[1]) / l; double[,] z = { { -0.3, 0 }, { -0.08, 0 }, { -0.03, 0.15 }, { 0.03, -0.15 }, { 0.08, 0 }, { 0.3, 0 } };
+            HnThem(k.G, TaoPline(Enumerable.Range(0, 6).Select(i => k.W(p[0] - uy * z[i, 0] + ux * z[i, 1], p[1] + ux * z[i, 0] + uy * z[i, 1])).ToList(), false, lop), CV_DAU, "1");
+            BtKhoi b = new BtKhoi { X = p[0], Y = p[1], Ux = ux, Uy = uy, A = 0.15, B = 0.3 }; k.Chu.Add(b); if (chu != "") HnChuCanh(k, b, chu, lop, CV_DAU, "1");
+        }
+
+        /// Tính thủy lực xong: dời đồng hồ áp, van xả khí cum_van đã đặt về đầu phun chủ đạo (TCVN 7336:2021 5.5.8). Chưa chạy cum_van, hoặc người dùng chỉ rõ "xa" thì thôi.
+        static void CvTheoChuDao(GoiSpec g, List<string> bao)
+        {
+            KetQuaMang kq = PhienThuyLuc.KetQua; MangOng m = PhienThuyLuc.Mang; if (kq == null || kq.Loi.Count > 0 || kq.ChiHong || kq.DauChuDao < 0) return;
+            NutMang x = m.Nut[kq.DauChuDao]; TangQuet t = TT_TangChuDao(); double he = HeSoMet(g.Db); double[] d1 = VungTinh.KhoangCachDuongOng(m, m.NutNguon); if (d1[x.Id] >= 1e6 || CvNhip(m, d1, x) == null || HnXoa(g, t.Khung, CV_DAU, v => v == CV_O_DAU) == 0) return;
+            BtNapDuLieu(); HnMb k = HnGom(g, t.Khung, t.GocX * he, t.GocY * he, ""); k.CoChu.UnionWith(k.Tb); List<CvMon> ra = new List<CvMon>(); CvCuoi(g, k, m, d1, x, t.Chi, ra, bao); CvChen(g, k, ra, CV_O_DAU, new List<object>()); CvChuDau(k, DamBaoLayer(g.Db, g.Tr, LAYER_NHAN, 7));
         }
 
         static CvMon CvMonOng(GoiSpec g, string ma)
@@ -150,10 +185,10 @@ namespace TKPCCC
             return tot;
         }
 
-        /// Đầu phun xa nhất theo đường ống: đồng hồ áp rồi van xả khí trên nhịp ống cuối. Nút cao hơn nó quá 0,3 m thì thêm van xả khí ở nút cao nhất. null = mạng không có đầu phun.
-        static Dictionary<string, object> CvXa(GoiSpec g, Dictionary<string, object> o, HnMb k, double[] hop, List<CvDuong> duong, List<CvMon> ra, List<string> bao)
+        /// Đầu phun xa nhất theo đường ống (hoặc "xa") để đặt đồng hồ áp, van xả khí; ống xả của mạng. null = mạng không có đầu phun.
+        static Dictionary<string, object> CvXa(GoiSpec g, Dictionary<string, object> o, HnMb k, double[] hop, List<CvDuong> duong, List<CvMon> ra, List<string> bao, out CvDoan xc, List<CvMon> van)
         {
-            DuLieuQuet dq = TT_QuetMangOng(g.Db, g.Tr, new List<TangQuet> { new TangQuet { Ten = "", GocX = hop[0], GocY = hop[1], Khung = hop } }, k.M, new Dictionary<string, string>());
+            xc = null; DuLieuQuet dq = TT_QuetMangOng(g.Db, g.Tr, new List<TangQuet> { new TangQuet { Ten = "", GocX = hop[0], GocY = hop[1], Khung = hop } }, k.M, new Dictionary<string, string>());
             List<double[]> ng = duong.Select(d => new double[] { d.Di[0].A[0], d.Di[0].A[1], 0 }).ToList(); dq.Nguon = ng[0]; dq.NguonThem = ng.Skip(1).ToList();
             MangOng m = DungDoThi.Dung(dq, DauVaoMang.MacDinhQuet()); double[] d1 = m.NutNguon < 0 ? null : VungTinh.KhoangCachDuongOng(m, m.NutNguon); Func<NutMang, bool> toi = n => d1[n.Id] < 1e6; List<NutMang> dau = d1 == null ? new List<NutMang>() : m.Nut.FindAll(n => n.Loai == LoaiNut.DauPhun && toi(n));
             if (dau.Count == 0) { bao.Add("không thấy đầu phun nào nối với \"nguon\" trong \"hop\": chưa đặt đồng hồ áp, van xả khí ở đầu xa nhất"); return null; }
@@ -163,12 +198,39 @@ namespace TKPCCC
                 Point3d p = DsP(g, Lay(o, "xa"), "xa")[0]; double[] q = { p.X * k.M - k.Gx, p.Y * k.M - k.Gy }; NutMang y = dau.OrderBy(n => TinhDoRoi.Cach(q, new double[] { n.X, n.Y })).First();
                 if (TinhDoRoi.Cach(q, new double[] { y.X, y.Y }) > BtSo("cv_bat")) throw new System.Exception("cum_van: \"xa\" " + k.O(q[0], q[1]) + " không trúng đầu phun nào nối với nguồn"); x = y;
             }
-            CvDoan s = CvNhip(m, d1, x); if (s == null) { bao.Add("đầu phun " + k.O(x.X, x.Y) + " không có nhịp ống trên mặt bằng: tự đặt đồng hồ áp, van xả khí"); return null; }
-            double b = Math.Min(0.6, s.L / 3); CvMon ap = CvDung(g, k, CV_AP, s, b), xk = CvDung(g, k, CV_XK, s, 2 * b); ra.Add(ap); ra.Add(xk);
-            NutMang cao = m.Nut.Where(n => toi(n) && (n.Loai == LoaiNut.Thuong || n.Loai == LoaiNut.DauPhun)).OrderByDescending(n => Math.Round(n.Z, 3)).ThenByDescending(n => d1[n.Id]).First();
-            if (cao.Z > x.Z + 0.3) { CvDoan c = CvNhip(m, d1, cao); if (c == null) bao.Add("ống cao nhất ở " + k.O(cao.X, cao.Y) + ": tự đặt van xả khí (" + BtCanCu("cv_xa") + ")"); else ra.Add(CvDung(g, k, CV_XK, c, Math.Min(0.3, c.L / 3))); }
+            CvCuoi(g, k, m, d1, x, 0, ra, bao); xc = CvOngXa(g, k, m, d1, duong, van); if (xc == null) bao.Add("không có ống chính nào sau cụm van để rẽ ống xả: tự vẽ ống xả ở chỗ xa và thấp nhất (" + BtCanCu("cv_xa_can") + ")");
             if (dq.Noc.Count == 0) bao.Add("chưa khai đường nóc mái nên máy coi ống cùng một cao độ: van xả khí phải ở điểm cao nhất (" + BtCanCu("cv_xa") + "), soát lại");
             return new Dictionary<string, object> { { "p", k.Ra(x.X, x.Y) }, { "m", Math.Round(d1[x.Id], 1) } };
+        }
+
+        /// Đồng hồ áp rồi van xả khí trên nhịp ống dẫn tới đầu phun x. Nút cùng tầng cao hơn nó quá 0,3 m thì thêm van xả khí ở nút cao nhất.
+        static void CvCuoi(GoiSpec g, HnMb k, MangOng m, double[] d1, NutMang x, int tang, List<CvMon> ra, List<string> bao)
+        {
+            CvDoan s = CvNhip(m, d1, x); if (s == null) { bao.Add("đầu phun " + k.O(x.X, x.Y) + " không có nhịp ống trên mặt bằng: tự đặt đồng hồ áp, van xả khí"); return; }
+            double b = Math.Min(0.6, s.L / 3); CvMon ap = CvDung(g, k, CV_AP, s, b), xk = CvDung(g, k, CV_XK, s, 2 * b); ra.Add(ap); ra.Add(xk);
+            NutMang cao = m.Nut.Where(n => d1[n.Id] < 1e6 && n.Tang == tang && (n.Loai == LoaiNut.Thuong || n.Loai == LoaiNut.DauPhun)).OrderByDescending(n => Math.Round(n.Z, 3)).ThenByDescending(n => d1[n.Id]).First();
+            if (cao.Z > x.Z + 0.3) { CvDoan c = CvNhip(m, d1, cao); if (c == null) bao.Add("ống cao nhất ở " + k.O(cao.X, cao.Y) + ": tự đặt van xả khí (" + BtCanCu("cv_xa") + ")"); else ra.Add(CvDung(g, k, CV_XK, c, Math.Min(0.3, c.L / 3))); }
+        }
+
+        /// Ống xả rẽ từ chỗ ống chính xa cụm van nhất (TCVN 7336:2021 5.5.6, 5.5.7), ra phía ít đè thứ khác, trên đó một van chặn. Chỗ rẽ cũ của chính nó không tính là nút. null = không có ống chính.
+        static CvDoan CvOngXa(GoiSpec g, HnMb k, MangOng m, double[] d1, List<CvDuong> duong, List<CvMon> van)
+        {
+            int dn = (int)BtSo("cv_xa_can"), to = duong.Min(d => d.Di[0].O.Dn); double khe = BtSo("cv_khe"); List<HnOng> ong = k.Ong.FindAll(q => q.Dn >= to && !duong.Exists(d => d.Di.Exists(s => s.O == q))); if (ong.Count == 0) return null;
+            Func<double[], double> xa = p => m.Nut.Where(n => d1[n.Id] < 1e6 && Math.Abs(n.X - p[0]) < 0.1 && Math.Abs(n.Y - p[1]) < 0.1).Select(n => d1[n.Id]).DefaultIfEmpty(-1).Min();
+            double[] tot = ong.SelectMany(q => k.Ong.Where(y => y != q).Select(y => HnGap(new double[] { q.X1, q.Y1 }, new double[] { q.X2, q.Y2 }, y)).Where(z => !double.IsNaN(z)).Concat(new double[] { 0, q.L }).Select(z => new double[] { q.X1 + (q.X2 - q.X1) * z / q.L, q.Y1 + (q.Y2 - q.Y1) * z / q.L })).OrderByDescending(p => Math.Round(xa(p), 2)).First();
+            CvMon v = CvMonOng(g, CV_CHAN); v.Lat = true; double dai = v.Lui + v.Toi + 2 * khe + 0.3, it = double.MaxValue; CvDoan ra = null; double[] giua = { ong.Average(q => (q.X1 + q.X2) / 2), ong.Average(q => (q.Y1 + q.Y2) / 2) };
+            foreach (HnOng q in ong.Where(q => CvCham(q, tot)))
+                foreach (double doi in new double[] { 0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 3, -3 })
+                    foreach (int phia in new int[] { 1, -1 })
+                    {
+                        double ux = (q.X2 - q.X1) / q.L, uy = (q.Y2 - q.Y1) / q.L, s = (tot[0] - q.X1) * ux + (tot[1] - q.Y1) * uy + doi; if (s < 0 || s > q.L) continue;
+                        double[] a = { q.X1 + ux * s, q.Y1 + uy * s }, b = { a[0] - uy * phia * dai, a[1] + ux * phia * dai }, c = { a[0] - uy * phia * 0.06, a[1] + ux * phia * 0.06 };
+                        BtKhoi o = HnKhoi(new HnOng { X1 = c[0], Y1 = c[1], X2 = b[0], Y2 = b[1] }); o.B = 0.3; // ống, van, dấu ngắt
+                        double de = 0.3 * Math.Abs(doi) + 50 * k.Ong.Count(y => y != q && !double.IsNaN(HnGap(c, b, y))) + 3 * k.Chu.Concat(k.Tb.Select(y => y.K)).Concat(k.Cot).Count(y => BtCham(o, y, 0)) + (TinhDoRoi.Cach(b, giua) < TinhDoRoi.Cach(a, giua) ? 1 : 0);
+                        if (de < it - 1e-9) { it = de; ra = new CvDoan { A = a, B = b, O = new HnOng { X1 = a[0], Y1 = a[1], X2 = b[0], Y2 = b[1], Dn = dn, Net = "xa" } }; }
+                    }
+            if (ra == null) return null;
+            CvDat(k, v, ra, khe + v.Lui); van.Add(v); k.Ong.Add(ra.O); return ra;
         }
 
         /// Nhịp ống từ nút n ngược về nguồn, A ở n; bỏ các khúc ngắn hơn 0,3 m (ống nhánh xuống đầu phun). null = không có.

@@ -110,7 +110,7 @@ namespace TKPCCC
                     }
                     t.Cells[r, c + 1].TextString = " " + (v != null ? v.ten : ma[i]).ToUpper(CultureInfo.GetCultureInfo("vi-VN"));
                 }
-                rong = Enumerable.Range(0, nCot).Select(c => c % 2 == 0 ? 6.0 : 26.0).ToArray();
+                rong = Enumerable.Range(0, nCot).Select(c => c % 2 == 0 ? 6.0 : Math.Max(26, 0.9 * ma.Skip(c / 2 * n).Take(n).Max(x => (TimMa(dm, x) == null ? x : TimMa(dm, x).ten).Length + 1))).ToArray(); // tên dài không xuống dòng
             }
             else
             {
@@ -345,7 +345,23 @@ namespace TKPCCC
                 if (ma.Count == 0) throw new System.Exception("bang ky_hieu: vùng không có thiết bị, tuyến PCCC nào");
             }
             Table t = DungBang(g.Db, g.Tr, kyHieu, ma, g.Dm, P(g, Lay(o, "p"), "p"), h, DamBaoLayer(g.Db, g.Tr, LAYER_BANG, 3));
-            Them(g, t);
+            Them(g, t); BangTranh(g, t, h, kyHieu ? "BẢNG KÝ HIỆU" : "");
+        }
+
+        /// Bảng vừa chèn đè bảng, chữ, khối khác thì dời sang phải tới chỗ trống, ghi vào kết quả. ten: tên bảng ghi trên mép trên, trống = bảng đã có dòng tên.
+        static void BangTranh(GoiSpec g, Table t, double h, string ten)
+        {
+            t.GenerateLayout(); Extents3d x = t.GeometricExtents; double x0 = x.MinPoint.X, tren = ten == "" ? 0 : 3 * h; List<Extents3d> can = new List<Extents3d>();
+            foreach (ObjectId id in g.Ms) { Entity e = g.Tr.GetObject(id, OpenMode.ForRead) as Entity; if (e == t || !(e is MText || e is DBText || e is BlockReference)) continue; Extents3d? y = e is MText ? GomKl.KL_HopChu(e) : HopBao(e); if (y.HasValue) can.Add(y.Value); }
+            double xa = 0, rong = x.MaxPoint.X - x0;
+            for (int lan = 0; lan < 200; lan++)
+            {
+                // khối trùm cả bảng là khung tên, nền bản vẽ
+                List<Extents3d> de = can.FindAll(y => y.MinPoint.X < x0 + xa + rong && y.MaxPoint.X > x0 + xa && y.MinPoint.Y < x.MaxPoint.Y + tren && y.MaxPoint.Y > x.MinPoint.Y && !(y.MinPoint.X <= x0 && y.MaxPoint.X >= x0 + rong && y.MinPoint.Y <= x.MinPoint.Y && y.MaxPoint.Y >= x.MaxPoint.Y));
+                if (de.Count == 0) break; xa = de.Max(y => y.MaxPoint.X) + 4 * h - x0;
+            }
+            if (xa > 0) { t.TransformBy(Matrix3d.Displacement(new Vector3d(xa, 0, 0))); MoHop(g, t.GeometricExtents); g.KqDoc.Add(new Dictionary<string, object> { { "op", "bang" }, { "doi_cho", new double[] { Math.Round(t.Position.X - g.Gx, 3), Math.Round(t.Position.Y - g.Gy, 3) } }, { "canh_bao", new List<string> { "chỗ đặt bảng đã có bảng, chữ khác: máy dời bảng sang phải" } } }); }
+            if (ten != "") Them(g, TaoChu(g, new Point3d(x0 + xa + rong / 2, x.MaxPoint.Y + 1.5 * h, 0), ten, 1.4 * h, 0, true, t.LayerId));
         }
     }
 }

@@ -126,7 +126,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static readonly Regex RE_TRUC = new Regex(@"\b(?:TRUC\s+(?:DUNG|CAP|(?<chinh>CHINH))|ONG\s+DUNG)\b(?:(?!\b(?:XA|SINH\s+HOAT|ONG\s+NHANH|ONG\s+NGANG|VAN|HONG(?=\s*(?:DN|D|Ø|Φ|PHI)\s*\d))\b)[^0-9<>≤≥]){0,45}?\b(?<dn>DN|D|Ø|Φ|PHI)\s*(\d{2,3})(?![0-9])"),
             RE_TRUC_BO = new Regex(@"\bTHOAT\b|\bDUOI\s+TRAN\b|\bKET\s+NOI\s+(?:VOI\s+)?DAU\s+PHUN\b"),
             RE_TIEP = new Regex(@"\b(?:HONG|TRU|HOP)\b.{0,20}\b(?:TIEP|LAY)\s+NUOC\b"), RE_BOM = new Regex(@"\b(?:PHONG|TRAM|CUM|NHA)\s+BOM\b"),
-            RE_NUOC_BO = new Regex(@"\b(?:CHI\s+TIET|MAT\s+BANG|MAT\s+CAT|SO\s+DO|NGUYEN\s+L|GHI\s+CHU|DIEU\s+KHIEN|DIEU\s+CHINH|TIN\s+HIEU|DEN\s+CHI)"), RE_CO_NUOC = new Regex(@"\b(?:TIEP|LAY)\s+NUOC\b");
+            RE_NUOC_BO = new Regex(@"\b(?:CHI\s+TIET|MAT\s+BANG|MAT\s+CAT|SO\s+DO|NGUYEN\s+L|GHI\s+CHU|DIEU\s+KHIEN|DIEU\s+CHINH|TIN\s+HIEU|DEN\s+CHI)"), RE_CO_NUOC = new Regex(@"\b(?:TIEP|LAY)\s+NUOC\b"), RE_XA = new Regex(@"\bXA\b.{0,15}\bHO\s+GA\b");
 
         /// "Trục cấp DN100 …", "2 Trục đứng DN100 cấp nước …", "TRỤC ĐỨNG DN125" ⇒ DN của ống đứng; 0 = không phải câu ấy (trục thoát, ống thả xuống đầu phun dưới trần).
         public static int DnTruc(string chu)
@@ -138,12 +138,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
         /// Câu DnTruc nói "trục chính" mà không có chữ ĐỨNG: người vẽ dùng cho cả ống chính nằm ngang.
         public static bool LaTrucChinh(string chu) { string s = HoaVni(chu); return DnTruc(chu) > 0 && RE_TRUC.Match(s).Groups["chinh"].Success && !Regex.IsMatch(s, @"\bDUNG\b"); }
 
-        /// "bom" = câu chỉ chỗ nước từ bơm vào mạng; "tiep_nuoc" = họng tiếp / lấy nước của xe chữa cháy; "" = khác (tên bản vẽ chi tiết, ghi chú, đường điều khiển).
+        /// "bom" = câu chỉ chỗ nước từ bơm vào mạng; "tiep_nuoc" = họng tiếp / lấy nước của xe chữa cháy; "xa" = ống xả của mạng về hố ga; "" = khác (tên bản vẽ chi tiết, ghi chú, đường điều khiển).
         public static string LoaiNuoc(string chu)
         {
             string s = HoaVni((chu ?? "").Trim().Replace('\n', ' ').Replace('\r', ' '));
             if ((chu ?? "").Trim().Length > 80 || RE_NUOC_BO.IsMatch(s)) return "";
-            return RE_TIEP.IsMatch(s) ? "tiep_nuoc" : RE_BOM.IsMatch(s) && !RE_CO_NUOC.IsMatch(s) ? "bom" : "";
+            return RE_TIEP.IsMatch(s) ? "tiep_nuoc" : RE_BOM.IsMatch(s) && !RE_CO_NUOC.IsMatch(s) ? "bom" : RE_XA.IsMatch(s) ? "xa" : "";
         }
 
         /// Khoảng cách từ đuôi mũi chỉ tới chữ. Chữ viết TRÊN đoạn gác nên đo từ điểm cao hơn đuôi nửa chiều cao chữ: hai câu chồng nhau, đuôi nằm giữa ⇒ câu trên.

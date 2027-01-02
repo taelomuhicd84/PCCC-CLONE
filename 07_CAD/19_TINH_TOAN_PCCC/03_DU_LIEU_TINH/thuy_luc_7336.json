@@ -2153,6 +2153,12 @@
    "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:213",
    "nguyen_van": "**H.2.6** Áp suất thủy tĩnh trong hệ thống nước sinh hoạt – chữa cháy đo tại các thiết bị vệ sinh – kỹ thuật đặt ở mức nước thấp nhất không được vượt quá **0,45 MPa**. Khi tính toán, nếu áp suất trong hệ thống chữa cháy vượt quá 0,45 MPa thì phải lắp đặt mạng hệ thống chữa cháy riêng. Áp suất thủy tĩnh của hệ thống chữa cháy riêng biệt đo tại họng nước chữa cháy đặt ở mức nước thấp nhất không được vượt quá **0,6 MPa**. Khi áp suất giữa van và đầu nối của họng nước chữa cháy lớn hơn 0,45 MPa thì phải có giải pháp giảm áp lực dư."
   },
+  "dn_xa_min": {
+   "gia_tri": 50.0,
+   "don_vi": "DN",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:420",
+   "nguyen_van": "**5.5.6** Đường ống cụt và mạng vòng của hệ thống chữa cháy tự động phải được trang bị thiết bị xả hoặc thiết bị khóa có đường kính danh định không nhỏ hơn 50 mm; nếu đường kính của các đường ống này nhỏ hơn 50 mm, thì đường kính của thiết bị xả hoặc thiết bị khóa phải tương ứng với đường kính danh định của đường ống."
+  },
   "dn_hong_chung_min": {
    "gia_tri": 65.0,
    "don_vi": "DN",

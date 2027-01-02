@@ -685,6 +685,7 @@ namespace TKPCCC
             }
             foreach (PhongMp p in n.Mb.Phong) for (int i = 0; i < p.Bien.Count; i++)
                 { double[] a = p.Bien[i], b = p.Bien[(i + 1) % p.Bien.Count]; if (Math.Min(Math.Abs(a[0] - b[0]), Math.Abs(a[1] - b[1])) < 0.1) cho.Tuong.Add(new double[] { Math.Min(a[0], b[0]), Math.Min(a[1], b[1]), Math.Max(a[0], b[0]), Math.Max(a[1], b[1]) }); }
+            foreach (BtKhoi q in HnCot(g, h, m, 0, 0)) { Point2d a = OsCucBo(n, new Point3d((q.X - q.A) / m, (q.Y - q.B) / m, 0)), b = OsCucBo(n, new Point3d((q.X + q.A) / m, (q.Y + q.B) / m, 0)); cho.Tuong.Add(new double[] { Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Max(a.X, b.X), Math.Max(a.Y, b.Y) }); }
             List<Point2d> cham = new List<Point2d>();
             List<Point2d[]> moi = kq.Canh.Select(c => new Point2d[] { c.A, c.B }).Concat(nh.Select(d => new Point2d[] { d.A, d.B })).Concat(kq.Nguon.SelectMany(q => Enumerable.Range(0, q.Count - 1).Select(i => new Point2d[] { q[i], q[i + 1] }))).ToList();
             foreach (Entity t in conLai)

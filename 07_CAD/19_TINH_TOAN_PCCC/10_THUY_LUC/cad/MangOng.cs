@@ -95,6 +95,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public int SoThanhPhanRoi;                           // thành phần không nối nguồn
         public List<double[]> VanBaoDong = new List<double[]>(); // {x, y, tang}: SPR_VAN_BD trên mặt bằng, chỉ để vẽ cụm van ở sơ đồ không gian
         public List<int> TiepNuoc = new List<int>();         // nút đầu ống của họng tiếp nước xe chữa cháy (theo chữ trên bản vẽ)
+        public List<int> Xa = new List<int>();               // nút đầu ống xả về hố ga (theo chữ trên bản vẽ)
         public Dictionary<string, List<string>> KyHieuDung = new Dictionary<string, List<string>>(); // "dung:<tên trục>" ⇒ handle các ký hiệu của trục (PhienThuyLuc.SuaDn)
     }
 
