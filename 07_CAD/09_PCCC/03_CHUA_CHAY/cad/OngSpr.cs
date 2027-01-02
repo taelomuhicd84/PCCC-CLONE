@@ -693,7 +693,7 @@ namespace TKPCCC
         {
             GoiSpec g = n.G; double m = n.Mb.M; Point3d tam = new Point3d((h[0] + h[2]) / 2, (h[1] + h[3]) / 2, 0);
             Func<Point2d, Point3d> wcs = p => { double[] w = n.Bt.Wcs(p.X, p.Y); return new Point3d(w[0], w[1], 0); };
-            HashSet<ObjectId> cu = OsCu(n, h); List<Entity> conLai = new List<Entity>(); OsCho cho = new OsCho(); HashSet<string> lopOng = new HashSet<string>(g.Dm.vat_tu.Where(LaOngNuoc).Select(v => CaiDat.TenLop(v.ma)), StringComparer.OrdinalIgnoreCase);
+            bool theoOng = false; HashSet<ObjectId> cu = OsCu(n, h); List<Entity> conLai = new List<Entity>(); OsCho cho = new OsCho(); HashSet<string> lopOng = new HashSet<string>(g.Dm.vat_tu.Where(LaOngNuoc).Select(v => CaiDat.TenLop(v.ma)), StringComparer.OrdinalIgnoreCase);
             foreach (ObjectId id in g.Ms)
             {
                 Entity t = g.Tr.GetObject(id, OpenMode.ForRead) as Entity; if (t == null || cu.Contains(id)) continue;
@@ -702,6 +702,7 @@ namespace TKPCCC
                 Extents3d? b = t is MText ? GomKl.KL_HopChu(t) : HopBao(t); Dimension kt = t as Dimension;
                 if (!b.HasValue && kt != null) { t.UpgradeOpen(); kt.RecomputeDimensionBlock(true); b = HopBao(t); } // kích thước vừa vẽ trong cùng gói chưa có hình
                 if (!b.HasValue || b.Value.MaxPoint.X < h[0] || b.Value.MinPoint.X > h[2] || b.Value.MaxPoint.Y < h[1] || b.Value.MinPoint.Y > h[3]) continue;
+                theoOng |= TT_DocXData(t).Keys.Any(q => q == HN_DAU || q == CV_DAU);
                 if (ong) { conLai.Add(t); continue; }
                 Point2d p0 = OsCucBo(n, b.Value.MinPoint), p1 = OsCucBo(n, b.Value.MaxPoint);
                 if (kt != null) { Point2d c = OsCucBo(n, kt.TextPosition); p0 = new Point2d(c.X - 0.3, c.Y - 0.3); p1 = new Point2d(c.X + 0.3, c.Y + 0.3); }
@@ -726,6 +727,7 @@ namespace TKPCCC
                 for (int i = 0; i + 1 < d.Count; i++) { Point2d[] s = moi.Find(x => OsVuong(x[0], x[1], d[i], d[i + 1])); if (s != null) cham.Add(d[i]); }
             }
             if (cham.Count > 0) n.Bao.Add("ống có sẵn trên bản vẽ cắt hoặc đè ống mới, máy không xoá: " + n.Ke(cham));
+            if (theoOng) n.Bao.Add("đã có tủ họng, cụm van vẽ theo mạng ống cũ: gọi lại hong_nuoc rồi cum_van");
             TT_XoaMoKhoa(g.Tr, cu.ToList()); g.Xoa += cu.Count; DangKyAppDam(g.Db, g.Tr, OS_DAU);
 
             Action<Entity> dauXd = t => { using (ResultBuffer rb = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, OS_DAU), new TypedValue((int)DxfCode.ExtendedDataWorldXCoordinate, tam), new TypedValue((int)DxfCode.ExtendedDataAsciiString, t.Handle.ToString()))) t.XData = rb; };

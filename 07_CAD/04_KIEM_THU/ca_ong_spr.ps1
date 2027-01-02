@@ -61,7 +61,7 @@ OsGhi 'os1' (@((OsVung 0 1 @(0, 0, 36000, 30000)), (OsDat 0 1 'SPR_DAU_UP' $osLu
   (OsPhong 1600000 1) + @(OsTuyen 1600000 1 $osHP @(, (-3000, 7300)) (',"truc":' + (OsP 1600000 1 @((500, 6600), (24000, 6600), (24000, 8000), (500, 8000), (500, 6600))) + ',"qua":' + (OsP 1600000 1 @(, (4000, 3000))))) +
   @('{"op":"anh","hop":[-4000,-1000,37000,31000],"rong":2000}', '{"op":"anh","hop":[797000,-1000,826000,16000],"rong":2000}'))
 OsGhi 'os2' @('{"op":"so_do_chua_chay","cao_ong":6.8,"khung":[[-3000,-1000],[37000,31000]],"tai":[0,-300000]}', '{"op":"so_do_chua_chay","cao_ong":3,"khung":[[797000,-1000],[826000,16000]],"tai":[0,-600000]}')
-OsGhi 'os3' @('{"op":"ong","ma":"ONG_DN50","p":[[12000,2000],[12000,10000]]}', (OsTuyen 0 1 $osHX $osNX ',"cao_ong":6.8'))
+OsGhi 'os3' @('{"op":"ong","ma":"ONG_DN50","p":[[12000,2000],[12000,10000]]}', '{"op":"cum_van","hop":[-3000,-1000,37000,31000],"nguon":[[-2000,12000],[-2000,18000]]}', (OsTuyen 0 1 $osHX $osNX ',"cao_ong":6.8'))
 $osSai = @((OsTuyen 800000 1 $osHP @() ''), (OsTuyen 800000 1 $osHP @((-1000, 7300), (-1000, 7900), (-1000, 6700)) ''), (OsTuyen 800000 1 @(50000, 0, 60000, 9000) $osNP ''), (OsTuyen 800000 1 $osHP $osNP ',"dn":"BC_KHOI"'),
   (OsTuyen 800000 1 $osHP $osNP ',"truc":[[[800500,6600],[824000,6600]],[[800500,8000],[824000,8000]]]'), (OsTuyen 800000 1 $osHP $osNP ',"qua":[[790000,0]]'), (OsTuyen 800000 1 $osHP $osNP ',"qua":[[804000,3000],[804000,2000]]'), (OsTuyen 1800000 1 @(-5000, -5000, 20000, 20000) $osNP ''))
 OsGhi 'os4' (@(OsDat 1800000 1 'SPR_DAU_UP' @(foreach ($i in 0..3) { foreach ($j in 0..3) { , @((3000 * $i - 1200 * $j), (1200 * $i + 3000 * $j)) } })))
@@ -110,6 +110,7 @@ Kiem ($os2.ok -and $osT1.dau_phun -eq 120 -and $osT2.dau_phun -eq 29 -and (OsGan
 $os3 = DocKq 'os3'; $osD3 = @(OsDoc 'osd3'); $osX3 = OsKhung $osD3 0 @(-3000, -1000, 37000, 31000); $osX4 = OsKhung $osD3 0 @(-3000, -1000, 37000, 31000) 100000
 Kiem ($os3.ok -and $os3.tuyen[0].thay -gt 0 -and (OsOng $osX3).Count -eq $osXo.Count + 1 -and @(OsOng $osX3 'PCCC_ONG_DN50').Count -eq 1 -and (OsOng $osX4).Count -eq $osXo.Count -and @($osX4).Count -eq @($osX).Count -and @($osX3 | Where-Object loai -eq 'MTEXT').Count -le @($osX | Where-Object loai -eq 'MTEXT').Count + 2) 'goi lai: thay tron mang cu, giu ong ve tay va tang chep sang cho khac'
 Kiem ("$($os3.tuyen[0].canh_bao)" -match '\u1ed1ng c\u00f3 s\u1eb5n') 'ong ve tay cat ong moi: co canh bao'
+Kiem ("$($os3.tuyen[0].canh_bao)" -match 'hong_nuoc.*cum_van' -and "$($osK[0].canh_bao)" -notmatch 'cum_van') 'goi lai khi da co cum van: nhac goi lai hong_nuoc, cum_van; chua co van thi khong nhac'
 # --- sai dau vao ---
 $os5 = DocKq 'os5'; $osTruoc = (OsDoc 'osd4' | ForEach-Object dong | Sort-Object) -join "`n"; $osSau = (OsDoc 'osd5' | ForEach-Object dong | Sort-Object) -join "`n"
 Kiem ($os5.loi.Count -eq 8 -and $os5.ve -eq 0 -and $os5.xoa -eq 0 -and $osTruoc -eq $osSau -and $os5.loi[0].ly_do -match 'nguon' -and $os5.loi[2].ly_do -match 'SPR_DAU' -and $os5.loi[3].ly_do -match 'dn' -and $os5.loi[4].ly_do -match 'truc' -and $os5.loi[5].ly_do -match 'qua' -and $os5.loi[6].ly_do -match 'qua' -and $os5.loi[7].ly_do -match 'xi\u00ean') "dau vao sai: 8 loi, mang cu con nguyen ($(($os5.loi | ForEach-Object ly_do) -join '; '))"

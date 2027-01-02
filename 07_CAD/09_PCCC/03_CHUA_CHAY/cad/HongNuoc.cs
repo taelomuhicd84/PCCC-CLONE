@@ -280,7 +280,7 @@ namespace TKPCCC
                         double[] a = p[i], b = p[i + 1]; double l = TinhDoRoi.Cach(a, b); dm += l;
                         sc += k.Ong.Count(q => { double z = HnGap(a, b, q); return !double.IsNaN(z) && !(i == p.Count - 2 && z >= l - HN_CHAM - 1e-6); });
                         if (vach != null) dm += 1.5 * vach.Cat(a[0], a[1], b[0], b[1], LoaiVach.Tuong).Count;
-                        BtKhoi q1 = HnKhoi(new HnOng { X1 = a[0], Y1 = a[1], X2 = b[0], Y2 = b[1] }); dm += k.Tb.Count(x => !BtCham(h, x.K, -0.05) && BtCham(q1, x.K, 0)) + de(q1) + 5 * k.Cot.Count(x => BtCham(q1, x, 0.02)); // ống đi sát mặt cột, không xuyên cột
+                        BtKhoi q1 = HnKhoi(new HnOng { X1 = a[0], Y1 = a[1], X2 = b[0], Y2 = b[1] }); dm += k.Tb.Count(x => !BtCham(h, x.K, -0.05) && BtCham(q1, x.K, 0)) + 2 * k.Chu.Count(x => BtCham(q1, x, 0)) + de(q1) + 5 * k.Cot.Count(x => BtCham(q1, x, 0.02)); // ống đi sát mặt cột, không xuyên cột
                     }
                     if (dm + 50 * sc < diem - 1e-6) { diem = dm + 50 * sc; tot = p; cat = sc; }
                 }

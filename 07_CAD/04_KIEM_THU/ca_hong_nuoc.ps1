@@ -53,7 +53,7 @@ HnGhi 'hn_nen' (@(HnGian 0 50000 40000 'XUONG') + @((HnCua 1 0 25000 0 1600 2500
   @(HnGian 400000 22000 16000 'XUONG VACH') + @((HnTuong 1 400000 @((11000, 0), (11000, 14000))), (HnCua 1 400000 5000 0 1200 5000 -2000)) +
   @(HnGoc 450000 21600 4000) + @(HnGoc 500000 19600 4900) + @(HnNhaA 1 600000) + @(HnNhaA 1 700000) +
   @(HnGian 800000 4000 2000 'HANH LANG') + @(HnCua 1 800000 0 1000 1000 -2000 1000) +
-  @(HnGian 850000 20000 12000 'XUONG NHO') + @((HnCua 1 850000 0 6000 1000 -2000 6000), (HnDat 'HVT_TU' 860000 228 0), (HnOng 100 850000 $hnVong), (HnOng 25 850000 @((8500, 3000), (8500, 1500), (11000, 1500)))))
+  @(HnGian 850000 20000 12000 'XUONG NHO') + @((HnCua 1 850000 0 6000 1000 -2000 6000), (HnDat 'HVT_TU' 860000 228 0), (HnOng 100 850000 $hnVong), (HnOng 25 850000 @((8500, 3000), (8500, 1500), (11000, 1500))), '{"op":"chu","l":"PCCC_NHAN","t":"DN25","p":[861500,1800],"cao":250,"can":"giua"}'))
 HnGhi 'hn_nut' @("{`"op`":`"chuong_nut_den`",`"hop`":[$($hnH.A1 -join ',')],`"loi_ra`":$($hnRa.A1)}", "{`"op`":`"chuong_nut_den`",`"hop`":[$($hnH.A2 -join ',')],`"loi_ra`":$($hnRa.A2)}")
 HnGhi 'hn_b1' @((HnOp 1 $hnH.X ''), '{"op":"dem"}'); HnGhi 'hn_thieu' @((HnOp 1 $hnH.X ",`"loi_ra`":$($hnRa.X)"), (HnOp 1 $hnH.X ",`"loi_ra`":$($hnRa.X),`"so_tia`":1,`"cuon`":3"))
 $hnVe = @($hnTt | ForEach-Object { HnOp 1 $hnH[$_] ",`"loi_ra`":$($hnRa[$_])$($hnThem[$_])" })
@@ -98,7 +98,7 @@ $nut = @((DocKq 'hn_nut').doc[1].dat | Where-Object { $_.ma -eq 'BC_NUTAN' }); $
 Kiem ((HnBao $hnD.A2 'xuy.n ph.ng').Count -le 1 -and (HnBao $hnD.A2 '^HVT_TU .*..').Count -eq 0) "hong_nuoc: khong moi phong mot dong canh bao di xuyen, tu khong de gi ($($hnD.A2.canh_bao.Count) canh bao)"
 $tu = HnTu 'P'; $d = if ($tu.Count -eq 2) { HnXa $tu[0] $tu[1] } else { 0 }; Kiem ($tu.Count -eq 2 -and $d -ge 509 -and $d -lt 700 -and (HnBao $hnD.P 'hai .ng ..ng').Count -eq 1) "hong_nuoc hanh lang 4 m, 2 tia: hai tu canh nhau khong de nhau, nhac hai ong dung ($($tu.Count) tu, cach $([int]$d))"
 $o = @($hnD.N.ong); $vg = if ($o.Count) { $q = $o[0].noi; ([Math]::Abs($q[1] - 3000) -lt 1 -and $q[0] -ge 853000 -and $q[0] -le 867000) } else { $false }
-Kiem ($o.Count -eq $hnD.N.dat.Count -and $vg -and $o[0].dn -eq 50 -and ($o[0].noi[0] -lt 858450 -or $o[0].noi[0] -gt 861050) -and (HnBao $hnD.N 'c.t ngang').Count -eq 0) "hong_nuoc: nhanh DN50 noi vong DN100, ne nhanh DN25 chan truoc tu ($($o.Count) nhanh, noi $($o[0].noi -join ','))"
+Kiem ($o.Count -eq $hnD.N.dat.Count -and $vg -and $o[0].dn -eq 50 -and ($o[0].noi[0] -lt 858450 -or $o[0].noi[0] -gt 861050) -and [Math]::Abs($o[0].noi[0] - 861500) -gt 400 -and (HnBao $hnD.N 'c.t ngang').Count -eq 0) "hong_nuoc: nhanh DN50 noi vong DN100, ne nhanh DN25 chan truoc tu, ne chu ($($o.Count) nhanh, noi $($o[0].noi -join ','))"
 $o = (DocKq 'hn_cot').doc[0].ong; Kiem (@($o).Count -ge 1 -and $o[0].noi[1] -eq 3000 -and [Math]::Abs($o[0].noi[0] - 1210000) -gt 270 -and [Math]::Abs($o[0].noi[0] - 1210000) -lt 1100) "hong_nuoc: cot chan giua tu va ong thi nhanh di canh cot (noi $($o[0].noi -join ','); $((DocKq 'hn_cot').loi.ly_do))"
 Kiem ((HnBao $hnD.X 'DN65').Count -eq 1 -and $hnD.X.ong.Count -eq 0) "hong_nuoc: chua co ong du co thi khong ve nhanh, nhac goi lai"
 $tong = $hnD.A1.duong_voi | ForEach-Object { [Math]::Abs(($_.doan | Measure-Object -Sum).Sum - $_.tong) }; Kiem (@($hnD.A1.duong_voi).Count -eq 2 -and @($tong | Where-Object { $_ -gt 0.01 }).Count -eq 0 -and @($hnD.A1.duong_voi | Where-Object { $_.tong -gt 24.4 }).Count -eq 0) "hong_nuoc voi: moi tu mot duong trai voi, tong bang tong cac doan, khong qua tam"

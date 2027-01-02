@@ -184,7 +184,7 @@ namespace TKPCCC
             foreach (double g in x.Lat ? new double[] { h, h + Math.PI } : new double[] { h })
             {
                 double a = g + x.Phi, c = Math.Cos(a), n = Math.Sin(a), px = q[0] - c * x.Ax + n * x.Ay, py = q[1] - n * x.Ax - c * x.Ay, mx = (x.Co.X0 + x.Co.X1) / 2, my = (x.Co.Y0 + x.Co.Y1) / 2;
-                BtKhoi b = new BtKhoi { X = px + c * mx - n * my, Y = py + n * mx + c * my, Ux = c, Uy = n, A = x.Co.A, B = x.Co.B }; int de = can.Count(y => BtCham(b, y, 0)); if (de >= tot) continue;
+                BtKhoi b = new BtKhoi { X = px + c * mx - n * my, Y = py + n * mx + c * my, Ux = c, Uy = n, A = x.Co.A, B = x.Co.B }; int de = can.Concat(k.Chu).Count(y => BtCham(b, y, 0)); if (de >= tot) continue; // đè chữ nặng gấp đôi chạm ống
                 tot = de; x.X = px; x.Y = py; x.Goc = Math.Atan2(n, c); x.K = b;
             }
             return tot;

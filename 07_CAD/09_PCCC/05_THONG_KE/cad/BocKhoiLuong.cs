@@ -193,6 +193,7 @@ namespace TKPCCC
             public List<string> TenKhu = new List<string>();
             public HashSet<string> ViTri = new HashSet<string>();
             public int Trung, NgoaiDanhMuc, QuaSau;
+            public HashSet<string> ChuThich = new HashSet<string>(); // mã chú thích (mũi tên, trục ống đứng) có mặt: chỉ cho bảng ký hiệu
             public int KhongDem; // block người dùng đặt "Không đếm" ở cửa sổ khối lượng
             public int BoHinh; // vòng tròn, spline, mũi chỉ, nét kín trong block trên layer đã gán mã: không phải tuyến
             public int SuyBien; // nét trên layer ống, dây dài 0, trùng điểm: không đo được
@@ -446,7 +447,7 @@ namespace TKPCCC
                 NguonMa nk;
                 string ma = MaKhoi(br, bc, out nk);
                 VatTu ct = ma == null ? null : TimMa(bc.Dm, ma);
-                if (ct != null && ct.chu_thich) return;
+                if (ct != null && ct.chu_thich) { bc.Kq.ChuThich.Add(ct.ma); return; }
                 Point3d p = br.Position.TransformBy(tf);
                 if (ma == null || ma == BoDuLieu.BO_QUA) BaoMon(bc, br, tf, ma, lap, p, bc.NhanMon == null ? null : ChungLoai(br), nk);
                 if (ma == BoDuLieu.BO_QUA) { bc.Kq.KhongDem += lap; return; }

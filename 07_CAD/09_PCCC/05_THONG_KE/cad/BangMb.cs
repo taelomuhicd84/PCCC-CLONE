@@ -48,7 +48,7 @@ namespace TKPCCC
             return ma;
         }
 
-        static List<string> MaTrongVung(Database db, Transaction tr, IEnumerable<ObjectId> ids, FileDanhMuc dm) { return MaDaDem(DemTrongVung(db, tr, ids, dm), dm); }
+        static List<string> MaTrongVung(Database db, Transaction tr, IEnumerable<ObjectId> ids, FileDanhMuc dm) { KetQua kq = DemTrongVung(db, tr, ids, dm); return MaDaDem(kq, dm).Concat(kq.ChuThich.OrderBy(m => m)).ToList(); }
 
         /// Dòng bảng quy định: [tên, R, S, cách tường] (m, dấu phẩy) cho mỗi loại đầu báo có trị số trong khoang_cach_rai.json.
         static List<string[]> DongQuyDinh()
@@ -257,7 +257,7 @@ namespace TKPCCC
         static HashSet<string> HeTrongBanVe(Database db, Transaction tr, FileDanhMuc dm)
         {
             BlockTableRecord ms = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
-            return new HashSet<string>(MaTrongVung(db, tr, ms.Cast<ObjectId>().ToList(), dm).Select(x => TimMa(dm, x)).Where(x => x != null).Select(x => x.he));
+            return new HashSet<string>(MaDaDem(DemTrongVung(db, tr, ms.Cast<ObjectId>().ToList(), dm), dm).Select(x => TimMa(dm, x)).Where(x => x != null).Select(x => x.he));
         }
 
         /// Lõi chung của PCCC_THUYETMINH và thao tác "thuyet_minh": mỗi hệ có văn mẫu một cột chữ từ p sang phải. Trả hệ đã viết (theo thứ tự cột) và chữ của nó.
