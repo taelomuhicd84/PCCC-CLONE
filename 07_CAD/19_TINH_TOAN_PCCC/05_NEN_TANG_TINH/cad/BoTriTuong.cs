@@ -1,4 +1,4 @@
-// Nền chung của thao tác spec chuong_nut_den (09_PCCC/02_BAO_CHAY) và den_exit (17_DO_ROI_SU_CO): tìm cửa, lối ra của tầng, quãng đường đi qua nhiều phòng,
+// Nền chung của thao tác spec chuong_nut_den (09_PCCC/02_BAO_CHAY), hong_nuoc (09_PCCC/03_CHUA_CHAY) và den_exit (17_DO_ROI_SU_CO): tìm cửa, lối ra của tầng, quãng đường đi qua nhiều phòng,
 // gắn ký hiệu sát mặt tường cạnh cửa. Mặt bằng đọc bằng TT_MpQuet, toạ độ mét cục bộ như MatBangMp. Trị số ở 03_DU_LIEU/bo_tri_chuong_exit.json. C# 5.
 using System;
 using System.Collections;
@@ -50,10 +50,11 @@ namespace TKPCCC
             return ((IList)BtTri(khoa)).Cast<string>().Any(k => Regex.IsMatch(t, @"\b" + k + @"\b"));
         }
 
-        /// Mã block hai thao tác có thể chèn: Spec.cs nạp thư viện trước khi mở transaction vẽ.
+        /// Mã block ba thao tác có thể chèn: Spec.cs nạp thư viện trước khi mở transaction vẽ.
         static IEnumerable<string> BtMa(Dictionary<string, object> o)
         {
             if (Lay(o, "loi_ra") == null) return new string[0];
+            if (LayChu(o, "op", "") == "hong_nuoc") return new string[] { HN_TU };
             return LayChu(o, "op", "") == "den_exit" ? new string[] { EX_CUA, EX_HUONG, EX_SUCO, EX_SODO }
                 : new string[] { LayChu(o, "ma", "BC_NUTAN"), LayChu(o, "ma_chuong", "BC_COI_DEN"), LayChu(o, "ma_chuong_phong", "BC_CHUONG"), LayChu(o, "ma_den", "BC_CHI_THI") };
         }
@@ -618,19 +619,61 @@ namespace TKPCCC
             public Func<double[], double> Tu(double[] s) { Func<double[], double> f = Tho(s); return p => Met(f(p)); }
             public static double Met(double d) { return d == double.MaxValue ? d : d % PHAT; }
 
-            /// Cảnh báo các phòng phải đi xuyên để từ mỗi điểm của can tới được điểm gần nhất trong toi.
-            public void BaoXuyen(List<double[]> toi, IEnumerable<double[]> can)
+            /// Hàm đo tầm với của vòi chữa cháy từ s: vòi trải theo lối đi không quá dai m, phần còn lại là tia nước bay thẳng không quá tia m, không xuyên tường, kính.
+            /// Với tới thì trả quãng đường (không quá dai + tia), không thì số lớn hơn dai + tia.
+            public Func<double[], double> TuVoi(double[] s, double dai, double tia)
             {
-                List<Truong> ds = toi.Select(Loang).ToList();
+                Truong t = Loang(s);
+                return p =>
+                {
+                    int k; double d = Met(Doc(t.D, p, out k)); if (d <= dai || d > dai + tia) return d;
+                    while (k >= 0 && Met(t.D[k]) > dai) k = Truoc(t.D, k);
+                    return k >= 0 && !Chan(X(k), Y(k), p[0], p[1], false) ? d : d + dai + tia;
+                };
+            }
+            /// Ô kề ô k nằm gần nguồn nhất, -1 = đã ở nguồn.
+            int Truoc(double[] d, int k)
+            {
+                int kq = -1; double m = d[k]; Action<int> thu = j => { if (d[j] < m) { m = d[j]; kq = j; } };
+                if ((mo[k] & 1) != 0) thu(k + 1); if ((mo[k] & 2) != 0) thu(k + nx); if ((mo[k - 1] & 1) != 0) thu(k - 1); if ((mo[k - nx] & 2) != 0) thu(k - nx);
+                List<int> sang; if (noi.TryGetValue(k, out sang)) sang.ForEach(thu);
+                return kq;
+            }
+            /// Đường đi từ s tới p kéo căng thành nét gãy, để vẽ; null = không có đường.
+            public List<double[]> Net(double[] s, double[] p)
+            {
+                Truong t = Loang(s); int k; if (Doc(t.D, p, out k) == double.MaxValue) return null;
+                List<double[]> o = new List<double[]> { p }, kq = new List<double[]> { p };
+                for (; k >= 0; k = Truoc(t.D, k)) o.Add(new double[] { X(k), Y(k) });
+                o.Add(s);
+                for (int i = 0, j; i < o.Count - 1; i = j) { for (j = o.Count - 1; j > i + 1 && !Thang(o[i], o[j]); j--) { } kq.Add(o[j]); }
+                kq.Reverse(); return kq;
+            }
+            /// Đi thẳng từ a tới b được: cách tường 0,08 m, không băng qua chỗ ngoài vùng rộng hơn KHE.
+            bool Thang(double[] a, double[] b)
+            {
+                double l = TinhDoRoi.Cach(a, b), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, ngoai = 0; if (l < 1e-6) return true;
+                if (Chan(a[0], a[1], b[0], b[1], false)) return false;
+                if (l > 0.8) foreach (double v in new double[] { -0.08, 0.08 }) if (Chan(a[0] + ux * 0.3 - uy * v, a[1] + uy * 0.3 + ux * v, b[0] - ux * 0.3 - uy * v, b[1] - uy * 0.3 + ux * v, false)) return false;
+                for (double x = 0; x < l; x += 0.1) { ngoai = PhongTai(a[0] + ux * x, a[1] + uy * x) < 0 ? ngoai + 0.1 : 0; if (ngoai > KHE) return false; }
+                return true;
+            }
+
+            /// Cảnh báo các phòng phải đi xuyên để từ mỗi điểm của can tới được điểm gần nhất trong toi. gop: mọi phòng chung một câu.
+            public void BaoXuyen(List<double[]> toi, IEnumerable<double[]> can, bool gop = false)
+            {
+                List<string> chung = new List<string>(); List<Truong> ds = toi.Select(Loang).ToList();
                 foreach (double[] p in can)
                 {
                     double m = double.MaxValue; int c = -1; Truong gan = null; foreach (Truong t in ds) { int k; double v = Doc(t.D, p, out k); if (v < m) { m = v; c = t.Qua[k]; gan = t; } }
                     for (; c >= 0; c = gan.Qua[c])
                     {
                         if (!daBao.Add(phong[c])) continue;
-                        double[] g = BtGiua(mb.Phong[phong[c]]); n.Bao.Add("không thấy đường nào chỉ theo hành lang, sảnh nên đang tính đi xuyên " + mb.Phong[phong[c]].Ten + " " + n.O(g[0], g[1]) + ": phòng đó khoá thì không đi được, soát cửa trên bản vẽ");
+                        double[] g = BtGiua(mb.Phong[phong[c]]); if (gop) { chung.Add(mb.Phong[phong[c]].Ten + " " + n.O(g[0], g[1])); continue; }
+                        n.Bao.Add("không thấy đường nào chỉ theo hành lang, sảnh nên đang tính đi xuyên " + mb.Phong[phong[c]].Ten + " " + n.O(g[0], g[1]) + ": phòng đó khoá thì không đi được, soát cửa trên bản vẽ");
                     }
                 }
+                if (chung.Count > 0) n.Bao.Add("có phòng chỉ tới được bằng cách đi xuyên phòng khác: " + BtGon(chung) + ": phòng đó khoá thì không đi được, soát cửa trên bản vẽ");
             }
 
             /// Phòng ở điểm (x, y), đọc theo ô; -1 = ngoài mọi phòng.
@@ -926,15 +969,18 @@ namespace TKPCCC
 
         /// Thêm thiết bị tới khi mọi điểm của can có đường tới một cái trong co không quá max m, cái mới nối tiếp cái đã có nếu được, không gần cái đã có trong cùng phòng dưới thua m. Không thêm cái nào chỉ phủ được
         /// dưới 2 % số điểm mẫu của phòng: giữa gian quá rộng thì từ tường không với tới. dat: gắn lên tường gần chỗ đó, null = không được. Trả các điểm vẫn chưa đạt.
-        static List<double[]> BtPhu(BtNen n, List<double[]> co, List<double[]> can, double max, double thua, Func<double[], BtDo> dat)
+        /// lan: mỗi điểm cần chừng ấy cái trong tầm. toi: hàm đo từ một thiết bị (bỏ = quãng đường đi). cho: chỗ được thử {x, y, phòng, ...} (bỏ = tường gần các điểm của can).
+        /// nguong: phần điểm mẫu của phòng mà dưới đó thì không thêm (bỏ = 2 %). bao: mỗi phòng phải đi xuyên một câu, false = gộp một câu.
+        static List<double[]> BtPhu(BtNen n, List<double[]> co, List<double[]> can, double max, double thua, Func<double[], BtDo> dat, int lan = 1, Func<double[], Func<double[], double>> toi = null, List<double[]> cho = null, Func<double, double> nguong = null, bool bao = true)
         {
+            toi = toi ?? n.Duong.Tu; nguong = nguong ?? (i => 0.02);
             double tam = max * 0.92; // chừa 8 % vì còn dời dọc tường
             Func<double[], double[], bool> sat = (a, b) => a[2] == b[2] && TinhDoRoi.Cach(a, b) < thua;
             Dictionary<double, int> tong = can.GroupBy(p => p[2]).ToDictionary(x => x.Key, x => x.Count());
-            Func<IEnumerable<double[]>, bool> dang = ds => ds.GroupBy(p => p[2]).Any(x => x.Count() >= 0.02 * tong[x.Key]);
-            List<Func<double[], double>> tu = co.Select(n.Duong.Tu).ToList(); Func<double[], double> gan = p => tu.Select(f => f(p)).DefaultIfEmpty(double.MaxValue).Min();
+            Func<IEnumerable<double[]>, bool> dang = ds => ds.GroupBy(p => p[2]).Any(x => x.Count() >= nguong(x.Key) * tong[x.Key]);
+            List<Func<double[], double>> tu = co.Select(toi).ToList(); Func<double[], double> gan = p => lan == 1 ? tu.Select(f => f(p)).DefaultIfEmpty(double.MaxValue).Min() : tu.Count < lan ? double.MaxValue : tu.Select(f => f(p)).OrderBy(d => d).ElementAt(lan - 1);
             List<double[]> con = can.Where(p => gan(p) > max + 1e-6).ToList(), thu = con.OrderByDescending(gan).ToList();
-            List<double[]> cho = can.Select(p => BtDiemTuong(n, (int)p[2], p[0], p[1])).GroupBy(p => new { X = Math.Round(p[0]), Y = Math.Round(p[1]), I = p[2] }).Select(x => x.First()).ToList();
+            cho = cho ?? can.Select(p => BtDiemTuong(n, (int)p[2], p[0], p[1])).GroupBy(p => new { X = Math.Round(p[0]), Y = Math.Round(p[1]), I = p[2] }).Select(x => x.First()).ToList();
             while (thu.Count > 0)
             {
                 // Loang cả tầng đắt, nên lọc bằng khoảng cách thẳng (không bao giờ dài hơn đường đi) trước
@@ -947,15 +993,15 @@ namespace TKPCCC
                         .OrderByDescending(x => x.Noi).ThenByDescending(x => x.So).ThenBy(x => x.Xa).Take(10).Select(x => x.C).ToList())
                     {
                         d = dat(c); if (d == null) continue;
-                        double[] q = BtDiem(d); Func<double[], double> moi = n.Duong.Tu(q);
+                        double[] q = BtDiem(d); Func<double[], double> moi = toi(q);
                         if (!co.Exists(k => sat(k, q)) && dang(con.Where(x => moi(x) <= max + 1e-6))) { n.Them(d); co.Add(q); tu.Add(moi); break; }
                         d = null;
                     }
                 }
                 if (d == null) { thu.RemoveAll(q => sat(p, q)); continue; }
-                con = con.Where(q => tu[tu.Count - 1](q) > max + 1e-6).ToList(); thu = thu.Where(q => tu[tu.Count - 1](q) > max + 1e-6).OrderByDescending(gan).ToList();
+                con = con.Where(q => gan(q) > max + 1e-6).ToList(); thu = thu.Where(q => gan(q) > max + 1e-6).OrderByDescending(gan).ToList();
             }
-            n.Duong.BaoXuyen(co, can);
+            n.Duong.BaoXuyen(co, can, !bao);
             return con;
         }
 

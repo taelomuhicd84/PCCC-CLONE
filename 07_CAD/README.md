@@ -31,7 +31,7 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 ├─ 09_PCCC/              NHÓM PCCC (mọi hạng mục riêng của PCCC):
 │  ├─ 01_RAI_THIET_BI/    cad/ Rai.cs (rai, PCCC_RAI, lưới rải, dời vào vùng, phủ kín) · KhoangDam.cs (rải theo khoang dầm, m² khoang) · Tia.cs (BC_BEAM) · LoaiTru.cs (PCCC_LOAITRU, ống gió, xem trước)
 │  ├─ 02_BAO_CHAY/        cad/ DayBc.cs (PCCC_DAYBC hệ thường / địa chỉ) · DayTay.cs (PCCC_DAY) · ui/ BangBoTri.cs (trang Báo cháy 4 tab, PCCC_BOTRI) · BangTraCuu.cs (Tra cứu TCVN khoang dầm)
-│  ├─ 03_CHUA_CHAY/       cad/ Tuyen.cs (tuyen, PCCC_TUYEN, ống nhánh tự chọn DN) · OngSpr.cs (tuyen kiểu "spr": cả mạng ống sprinkler) · VungBaoVe.cs (PCCC_VUNGBV)
+│  ├─ 03_CHUA_CHAY/       cad/ Tuyen.cs (tuyen, PCCC_TUYEN, ống nhánh tự chọn DN) · VungBaoVe.cs (PCCC_VUNGBV)
 │  ├─ 04_SO_DO_NGUYEN_LY/ cad/ SoDo.cs (so_do spr / bc)
 │  ├─ 05_THONG_KE/        cad/ BocKhoiLuong.cs (PCCC_GAN, PCCC_BOC, PCCC_BANG) · BangMb.cs (PCCC_KYHIEU, PCCC_QUYDINH, PCCC_THUYETMINH, thao tác bang)
 │  ├─ 06_DAM/             cad/ Dam.cs (PCCC_DAM vẽ dầm b x h, PCCC_GANDAM gán cỡ, XData TKPCCC_DAM, thao tác spec dam; PCCC_RAI đọc qua DamThongSo)
@@ -105,7 +105,6 @@ AI chỉ viết một gói thao tác ngắn (spec JSON), plugin sinh hình. Mộ
 | Thanh biểu tượng trái (màu, emoji mỗi phân hệ), nút tròn biểu tượng, tab viên thuốc, tiêu đề nhóm, khung TRẠNG THÁI | thanh: `05_NEN_TANG/ui/BangChinh.cs` (`NutBen`, mảng `icon`, `mau`); widget: `05_NEN_TANG/ui/GiaoDien.cs` (`NutIcon`, `ThanhTab`, `TieuDeNhom`, `KhungTrangThai`, `MauNhom`) |
 | Ghi m² từng khoang dầm + dấu X khoang dưới ngưỡng (layer PCCC_KHOANG_M2), công tắc `kd_ghi_m2` | `09_PCCC/01_RAI_THIET_BI/cad/KhoangDam.cs` (`GhiKhoang`); công tắc ở tab Khoang dầm `09_PCCC/02_BAO_CHAY/ui/BangBoTri.cs` |
 | Ống nhánh tự chọn DN theo số đầu phun phía sau (`PCCC_TUYEN` TuDong, mức Den05 / Tren05), chữ DN | `09_PCCC/03_CHUA_CHAY/cad/Tuyen.cs` (`TuyenXuongCa` tham số `dem`, `BangDn`, `MaDn`, `ChuDn`); bảng số đầu theo DN ở `03_DU_LIEU/ong_nhanh_dn.json` gốc repo (build.bat chép cạnh DLL); thẻ palette ở `05_NEN_TANG/ui/PhanHe.cs` |
-| Máy tự đi cả mạng ống sprinkler từ đầu phun (`tuyen` kiểu `"spr"`) | `09_PCCC/03_CHUA_CHAY/cad/OngSpr.cs`; luật `01_TRI_THUC_VE/ve/ong-sprinkler.md`; trị số khoá `mang` của `03_DU_LIEU/ong_nhanh_dn.json`; ca thử `04_KIEM_THU/ca_ong_spr.ps1` (`-Chi ong_spr`) |
 | Trang Báo cháy 4 tab (Rải đầu báo · Khoang dầm · Kiểm tra · Đi dây), nội dung khung TRẠNG THÁI, nút Tra cứu TCVN | `09_PCCC/02_BAO_CHAY/ui/BangBoTri.cs` (`TaoKhoangDam`, `CapNhatTrangThai`); đếm vùng `Lenh.DemVung` ở `09_PCCC/02_BAO_CHAY/cad/DayBc.cs`; bảng tra `09_PCCC/02_BAO_CHAY/ui/BangTraCuu.cs` đọc `02_DIEU_KHOAN/07_BAO_CHAY/MOD_dau_bao_khoi_khoang_dam.md` gốc repo |
 | Đổi bảng block (cột, ô lọc, nút) | `15_THU_VIEN_BLOCK/ui/BangBlock.cs`; cách vẽ ảnh xem trước ở `15_THU_VIEN_BLOCK/cad/Block.cs`, hàm `VeAnhBlock` |
 | Sửa hình block thiết bị | `15_THU_VIEN_BLOCK/01_PCCC/PCCC_Blocks.dwg` bằng BEDIT, rồi `PCCC_LIB` |

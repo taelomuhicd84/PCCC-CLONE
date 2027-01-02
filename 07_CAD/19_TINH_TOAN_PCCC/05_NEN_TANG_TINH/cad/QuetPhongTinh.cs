@@ -134,13 +134,13 @@ namespace TKPCCC
             return mb;
         }
 
-        /// Vùng PCCC_VUNG trong cửa sổ như VungCoSan, nhưng cạnh cung được chia nhỏ, không thành dây cung.
-        static List<List<Point2d>> TT_MpDocVung(Database db, double[] h)
+        /// Vùng PCCC_VUNG trong cửa sổ như VungCoSan, nhưng cạnh cung được chia nhỏ, không thành dây cung. model: đọc Model, không theo không gian đang mở.
+        static List<List<Point2d>> TT_MpDocVung(Database db, double[] h, bool model = false)
         {
             List<List<Point2d>> kq = new List<List<Point2d>>();
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(db.CurrentSpaceId, OpenMode.ForRead))
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(model ? SymbolUtilityServices.GetBlockModelSpaceId(db) : db.CurrentSpaceId, OpenMode.ForRead))
                 {
                     Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
                     if (e == null || !string.Equals(e.Layer, LAYER_VUNG, StringComparison.OrdinalIgnoreCase)) continue;

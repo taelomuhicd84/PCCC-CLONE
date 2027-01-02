@@ -57,7 +57,7 @@ TKPCCC/
 │  ├─ khoi_luong.json        bóc khối lượng trên CAD: mục, quy ước cao lắp, hao hụt, quy tắc suy ra, layer mẫu, từ điển nhận dạng
 │  ├─ khoang_cach_rai.json   trị số rải đầu báo theo mã (TCVN 7568-14 chép nguyên văn): plugin CAD `rai` / `PCCC_RAI` đọc khi không có bước
 │  ├─ so_do_dia_chi.json     sơ đồ nguyên lý báo cháy địa chỉ (`so_do` he bc_dc): chữ viết tắt thiết bị ngoài, số đầu báo tối đa một ZM
-│  ├─ bo_tri_chuong_exit.json  trị số đặt chuông, nút ấn, đèn báo phòng, đèn EXIT, đèn sự cố, sơ đồ thoát nạn (`chuong_nut_den`, `den_exit`): `can_cu` là điều khoản, `de_xuat` là thói quen sửa được
+│  ├─ bo_tri_chuong_exit.json  trị số đặt chuông, nút ấn, đèn báo phòng, đèn EXIT, đèn sự cố, sơ đồ thoát nạn, tủ họng nước, cụm van (`chuong_nut_den`, `den_exit`, `hong_nuoc`, `cum_van`): `can_cu` là điều khoản, `de_xuat` là thói quen sửa được
 │  ├─ huong_dan.json         quy trình B0–B7: việc cần làm, tài liệu, lệnh CAD của từng bước
 │  ├─ mau_giai_phap/         thư viện mẫu giải pháp thoát nạn (17 mẫu; chép từ SKILL-PCCC-NEW)
 │  ├─ mau_bao_cao/           BCKS_mau.xlsx: mẫu báo cáo khảo sát MẶC ĐỊNH 4 mục (BCKS_mau_7muc.xlsx mẫu cũ; mẫu trắng), điền bằng `bang_doi_chieu.py bcks`
