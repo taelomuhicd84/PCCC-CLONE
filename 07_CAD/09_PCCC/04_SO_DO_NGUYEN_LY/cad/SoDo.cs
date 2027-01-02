@@ -1,4 +1,4 @@
-// Thao tác spec "so_do": đọc đầu vào chung, chia hệ; file này vẽ báo cháy hệ thường ("bc"). Chữa cháy nước ("spr"): SoDoCcNuoc.cs; báo cháy địa chỉ ("bc_dc"): SoDoDiaChi.cs.
+// Thao tác spec "so_do": đọc đầu vào chung, chia hệ; file này vẽ báo cháy hệ thường ("bc"). Chữa cháy nước ("spr"): SoDoCcNuoc.cs; báo cháy địa chỉ ("bc_dc"): SoDoDiaChi.cs; hút khói, tăng áp ("gio"): SoDoGio.cs.
 // Thiết kế, nguồn từng chi tiết (lấy từ bản mẫu hay tự đặt): 07_CAD/01_TRI_THUC_VE/ve/so-do-nguyen-ly.md. Từ vựng: 07_CAD/01_TRI_THUC_VE/TU_VUNG.md.
 using System;
 using System.Collections;
@@ -32,7 +32,8 @@ namespace TKPCCC
         {
             string he = LayChu(o, "he", "spr").ToLowerInvariant();
             if (he == "bc_dc") { SoDoDiaChi(g, o); return; } // SoDoDiaChi.cs
-            if (he != "spr" && he != "bc") throw new System.Exception("\"he\" chỉ có \"spr\" (chữa cháy bằng nước), \"bc\" (báo cháy hệ thường) hoặc \"bc_dc\" (báo cháy địa chỉ)");
+            if (he == "gio") { SoDoGio(g, o); return; } // SoDoGio.cs
+            if (he != "spr" && he != "bc") throw new System.Exception("\"he\" chỉ có \"spr\" (chữa cháy bằng nước), \"bc\" (báo cháy hệ thường), \"bc_dc\" (báo cháy địa chỉ) hoặc \"gio\" (hút khói, bù khí, tăng áp)");
 
             // --- Đọc và kiểm hết đầu vào TRƯỚC khi vẽ: thao tác lỗi không để lại hình dở trong gói ---
             List<TangSoDo> tang = new List<TangSoDo>();
@@ -61,6 +62,7 @@ namespace TKPCCC
         static List<string> MaSoDo(Dictionary<string, object> o)
         {
             if (LayChu(o, "he", "spr").ToLowerInvariant() == "bc_dc") return MaSoDoDiaChi(o); // SoDoDiaChi.cs
+            if (LayChu(o, "he", "spr").ToLowerInvariant() == "gio") return GIO_MA.ToList(); // SoDoGio.cs
             if (LayChu(o, "he", "spr").ToLowerInvariant() == "bc")
             {
                 List<string> bc = new List<string> { LayChu(o, "tu", "BC_TT").ToUpperInvariant(), "BC_DTCD", "BC_DIEN_THOAI" };
