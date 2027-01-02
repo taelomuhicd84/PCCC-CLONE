@@ -250,6 +250,14 @@ public class Thu13_Loi
         KqHk tr = truc(true, new string[0]);
         k.Chu("HK-TRUC trục gần vuông, ống ngang nâng cao 600", Hk.VietCo(tr.Tuyen.Nut[0].Rong, tr.Tuyen.Nut[0].Cao) + " " + Hk.VietCo(tr.Tuyen.Nut[1].Rong, tr.Tuyen.Nut[1].Cao), "1200x1150 2300x600");
         k.Dung("  có câu nhắc soát chiều cao trần", tr.Tuyen.LuuY.Exists(s => s.Contains("nâng cao ống lên 600 mm")), string.Join("; ", tr.Tuyen.LuuY.ToArray()));
+        // Xưởng, 126.346 m³/h, 12 m/s: 2,925 m² ⇒ 4200x700 vẫn 6:1; kho, xưởng được nâng tiếp tới 1.000 ⇒ 2.950 (2,95:1)
+        VungHk xuong = new VungHk { Q = 126346 }; xuong.Ts = ThamSoHk.TaoVung("KHO THÀNH PHẨM", 2592);
+        k.Dung("HK-KHO vùng thử đúng là kho, xưởng", Hk.So(xuong.Ts, "HK_VAM") == 600, Hk.Chu(xuong.Ts, "HK_VAM"));
+        KqHk kho = Kq(); kho.Vung.Add(xuong); kho.QTinh = xuong.Q; kho = Cay(kho, 126346, new double[][] { N(0, 0, -1, 0), N(10, 0, 0, 1) }); kho.Tuyen.Mieng[0].Vung = 0; CotApHk.XetTuyen(kho);
+        k.Dung("  tính được cỡ", kho.Loi.Count == 0, string.Join("; ", kho.Loi.ToArray()));
+        k.Chu("HK-KHO kho, xưởng nâng cao ống quá 700", Hk.VietCo(kho.Tuyen.Nut[1].Rong, kho.Tuyen.Nut[1].Cao), "2950x1000");
+        kho = Cay(Kq(), 126346, new double[][] { N(0, 0, -1, 0), N(10, 0, 0, 1) }); CotApHk.XetTuyen(kho);
+        k.Chu("  nơi khác dừng ở 700", Hk.VietCo(kho.Tuyen.Nut[1].Rong, kho.Tuyen.Nut[1].Cao), "4200x700");
         tr = truc(false, new string[] { "HK_CAO", "500" });
         k.Chu("HK-TRUC quạt ở tường: ống xả theo ống vào; HK_CAO đã gõ thì không nâng", Hk.VietCo(tr.Tuyen.Nut[0].Rong, tr.Tuyen.Nut[0].Cao) + " " + Hk.VietCo(tr.Tuyen.Nut[1].Rong, tr.Tuyen.Nut[1].Cao) + " " + tr.Tuyen.LuuY.Count, "2750x500 2750x500 0");
         int cao = CotApHk.CaoDet(20000, 12, 500);

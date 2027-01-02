@@ -255,7 +255,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             int rong, cao;
             if (l.Count == 0)
             {
-                CotApHk.ChonDet(kq.QQuat, Hk.So(Ts, "HK_V"), CotApHk.CaoDet(kq.QQuat, Hk.So(Ts, "HK_V"), CotApHk.CaoMax(Ts, kq.QQuat)), 0, 0, out rong, out cao);
+                CotApHk.ChonDet(kq.QQuat, Hk.So(Ts, "HK_V"), CotApHk.CaoDet(kq.QQuat, Hk.So(Ts, "HK_V"), CotApHk.CaoMax(Ts, kq.QQuat, Vung)), 0, 0, out rong, out cao);
                 t = DeXuatHk.Tao(Vung, Tho.Quat, rong / 1000.0, l, y);
                 if (t != null) t.Truc = Tho.Truc;
             }

@@ -12,6 +12,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         const double RONG_CAO_MAX = 4;              // quy ước
         const double DET_MIN = 2, DET_MAX = 3;      // rộng / cao của ống máy chọn: đề xuất, rút từ bộ bản vẽ mẫu (trị giữa 2,0), không phải quy chuẩn
         static readonly int[] NANG_CAO = { 600, 700 };                  // mm, quy ước: ống quá dẹt thì thử nâng cao lên các mức này
+        static readonly int[] NANG_CAO_KHO = { 600, 700, 800, 1000, 1200, 1500 };   // mm, quy ước: kho, xưởng không có trần giả nên còn chỗ cho ống cao hơn
         const int MIENG_MOT_NAC = 2;                                    // cứ hai miệng đổi một nấc cỡ: đề xuất, rút từ bộ bản vẽ mẫu
         const double THANG_MAX = 45, CO_MIN = 5;    // độ, quy ước: dưới 45° là đi thẳng; dưới 5° không tính co
         const double H_BOI = 50;                    // Pa, quy ước
@@ -123,8 +124,8 @@ namespace TKPCCC.TinhToan.HutKhoi
             int rongCo, caoCo;
             bool motCo = Hk.DocCo(Hk.Chu(kq.Ts, "HK_CO"), out rongCo, out caoCo);
             double qMax = nut.Count > 1 ? nut.Skip(1).Max(x => x.Q) : kq.QQuat;
-            int cao0 = Nguyen(kq, "HK_CAO"), caoMax = motCo ? cao0 : CaoMax(kq.Ts, qMax), caoHe = CaoDet(qMax, So(kq, "HK_V"), caoMax);
-            if (caoHe > cao0) kq.Tuyen.LuuY.Add("ống cao " + cao0 + " mm thì rộng quá " + V(RONG_CAO_MAX) + " lần cao, máy nâng cao ống lên " + caoHe + " mm: máy không đọc được chiều cao trần, soát khoảng trống trên trần, không đủ thì gõ ô Cao ống lớn nhất");
+            int cao0 = Nguyen(kq, "HK_CAO"), caoMax = motCo ? cao0 : CaoMax(kq.Ts, qMax, kq.Vung), caoHe = CaoDet(qMax, So(kq, "HK_V"), caoMax);
+            if (caoHe > cao0) kq.Tuyen.LuuY.Add("ống cao " + cao0 + " mm thì rộng quá " + V(RONG_CAO_MAX) + " lần cao, máy nâng cao ống lên " + caoHe + " mm: máy không đọc được chiều cao trần, soát khoảng trống " + (LaKho(kq.Vung) ? "dưới dầm mái, đường cầu trục" : "trên trần") + ", không đủ thì gõ ô Cao ống lớn nhất");
             double[] q = QTheoNac(kq.Tuyen);
             for (int i = nut.Count - 1; i >= 0; i--)
             {
@@ -167,11 +168,17 @@ namespace TKPCCC.TinhToan.HutKhoi
             rong = Math.Max(cao, Rong(q, vMax, cao));
         }
 
-        /// Trần của cao ống: ô Cao ống lớn nhất; chưa gõ mà ống rộng quá RONG_CAO_MAX lần cao thì nâng theo NANG_CAO.
-        internal static int CaoMax(List<ThamSo> ts, double q)
+        /// Mọi vùng của hệ là kho, xưởng: PhanLoaiHk.DatO đã đặt sẵn số m² một miệng cho các vùng đó.
+        static bool LaKho(List<VungHk> vung)
+        {
+            return vung.Count > 0 && vung.TrueForAll(delegate(VungHk v) { ThamSo am = v.Ts.Find(x => x.Ma == "HK_VAM"); return am != null && am.GiaTriMacDinh.Length > 0; });
+        }
+
+        /// Trần của cao ống: ô Cao ống lớn nhất; chưa gõ mà ống rộng quá RONG_CAO_MAX lần cao thì nâng theo NANG_CAO, kho và xưởng theo NANG_CAO_KHO.
+        internal static int CaoMax(List<ThamSo> ts, double q, List<VungHk> vung)
         {
             int cao = (int)Math.Ceiling(Hk.So(ts, "HK_CAO") - 1e-9);
-            if (Hk.Tam(ts, "HK_CAO")) foreach (int c in NANG_CAO) if (c > cao && Rong(q, Hk.So(ts, "HK_V"), cao) > RONG_CAO_MAX * cao) cao = c;
+            if (Hk.Tam(ts, "HK_CAO")) foreach (int c in LaKho(vung) ? NANG_CAO_KHO : NANG_CAO) if (c > cao && Rong(q, Hk.So(ts, "HK_V"), cao) > RONG_CAO_MAX * cao) cao = c;
             return cao;
         }
 
