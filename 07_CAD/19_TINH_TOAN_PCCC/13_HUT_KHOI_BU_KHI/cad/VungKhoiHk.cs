@@ -17,12 +17,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             int n = (int)Math.Ceiling(v.V.A / max - 1e-9);
             theoCot = false;
             if (n < 2 || v.V.HanhLang()) return new List<VungTd> { v };
-            double g = 0, dai = 0;                                      // phương nhà: cạnh dài nhất
-            for (int i = 0, j = v.V.Bien.Count - 1; i < v.V.Bien.Count; j = i++)
-            {
-                double l = DungTuyenHk.Cach(v.V.Bien[i][0], v.V.Bien[i][1], v.V.Bien[j][0], v.V.Bien[j][1]);
-                if (l > dai + 1e-6) { dai = l; g = Math.IEEERemainder(Math.Atan2(v.V.Bien[i][1] - v.V.Bien[j][1], v.V.Bien[i][0] - v.V.Bien[j][0]), Math.PI / 2); }
-            }
+            double g = Phuong(v.V.Bien);
             List<double[]> trong = cot.FindAll(p => DungTuyenHk.TrongDaGiac(v.V.Bien, p[0], p[1])).ConvertAll(p => Quay(p, -g));
             Mieng goc = new Mieng { V = new List<List<double[]>> { v.V.Bien }.Concat(v.V.Lo).Select(b => b.ConvertAll(p => Quay(p, -g))).ToList() };
             double[][] truc = { TrucCot(trong, 0), TrucCot(trong, 1) };
@@ -45,6 +40,18 @@ namespace TKPCCC.TinhToan.HutKhoi
                 kq.Add(k);
             }
             return kq;
+        }
+
+        /// Phương nhà (rad, từ -45° tới 45°): theo cạnh dài nhất.
+        internal static double Phuong(List<double[]> bien)
+        {
+            double g = 0, dai = 0;
+            for (int i = 0, j = bien.Count - 1; i < bien.Count; j = i++)
+            {
+                double l = DungTuyenHk.Cach(bien[i][0], bien[i][1], bien[j][0], bien[j][1]);
+                if (l > dai + 1e-6) { dai = l; g = Math.IEEERemainder(Math.Atan2(bien[i][1] - bien[j][1], bien[i][0] - bien[j][0]), Math.PI / 2); }
+            }
+            return g;
         }
 
         /// Một mảnh trong hệ trục của nhà: V[0] đường bao, còn lại là lỗ. Duong: {x1, y1, x2, y2} các đường cắt mà mảnh này đứng phía nhỏ.
@@ -104,7 +111,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         }
 
         /// Toạ độ d của các hàng có từ COT_MIN cột.
-        static double[] TrucCot(List<double[]> cot, int d)
+        internal static double[] TrucCot(List<double[]> cot, int d)
         {
             List<double> x = cot.Select(p => p[d]).OrderBy(y => y).ToList(), kq = new List<double>();
             for (int i = 0, j; i < x.Count; i = j)
@@ -116,6 +123,6 @@ namespace TKPCCC.TinhToan.HutKhoi
         }
 
         static double DienTich(List<double[]> d) { double s = 0; for (int i = 0, j = d.Count - 1; i < d.Count; j = i++) s += (d[j][0] - d[0][0]) * (d[i][1] - d[0][1]) - (d[i][0] - d[0][0]) * (d[j][1] - d[0][1]); return Math.Abs(s) / 2; }
-        static double[] Quay(double[] p, double g) { double c = Math.Cos(g), s = Math.Sin(g); return new double[] { p[0] * c - p[1] * s, p[0] * s + p[1] * c }; }
+        internal static double[] Quay(double[] p, double g) { double c = Math.Cos(g), s = Math.Sin(g); return new double[] { p[0] * c - p[1] * s, p[0] * s + p[1] * c }; }
     }
 }
