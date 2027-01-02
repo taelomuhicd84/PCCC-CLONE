@@ -128,7 +128,7 @@ namespace TKPCCC
                     x0 = Math.Min(x0, x.MinPoint.X); y0 = Math.Min(y0, x.MinPoint.Y); x1 = Math.Max(x1, x.MaxPoint.X); y1 = Math.Max(y1, x.MaxPoint.Y);
                 }
                 catch (System.Exception) { } // chữ rỗng / không có hình: không vào hộp bao
-                TT_GhiXData(db, tr, e, dau);
+                TT_GhiXData(db, tr, e, TT_KemHandle(e, dau));
             }
             if (x0 > x1) { x0 = 0; y0 = 0; x1 = 0; y1 = 0; }
             Vector3d doi = neo == null ? new Vector3d(goc.X - x0, goc.Y - y0, 0) : new Vector3d(goc.X - neo[0] * tl, goc.Y - neo[1] * tl, 0);

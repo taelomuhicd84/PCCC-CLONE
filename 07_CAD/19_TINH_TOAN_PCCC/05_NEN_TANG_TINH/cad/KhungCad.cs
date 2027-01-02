@@ -83,7 +83,11 @@ namespace TKPCCC
             }
         }
 
-        /// Xoá mọi entity ModelSpace có XData khoa=giaTri; trả số đã xoá. Layer khoá ⇒ mở khoá tạm rồi khoá lại (không ném eOnLockedLayer).
+        // Dấu kèm handle của chính đối tượng: lệnh COPY chép cả XData nhưng handle mới khác, nên nhận ra bản người dùng chép ra (không xoá, không coi là chỗ vẽ lần trước).
+        static Dictionary<string, string> TT_KemHandle(Entity e, Dictionary<string, string> dau) { Dictionary<string, string> kv = new Dictionary<string, string>(dau); kv["hnd"] = e.Handle.ToString(); return kv; }
+        static bool TT_LaBanChep(Entity e, Dictionary<string, string> xd) { string h; return xd.TryGetValue("hnd", out h) && h != e.Handle.ToString(); }
+
+        /// Xoá mọi entity ModelSpace có XData khoa=giaTri, trừ bản người dùng chép ra (TT_LaBanChep); trả số đã xoá. Layer khoá ⇒ mở khoá tạm rồi khoá lại (không ném eOnLockedLayer).
         static int TT_XoaTheoDau(Database db, Transaction tr, string khoa, string giaTri)
         {
             if (string.IsNullOrEmpty(khoa)) return 0;
@@ -95,8 +99,8 @@ namespace TKPCCC
             {
                 Entity e = tr.GetObject(id, OpenMode.ForRead, false) as Entity;
                 if (e == null) continue;
-                string v;
-                if (TT_DocXData(e).TryGetValue(k, out v) && string.Equals(v, giaTri ?? "", StringComparison.Ordinal)) xoa.Add(id);
+                string v; Dictionary<string, string> xd = TT_DocXData(e);
+                if (xd.TryGetValue(k, out v) && string.Equals(v, giaTri ?? "", StringComparison.Ordinal) && !TT_LaBanChep(e, xd)) xoa.Add(id);
             }
             TT_XoaMoKhoa(tr, xoa);
             return xoa.Count;
@@ -241,7 +245,7 @@ namespace TKPCCC
             t.GenerateLayout();
             ObjectId id = ms.AppendEntity(t);
             tr.AddNewlyCreatedDBObject(t, true);
-            if (dau != null && dau.Count > 0) TT_GhiXData(db, tr, t, dau);
+            if (dau != null && dau.Count > 0) TT_GhiXData(db, tr, t, TT_KemHandle(t, dau));
             return id;
         }
 

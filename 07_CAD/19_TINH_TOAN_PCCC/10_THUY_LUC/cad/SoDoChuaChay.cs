@@ -185,7 +185,7 @@ namespace TKPCCC
                 foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
                 {
                     Entity e = tr.GetObject(id, OpenMode.ForRead, false) as Entity; string v, pa; if (e == null) continue;
-                    Dictionary<string, string> xd = TT_DocXData(e); xd.TryGetValue("sodo", out v); xd.TryGetValue("pa", out pa); if (!chon(v, pa, e)) continue;
+                    Dictionary<string, string> xd = TT_DocXData(e); if (TT_LaBanChep(e, xd)) xd.Clear(); xd.TryGetValue("sodo", out v); xd.TryGetValue("pa", out pa); if (!chon(v, pa, e)) continue;
                     try { Extents3d k = e.GeometricExtents; if (hop != null) k.AddExtents(hop.Value); hop = k; } catch (System.Exception) { } // đường dài vô hạn, chữ trống: không có hộp bao
                 }
                 tr.Commit();
