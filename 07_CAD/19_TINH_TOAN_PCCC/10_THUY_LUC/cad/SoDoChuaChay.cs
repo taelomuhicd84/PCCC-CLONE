@@ -163,6 +163,7 @@ namespace TKPCCC
                 ve += TT_VeSoDoBom(doc, g); ra["bom"] = new object[] { Math.Round(g.X, 3), Math.Round(g.Y, 3) };
                 BomChon b = TrinhBayTl.ChonBom(kq, PhienThuyLuc.DauVao); ra["q_ls"] = Math.Round(b.Q, 2); ra["h_m"] = Math.Round(b.H, 2); ra["be_m3"] = Math.Round(b.VBe, 1);
                 ra["ket_luan"] = SoTinh.ChuMuc(kq.So.KetLuan());
+                object[] chuDao = TT_ToaDoChuDao(db); if (chuDao != null) ra["dau_chu_dao"] = chuDao;
             }
             else if (kq != null) ra["loi_tinh"] = kq.Loi.ToArray();
             MangOng m = PhienThuyLuc.Mang; double dai = 0; foreach (DoanMang d in m.Doan) if (d.Khoa != MangOng.KHOA_NGUON_AO) dai += d.L;

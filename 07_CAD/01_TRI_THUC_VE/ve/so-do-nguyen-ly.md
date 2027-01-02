@@ -1,38 +1,31 @@
 # Sơ đồ nguyên lý (thao tác spec `so_do`, G5)
 
-Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs`. Từ vựng: `07_CAD/01_TRI_THUC_VE/TU_VUNG.md` (dòng `so_do`). Ví dụ: `07_CAD/01_TRI_THUC_VE/vi_du/so_do.json` (sprinkler), `07_CAD/01_TRI_THUC_VE/vi_du/so_do_bc.json` (báo cháy).
-Có hệ SPRINKLER (`he:"spr"`), BÁO CHÁY HỆ THƯỜNG (`he:"bc"`) và BÁO CHÁY ĐỊA CHỈ (`he:"bc_dc"`, mục cuối, mã `SoDoDiaChi.cs` cùng thư mục). Vạch tầng + cao độ có ở `spr` (hàm `VeVachTang`) và `bc_dc` (tên tầng, cao độ ghi trên vạch); `bc` không vẽ tầng (theo hồ sơ thật).
+Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/` (`SoDo.cs` chung và `bc`, `SoDoCcNuoc.cs` `spr`, `SoDoDiaChi.cs` `bc_dc`). Từ vựng: `07_CAD/01_TRI_THUC_VE/TU_VUNG.md` (dòng `so_do`). Ví dụ: `07_CAD/01_TRI_THUC_VE/vi_du/so_do.json` (chữa cháy nước), `07_CAD/01_TRI_THUC_VE/vi_du/so_do_bc.json` (báo cháy).
+Có hệ CHỮA CHÁY BẰNG NƯỚC (`he:"spr"`), BÁO CHÁY HỆ THƯỜNG (`he:"bc"`) và BÁO CHÁY ĐỊA CHỈ (`he:"bc_dc"`, mục cuối). Vạch tầng + cao độ có ở `spr` và `bc_dc` (tên tầng, cao độ ghi trên vạch); `bc` không vẽ tầng (theo hồ sơ thật).
 
-## Nguồn: lấy từ bản mẫu hay tự đặt
-Bộ mẫu `12_KET_QUA/cad_mau/test_HA2.pdf` (4 tờ mặt bằng) KHÔNG có tờ sơ đồ nguyên lý, KHÔNG có mặt đứng / mặt cắt (không có cao độ tầng).
-Chỉ có khung "CHI TIẾT: VAN CỔNG OS&Y + CÔNG TẮC DÒNG CHẢY" trên tờ CC-07 (sprinkler tầng 1) và chú thích trục đứng trên CC-06, CC-07.
+## Chữa cháy bằng nước (`he:"spr"`)
+Hình dựng ở `19_TINH_TOAN_PCCC/10_THUY_LUC/cad/HinhTang.cs` (phần tầng, trục) nối vào `HinhBom.cs` (trạm bơm), cùng bộ ký hiệu `PCCC_SD_*` và layer `PCCC_TT_SD_*` với sơ đồ bơm, sơ đồ không gian: người dùng thay ký hiệu ở `MAU_SO_DO.dwg` thì ba sơ đồ đổi theo.
+Không dùng block `SPR_*` của thư viện mặt bằng để số lượng trên sơ đồ không lẫn vào khối lượng.
 
 | Chi tiết | Nguồn |
 |---|---|
-| 2 trục cấp DN100 + 1 trục xả DN50 đặt cạnh nhau, trục xả bên trái | bản mẫu (CC-07, chi tiết + chú thích "2 Trục đứng DN100 cấp nước Sprinkler + vách tường, 1 trục xả DN50") |
-| Mỗi trục, mỗi tầng một nhánh ngang: van OS&Y giám sát → công tắc dòng chảy FS → mũi tên "Sprinkler" | bản mẫu (chi tiết CC-07) |
-| Sau FS của nhánh dưới có ống xả xuống, qua van xả, về trục xả | bản mẫu (chi tiết CC-07: ống DN50 có van về "Ống nước xả DN50") |
-| Ống vượt nhau vẽ nét cầu (nửa vòng) | bản mẫu (chi tiết CC-07) |
-| Ký hiệu OS&Y, FS, AAV | block thư viện `PCCC_Blocks.dwg` (mã `SPR_VAN_OSY_DN*`, `SPR_CTDC`, `SPR_VAN_XK`); FS, AAV có gốc ở chân: đặt đúng trên tim ống, đỉnh ống |
-| Đầu phun trên sơ đồ | hình nhìn đứng (cần, tam giác, gạch): block `SPR_DAU_UP_SD`, `SPR_DAU_DOWN_SD`, gốc ở đầu ống, `MA_VT` vẫn là mã gốc; mặt bằng dùng block theo mã (nhìn từ trên). Plugin tự đổi khi sơ đồ chèn mã đầu phun |
-| Van xả trên ống xả | nét hình nơ (hai tam giác), TỰ ĐẶT: danh mục chưa có mã van xả |
-| Vạch tầng nét mảnh xám, tam giác cao độ + chữ `±0.000` / `+4.200` trên vạch, tên tầng dưới vạch | TỰ ĐẶT (cách ghi cao độ thông dụng) |
-| Các tầng cách đều `h` (mặc định 3000), không theo cao độ thật | TỰ ĐẶT theo cách kỹ sư hay vẽ (người dùng dặn) |
-| Nhánh tầng đặt ở 0,6 `h` trên vạch sàn (dưới trần), hai nhánh cách nhau 900 | TỰ ĐẶT |
-| Van xả khí AAV ở đầu mỗi trục cấp | TỰ ĐẶT (trên mặt bằng mẫu AAV nằm cuối tuyến từng tầng) |
-| Chữ "TỪ TRẠM BƠM", "ỐNG XẢ" ở chân trục; chữ số đếm "SPRINKLER <tầng>" + "<tên vật tư>: <số> <đvt>" sau mũi tên | TỰ ĐẶT |
+| Hai trục cấp, mỗi tầng một mạch vòng nối cả hai trục; một trục thì cảnh báo | TCVN 7336:2021 5.2.24 |
+| Mỗi trục vào tầng: van giám sát, công tắc dòng chảy | TCVN 7336:2021 5.1.15 + hồ sơ mẫu |
+| Van báo động ở trạm; ở nhánh tầng khi mọi tầng có đầu phun đều có `SPR_VAN_BD` | theo mặt bằng; số đầu một cụm: 5.2.3 (`cc_cum`, `cc_cum_ctdc`) |
+| Tủ lấy nước từ vòng khi vòng từ DN65, nhỏ hơn thì từ trục cuối | QCVN 10:2025/BCA H.2.15 (`hn_ong_min`) |
+| Họng chờ tiếp nước ngoài nhà, có van một chiều, khi có tủ | QCVN 10:2025/BCA H.2.13 |
+| Van giảm áp trước tủ khi cột áp bơm quá 40 m hoặc mặt bằng có `HVT_GIAM_AP` | như sơ đồ cụm bơm (`SoLieuBom.CanGiamAp`) |
+| Van xả khí đầu trục, trục xả DN50 về hố ga, tối đa bốn đầu phun và "....." mỗi cạnh, tối đa ba tủ, cột số lượng bên phải, các tầng cách đều | đề xuất, rút từ hồ sơ mẫu đã thẩm duyệt |
 
-## Đầu vào
-`{"op":"so_do","he":"spr","p":[x,y],"truc":["ONG_DN100","ONG_DN100"],"xa":"ONG_DN50","h":3000,"tang":[{"ten":"TẦNG 1","cot":0,"dem":{"SPR_DAU_DOWN":64}},...]}`
-- `tang[].dem`: số đếm của mặt bằng tầng đó (kết quả `dem` sau khi rải, hoặc người/AI tự nhập). Tầng không có `dem` (mái, tầng không có sprinkler) chỉ vẽ vạch + cao độ. Plugin chỉ ghi mã hệ `SPR`, bỏ mã hệ khác, ống, dây; mã lạ hoặc số ≤ 0 báo lỗi. `dem` không có `hop`: bản vẽ nhiều tầng thì cộng `rai[].n` của tầng, hoặc mỗi tầng một bản vẽ.
-- `tang[].cot`: cao độ sàn (mm) đọc từ mặt đứng / mặt cắt. Sơ đồ xếp tầng theo `cot`.
-- Van OS&Y lấy theo DN trục (`ONG_DN100` → `SPR_VAN_OSY_DN100`); số van = số trục × số tầng có `dem`.
+Trị số quy chuẩn ở `03_DU_LIEU/bo_tri_chuong_exit.json` (khoá `cc_*`, `hn_ong_min`). Đầu vào, kết quả: `TU_VUNG.md`.
+- Số lượng mỗi tầng đếm trong `hop` của tầng. Block có gốc đặt xa hình (quá hai lần cỡ hình) thì xét theo tâm hình. Ống tính trọn cho khung chứa điểm giữa của nét.
+- Máy không chắc thì cảnh báo: mặt bằng thiếu van, thiếu cỡ ống (ghi `DN?`), đầu phun ngoài mọi khung, hệ chưa vẽ được (màng nước, van tràn, trụ ngoài nhà).
+- Đầu vào sai (hai khung đè nhau, sơ đồ đè lên khung, quá hai trục, mã lạ) báo lỗi trước khi vẽ, hình cũ giữ nguyên.
 
-## Khối lượng (chống đếm trùng, sửa 2026-11-12)
-Mọi thứ của sơ đồ, CẢ block van và thiết bị, nằm trên layer bắt đầu bằng `PCCC_SODO` (`PCCC_SODO` sprinkler, `PCCC_SODO_BC` báo cháy, `PCCC_SODO_TANG` vạch tầng).
-Hàm `Duyet` (`Lenh.cs`, dùng cho `dem` và `PCCC_BOC`) bỏ qua mọi đối tượng trên các layer này: số lượng thật chỉ lấy từ mặt bằng.
-Kiểm: bản vẽ có 2 OS&Y trên mặt bằng + sơ đồ 2 tầng × 2 trục thì `dem` OS&Y vẫn 2 (`07_CAD/04_KIEM_THU/chay_thu.ps1`).
+## Khối lượng (chống đếm trùng)
+Sơ đồ `bc`, `bc_dc` nằm trên layer bắt đầu bằng `PCCC_SODO`, hàm `Duyet` (dùng cho `dem` và `PCCC_BOC`) bỏ qua các layer đó. Sơ đồ `spr` có dấu XData `sodo`, cũng bị bỏ qua khi đếm và khi quét ống tính thủy lực. Số lượng thật chỉ lấy từ mặt bằng.
 Hệ quả: van chỉ vẽ trên sơ đồ (không có trên mặt bằng) thì không vào khối lượng, phải đặt trên mặt bằng hoặc cộng tay.
+Kiểm: `07_CAD/04_KIEM_THU/ca_so_do_cc.ps1`.
 
 ## Báo cháy hệ thường (`he:"bc"`)
 `{"op":"so_do","he":"bc","p":[x,y],"tu":"BC_TT","day":"DAY_BC","toi_da":25,"h":3000,"tang":[{"ten":"TẦNG 1","cot":0,"zone":[{"ten":"ZONE 1","dem":{"BC_KHOI":12,"BC_NUTAN":1}},...]},{"ten":"TẦNG 2","cot":4200,"dem":{...}},{"ten":"MÁI","cot":8400}]}`
@@ -47,7 +40,7 @@ Hệ quả: van chỉ vẽ trên sơ đồ (không có trên mặt bằng) thì 
 | Ký hiệu đầu báo S, H, nút ấn N, chuông C, đèn DL, tủ TT | block thư viện `PCCC_Blocks.dwg` (chữ trong vòng tròn như mẫu) |
 | Điện trở cuối dây: mã MỚI `BC_DTCD`, block mặc định chữ `R` | TỰ ĐẶT (font txt.shx không có Ω) |
 | Tủ = khung chữ nhật + block `BC_TT` trên tầng thấp nhất, bó dây zone đứng cạnh nhau cách 300 | TỰ ĐẶT |
-| Dây zone đi đứng từ tủ lên tầng của zone, rẽ ngang qua thiết bị; dây vượt nhau vẽ nét cầu (như sprinkler) | TỰ ĐẶT |
+| Dây zone đi đứng từ tủ lên tầng của zone, rẽ ngang qua thiết bị; dây vượt nhau vẽ nét cầu | TỰ ĐẶT |
 | Mỗi loại thiết bị một cột (thứ tự như danh mục), trên ký hiệu ghi `x<số>`; chú thích tên cột dưới vạch tầng thấp nhất; tên tủ + tên dây dưới tủ | TỰ ĐẶT |
 | Dây zone trong tầng ở 0,4 h đến 0,85 h trên vạch sàn, chia đều theo số zone | TỰ ĐẶT (plugin tự tăng `h` cho dây cách nhau đủ chữ `x<số>` + ký hiệu, dây thấp nhất không chạm khung tủ) |
 | Dây vẽ nét liền (mẫu mặt bằng vẽ nét đứt) | TỰ ĐẶT, chưa đổi loại đường |
@@ -56,8 +49,7 @@ Vẽ thử: `12_KET_QUA/cad_mau/cad/so_do/so_do_bc.json` (2 tầng + mái, 3 zon
 
 ## Còn lại của G5
 - Sơ đồ địa chỉ: van xả tràn và kiểu đấu riêng của từng thiết bị ngoại vi (người dùng sẽ bổ sung); mã riêng cho đầu báo khói địa chỉ trên trần giả; ký hiệu module giám sát khác ký hiệu module điều khiển.
-- Sơ đồ chữa cháy vách tường (tủ mỗi tầng, van giảm áp), trạm bơm, van báo động, họng tiếp nước, van 1 chiều, đồng hồ áp.
-- Mã vật tư cho van xả; hình block van theo đúng ký hiệu bản mẫu.
+- Chữa cháy nước: màng nước (drencher), van tràn, trụ ngoài nhà, chia vùng áp lực theo chiều cao (nhà từ 17 tầng) chưa vẽ, máy cảnh báo.
 - Cao độ tầng đọc tự động từ mặt đứng PDF (hiện người/AI nhập `cot`).
 
 ### Bố cục `bc` giống quy cách trang 11 hồ sơ thật (làm lại 2026-11-13, người dùng dặn "giống 100 %")

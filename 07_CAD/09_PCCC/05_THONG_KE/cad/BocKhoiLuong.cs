@@ -330,6 +330,18 @@ namespace TKPCCC
 
         static string TenKhu(BoiCanh bc, Point3d p) { Khu k = bc.Khu.FirstOrDefault(x => x.Chua(p)); return k != null ? k.Ten : bc.Khu.Count == 0 ? "" : KHU_NGOAI; }
 
+        /// Điểm xét khu của block: điểm chèn; hình vẽ cách điểm chèn quá hai lần cỡ hình (gốc block đặt xa) thì lấy tâm hình.
+        static Point3d DiemKhu(BoiCanh bc, BlockReference br, Matrix3d tf, Point3d p)
+        {
+            if (bc.Khu.Count == 0) return p;
+            try
+            {
+                Extents3d x = br.GeometricExtents; Point3d tam = (x.MinPoint + (x.MaxPoint - x.MinPoint) / 2).TransformBy(tf);
+                return tam.DistanceTo(p) > 2 * x.MinPoint.DistanceTo(x.MaxPoint) * tf.GetScale() ? tam : p;
+            }
+            catch (Autodesk.AutoCAD.Runtime.Exception) { return p; } // block rỗng: không có hộp bao
+        }
+
         static void Ghi(BoiCanh bc, string ma, double sl, Point3d p, string loai)
         {
             Cong(bc.Kq.Tong, ma, sl);
@@ -410,7 +422,7 @@ namespace TKPCCC
         {
             if (bc.NhanMon == null) return;
             BlockReference br = e as BlockReference;
-            bc.NhanMon(new Mon { Ma = ma ?? "", Sl = sl, X = p.X, Y = p.Y, QuyCach = quyCach ?? "", Khu = TenKhu(bc, p), Handle = bc.Goc.Handle.ToString(), Cach = br != null ? CachKl.Dem : CachKl.Do,
+            bc.NhanMon(new Mon { Ma = ma ?? "", Sl = sl, X = p.X, Y = p.Y, QuyCach = quyCach ?? "", Khu = TenKhu(bc, br != null ? DiemKhu(bc, br, tf, p) : p), Handle = bc.Goc.Handle.ToString(), Cach = br != null ? CachKl.Dem : CachKl.Do,
                 Ngo = nguon == NguonMa.MayDoan, Nguon = (br != null ? "block " + TenBlock(br, bc.Tr) : "layer " + e.Layer) + NGUON_CHU[(int)nguon] }, e, tf, nguon);
         }
 
@@ -449,7 +461,7 @@ namespace TKPCCC
                     }
                     if (TimMa(bc.Dm, ma) == null) bc.Kq.NgoaiDanhMuc += lap;
                     string loai = ChungLoai(br);
-                    Ghi(bc, ma, lap, p, loai);
+                    Ghi(bc, ma, lap, DiemKhu(bc, br, tf, p), loai);
                     BaoMon(bc, br, tf, ma, lap, p, loai, nk);
                     return;
                 }

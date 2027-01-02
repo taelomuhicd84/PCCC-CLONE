@@ -60,6 +60,8 @@ Copy-Item "$GOC\03_DU_LIEU\vat_tu.json" $T
 Copy-Item "$GOC\03_DU_LIEU\khoi_luong.json" $T  # layer mau, nhan dang, quy tac cua boc khoi luong
 New-Item -ItemType Directory "$T\rieng" | Out-Null; $env:TKPCCC_MAU_RIENG = "$T\rieng"  # bang gan, block rieng cua nguoi dung: khong doc, khong ghi ban that
 Copy-Item "$GOC\03_DU_LIEU\khoang_cach_rai.json" $T  # tri so rai theo tieu chuan (rai / PCCC_RAI khong co s)
+Copy-Item "$GOC\03_DU_LIEU\bo_tri_chuong_exit.json" $T  # tri so chua chay nuoc cua so_do spr, bang dau_phun
+$env:TKPCCC_TT_DIR = "$GOC\07_CAD\19_TINH_TOAN_PCCC"; $env:TKPCCC_MAU_SD = "$T\mau_sd"  # so_do spr ve bang mau ky hieu cua so do bom: khong doc, khong ghi mau cua nguoi dung
 Copy-Item "$GOC\03_DU_LIEU\ong_nhanh_dn.json" $T  # bang DN theo so dau phun (PCCC_TUYEN TuDong)
 Copy-Item "$GOC\07_CAD\01_TRI_THUC_VE\ve\mau-thuyet-minh-pccc.md" $T  # van thuyet minh mau (PCCC_THUYETMINH)
 Copy-Item "$GOC\07_CAD\15_THU_VIEN_BLOCK\01_PCCC\hinh_bc.json" $T  # hinh block mac dinh (lay tu PDF trang 11): PCCC_LIB tao thu vien moi theo hinh nay
@@ -281,10 +283,10 @@ if (-not $coPy) { foreach ($f in 'pdf', 'pdf2', 'pdf_mk') { '{"ops":[{"op":"dem"
 #     (4) theo_hang hang rong bang vung (dong "w >= W" trong LuoiVung): phong 6 x 6 m, le 650, dt 12 ra dung luoi chung, x 1500 / 4500, m2 9 (bo dong do: x 1000 / 5000, m2 12).
 '{"goc":[1000000,0],"ops":[{"op":"rai","ma":"SPR_DAU_DOWN","vung":[[0,0],[10000,0],[10000,6000],[3000,6000],[3000,3000],[0,3000]],"s":4000,"dt":12,"theo_hang":true},{"op":"tuyen","ma":"ONG_DN25","kieu":"cot","p":[[1000,11000],[3000,11000],[9000,11000],[10000,11000],[1000,12000],[3000,12000]],"truc":[[0,10000],[5000,10000],[5000,7000],[8000,7000]]},{"op":"tuyen","ma":"ONG_DN25","kieu":"cot","p":[[1000,21000],[3000,21000],[9000,21000],[10000,21000],[1000,22000],[3000,22000]],"truc":[[0,20000],[5000,20000],[5000,17000]]},{"op":"tuyen","ma":"ONG_DN25","kieu":"cot","p":[[1000,31000],[3000,31000],[9000,31000],[10000,31000],[1000,32000],[3000,32000]],"truc":[[0,30000],[5000,30000],[5000,29999.5],[8000,29999.5]]},{"op":"rai","ma":"SPR_DAU_DOWN","hop":[0,40000,6000,46000],"s":4000,"dt":12,"le":650,"theo_hang":true}]}' |
   Set-Content -Encoding ascii "$T\rv2.json"
-# so_do (G5, 07_CAD\01_TRI_THUC_VE\vi_du\so_do.json): 2 truc DN100, 3 vach tang (2 tang co dem) -> moi tang co dem 2 OS&Y + 2 FS, dau 2 truc 2 van xa khi.
-# Chay SAU van.json (mat bang 2 OS&Y + 1 XK): block so do nam o layer PCCC_SODO nen dem OS&Y, XK sau so_do khong doi, khong co FS. Goi thu hai: truc ONG_DN25 khong co van OS&Y -> bao loi, khong ve gi; doc chu cao do.
+# so_do spr (07_CAD\01_TRI_THUC_VE\vi_du\so_do.json): ban day du o ca_so_do_cc.ps1, o day chi kiem vi du chay duoc va so do khong vao khoi luong.
+# Chay SAU van.json (mat bang 2 OS&Y + 1 XK): dem OS&Y, XK sau so_do khong doi, khong co FS. Goi thu hai: truc ONG_DN25 khong co van OS&Y -> bao loi, khong ve gi; doc chu cao do.
 Copy-Item "$GOC\07_CAD\01_TRI_THUC_VE\vi_du\so_do.json" "$T\so_do.json"
-'{"goc":[1200000,0],"ops":[{"op":"so_do","truc":["ONG_DN25"],"tang":[{"ten":"T1","cot":0,"dem":{"SPR_DAU_DOWN":4}}]},{"op":"doc","gi":"chu","l":"PCCC_SODO_TANG"}]}' |
+'{"goc":[1200000,0],"ops":[{"op":"so_do","truc":["ONG_DN25"],"tang":[{"ten":"T1","cot":0,"dem":{"SPR_DAU_DOWN":4}}]},{"op":"doc","gi":"chu","l":"PCCC_TT_SD_NHAN"}]}' |
   Set-Content -Encoding ascii "$T\so_do_loi.json"
 # so_do he bc (vi du so_do_bc.json = trang 11 ho so that: 12 zone + du phong, bang tinh nguon): them doc layer day + doc chu vung bang tinh.
 # goi loi: zone 26 dau bao > toi_da 25, va thieu toi_da -> 2 loi, khong ve.
@@ -302,7 +304,7 @@ $opBc = ([IO.File]::ReadAllText("$GOC\07_CAD\01_TRI_THUC_VE\vi_du\so_do_bc.json"
 $demDu = '"dem":{"BC_KHOI":10,"BC_NHIET":4,"DAY_BC":28.91,"ONG_DN25":183.32,"ONG_DN50":20,"SPR_DAU_DOWN":64,"SPR_VAN_OSY_DN100":2,"SPR_VAN_XK":1}'
 ('{"goc":[1500000,0],"ops":[{"op":"so_do","p":[0,0],"h":3000,"tang":[{"ten":"L1","cot":0,' + $demDu + '},{"ten":"L2","cot":4200,' + $demDu + '}]},' +
   '{"op":"so_do","p":[0,20000],"tang":[{"cot":0,"dem":{"SPR_DAU_DWN":4}}]},{"op":"so_do","p":[0,40000],"tang":[{"cot":0,"dem":{"SPR_DAU_DOWN":-3}}]},' +
-  '{"op":"doc","gi":"chu","l":"PCCC_SODO"}]}') | Set-Content -Encoding ascii "$T\so_do_loc.json"
+  '{"op":"doc","gi":"chu","l":"PCCC_TT_SD_GHI_CHU"}]}') | Set-Content -Encoding ascii "$T\so_do_loc.json"
 # NEN SUA 3: bc dem co DAY_BC khong bao loi. Bo cuc ho so that (12/11): zone truc tiep, khong vach tang/cao do, so luong DUOI ky hieu,
 # dien tich bao ve cuoi hang, dong du phong, mui ten lien dong duoi tu.
 # Nhan cuoi zone 3 dong (13/11): khu vuc (ten tang + kv) / DIEN TICH BAO VE: xx m2 / ZONE n; thieu dt bo dong dien tich; kv da co ten tang khong ghep lai.
@@ -672,15 +674,14 @@ Kiem ($kxi -and $rx1.n -eq 6 -and $rx1.bx -eq 10200 -and $rx1.by -eq 10200 -and 
   "rai BC_KHOI khong s: TCVN 7568-14 tu khoang_cach_rai.json, 3 x 2 buoc 10200 cach tuong 5100, cheo goc 7212,5 ($($rx1 | ConvertTo-Json -Compress))"
 Kiem ($kxi -and $kxi.ok -eq $false -and @($kxi.loi).Count -eq 1 -and $kxi.loi[0].i -eq 2 -and $kxi.loi[0].ly_do -match 'cao 16') `
   "rai BC_KHOI tran 16 m vuot h_max 15 thi bao loi ($($kxi.loi | ConvertTo-Json -Compress -Depth 3))"
-# so_do: ve 48 = 3 vach tang x 4 + 2 tang x (2 nhanh x 5 + ong xa + no van + chu dem) + 2 truc x 3 + chu tram bom + truc xa x 3
 $ksd = DocKq 'so_do'; $kv0 = DocKq 'van'
-Kiem ($ksd -and $kv0 -and $ksd.ok -eq $true -and $ksd.ve -eq 48 -and $ksd.dem.SPR_VAN_OSY_DN100 -eq 2 -and $kv0.dem.SPR_VAN_OSY_DN100 -eq 2 -and -not $ksd.dem.SPR_CTDC -and
+Kiem ($ksd -and $kv0 -and $ksd.ok -eq $true -and $ksd.ve -gt 300 -and $ksd.dem.SPR_VAN_OSY_DN100 -eq 2 -and $kv0.dem.SPR_VAN_OSY_DN100 -eq 2 -and -not $ksd.dem.SPR_CTDC -and
   $ksd.dem.SPR_VAN_XK -eq $kv0.dem.SPR_VAN_XK -and $ksd.dem.ONG_DN50 -eq $kv0.dem.ONG_DN50 -and $ksd.dem.ONG_DN50 -gt 0) `
-  "so_do: mat bang 2 OS&Y + so do 2 tang x 2 truc: dem OS&Y van 2, khong FS, XK khong doi, ong so do khong cong, ve 48 (thay ve $($ksd.ve), dem $($ksd.dem | ConvertTo-Json -Compress))"
+  "so_do: mat bang 2 OS&Y + so do 2 tang x 2 truc: dem OS&Y van 2, khong FS, XK khong doi, ong so do khong cong (ve $($ksd.ve), dem $($ksd.dem | ConvertTo-Json -Compress))"
 $ksl = DocKq 'so_do_loi'
 $chuSd = if ($ksl -and $ksl.doc) { @($ksl.doc[0].ds | ForEach-Object { $_.t }) } else { @() }
 Kiem ($ksl -and $ksl.ve -eq 0 -and @($ksl.loi).Count -eq 1 -and $ksl.loi[0].ly_do -match 'OS&Y' -and
-  ($chuSd -contains ([string][char]0xB1 + '0.000')) -and ($chuSd -contains '+4.200') -and ($chuSd -contains '+8.400') -and $chuSd.Count -eq 6) `
+  ($chuSd -contains ([string][char]0xB1 + '0.000')) -and ($chuSd -contains '+4.200') -and ($chuSd -contains '+8.400') -and @($chuSd | Where-Object { $_ -match '^(T.NG 1|T.NG 2|M.I)$' }).Count -eq 3) `
   "so_do: chu cao do +-0.000 / +4.200 / +8.400 + 3 ten tang; truc DN25 khong co van OS&Y thi bao loi, khong ve ($($chuSd -join ' | '))"
 $ksb = DocKq 'so_do_bc'; $ksbl = DocKq 'so_do_bc_loi'; $ksng = DocKq 'so_do_bc_ng'
 $lng = @($ksng.loi | ForEach-Object { $_.ly_do })

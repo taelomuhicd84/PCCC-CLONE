@@ -27,11 +27,11 @@ namespace TKPCCC
         const string LAYER_BANG = "PCCC_BANG";
         const string TIEU_DE_QUY_DINH = "QUY ĐỊNH LẮP ĐẶT ĐẦU BÁO CHÁY THEO TCVN 7568-14:2025";
 
-        /// Đếm thiết bị, tuyến trong các đối tượng (cùng cách đếm của PCCC_BOC: bỏ bảng, ký hiệu sơ đồ, bản copy đè).
-        static KetQua DemTrongVung(Database db, Transaction tr, IEnumerable<ObjectId> ids, FileDanhMuc dm)
+        /// Đếm thiết bị, tuyến trong các đối tượng (cùng cách đếm của PCCC_BOC: bỏ bảng, ký hiệu sơ đồ, bản copy đè). khu: chia theo khung, đọc ở TheoKhu.
+        static KetQua DemTrongVung(Database db, Transaction tr, IEnumerable<ObjectId> ids, FileDanhMuc dm, List<Khu> khu = null)
         {
             BoiCanh bc = new BoiCanh();
-            bc.Tr = tr; bc.Dm = dm; bc.Alias = DocAlias(); bc.Khu = new List<Khu>(); bc.HeSo = HeSoMet(db); bc.Kq = new KetQua();
+            bc.Tr = tr; bc.Dm = dm; bc.Alias = DocAlias(); bc.Khu = khu ?? new List<Khu>(); bc.HeSo = HeSoMet(db); bc.Kq = new KetQua();
             foreach (ObjectId id in ids)
             {
                 Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
@@ -125,23 +125,28 @@ namespace TKPCCC
                     for (int c = 0; c < nCot; c++) t.Cells[i + 2, c].TextString = (c == 0 ? " " : "") + ds[i][c];
                 rong = new double[] { 27, 11, 13, 13 };
             }
+            DinhDangBang(t, kieu, h, rong, r => (kyHieu && r >= dau ? 2.6 : 2.2) * (!kyHieu && r == 1 ? 2 : 1), (r, c) => r >= dau && (kyHieu ? c % 2 == 1 : c == 0), mauDay);
+            return t;
+        }
+
+        /// Chữ xanh dương cao h, kiểu chữ dự án; caoDong, rong tính theo số lần cao chữ; trai(dòng, cột) = ô canh trái; mau: màu riêng của ô (dòng * 10 + cột).
+        static void DinhDangBang(Table t, ObjectId kieu, double h, double[] rong, Func<int, double> caoDong, Func<int, int, bool> trai, Dictionary<int, Color> mau = null)
+        {
             Color xanh = Color.FromColorIndex(ColorMethod.ByAci, 5);
-            for (int r = 0; r < nDong; r++)
+            for (int r = 0; r < t.Rows.Count; r++)
             {
-                t.Rows[r].Height = h * (kyHieu && r >= dau ? 2.6 : 2.2) * (!kyHieu && r == 1 ? 2 : 1);
-                for (int c = 0; c < nCot; c++)
+                t.Rows[r].Height = h * caoDong(r);
+                for (int c = 0; c < rong.Length; c++)
                 {
+                    Color m;
                     t.Cells[r, c].TextStyleId = kieu;
                     t.Cells[r, c].TextHeight = h;
-                    Color mau;
-                    t.Cells[r, c].ContentColor = mauDay.TryGetValue(r * 10 + c, out mau) ? mau : xanh;
-                    bool trai = r >= dau && (kyHieu ? c % 2 == 1 : c == 0);
-                    t.Cells[r, c].Alignment = trai ? CellAlignment.MiddleLeft : CellAlignment.MiddleCenter;
+                    t.Cells[r, c].ContentColor = mau != null && mau.TryGetValue(r * 10 + c, out m) ? m : xanh;
+                    t.Cells[r, c].Alignment = trai(r, c) ? CellAlignment.MiddleLeft : CellAlignment.MiddleCenter;
                 }
             }
-            for (int c = 0; c < nCot; c++) t.Columns[c].Width = h * rong[c];
+            for (int c = 0; c < rong.Length; c++) t.Columns[c].Width = h * rong[c];
             t.GenerateLayout();
-            return t;
         }
 
         /// PCCC_KYHIEU (kyHieu) / PCCC_QUYDINH: chọn vùng mặt bằng (Enter = cả model space; chỉ bảng ký hiệu), bấm góc trên trái, cao chữ.
@@ -311,11 +316,12 @@ namespace TKPCCC
             g.KqDoc.Add(kq);
         }
 
-        /// Thao tác spec "bang": loai "ky_hieu" (thiết bị trong "hop" [x1,y1,x2,y2], bỏ = cả bản vẽ) | "quy_dinh"; p góc trên trái; cao (chữ, mặc định 2,5 mm × 100).
+        /// Thao tác spec "bang": loai "ky_hieu" (thiết bị trong "hop" [x1,y1,x2,y2], bỏ = cả bản vẽ) | "quy_dinh" | "dau_phun" (BangDauPhun.cs); p góc trên trái; cao (chữ, mặc định 2,5 mm × 100).
         static void OpBang(GoiSpec g, Dictionary<string, object> o)
         {
             string loai = LayChu(o, "loai", "");
-            if (loai != "ky_hieu" && loai != "quy_dinh") throw new System.Exception("bang: \"loai\" là \"ky_hieu\" hoặc \"quy_dinh\"");
+            if (loai == "dau_phun") { BangDauPhun(g, o); return; }
+            if (loai != "ky_hieu" && loai != "quy_dinh") throw new System.Exception("bang: \"loai\" là \"ky_hieu\", \"quy_dinh\" hoặc \"dau_phun\"");
             bool kyHieu = loai == "ky_hieu";
             double h = LaySo(o, "cao", 0.25 / HeSoMet(g.Db));
             List<string> ma = null;

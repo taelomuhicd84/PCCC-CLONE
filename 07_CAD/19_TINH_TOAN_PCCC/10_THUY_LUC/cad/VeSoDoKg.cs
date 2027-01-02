@@ -48,8 +48,9 @@ namespace TKPCCC
             double caoChu = PhienThuyLuc.CaoChuSoDo() / heSo;
 
             TT_NapMau();
-            HinhPhang hinh = SoDoKg.Dung(PhienThuyLuc.Mang, coKq ? kq : null, PhienThuyLuc.DauVao, pc, dz, caoChu * heSo, PhienThuyLuc.SoDoGhiKq());
+            HinhPhang hinh = SoDoKg.Dung(PhienThuyLuc.Mang, coKq ? kq : null, PhienThuyLuc.DauVao, pc, dz, caoChu * heSo, PhienThuyLuc.SoDoGhiKq(), PhienThuyLuc.SoDoCaoDo());
             TT_ChepMau(db, hinh);
+            HinhPhang matBang = TT_HinhMatBang(db, caoChu * heSo); if (matBang != null) TT_ChepMau(db, matBang);
 
             int ve, xoa, soBang = 0;
             using (Transaction tr = db.TransactionManager.StartTransaction())
@@ -58,6 +59,7 @@ namespace TKPCCC
                 xoa = TT_XoaTheoDau(db, tr, "pa", pa);
                 Extents3d hop;
                 ve = TT_VeHinhPhang(db, tr, hinh, goc, caoChu, dau, out hop);
+                TT_KhoanhMatBang(db, tr, matBang, caoChu); // KhoanhMb.cs; không tính vào ve của sơ đồ
                 if (coKq && kq.So != null)
                 {
                     List<BangKq> bang = new List<BangKq>();
@@ -79,8 +81,8 @@ namespace TKPCCC
         }
 
         /// Hình phẳng (m) ⇒ Line / Polyline / Solid / BlockReference / DBText. Hộp bao hình (kể cả chữ) có góc dưới trái tại goc. caoChu (đơn vị bản vẽ): chỉ để gạch nét đứt in đúng cỡ.
-        /// Trả số entity; hop = hộp bao.
-        static int TT_VeHinhPhang(Database db, Transaction tr, HinhPhang hinh, Point3d goc, double caoChu, Dictionary<string, string> dau, out Extents3d hop)
+        /// neo (m, toạ độ của hình): điểm của hình rơi đúng goc, thay cho góc hộp bao. Trả số entity; hop = hộp bao.
+        static int TT_VeHinhPhang(Database db, Transaction tr, HinhPhang hinh, Point3d goc, double caoChu, Dictionary<string, string> dau, out Extents3d hop, double[] neo = null)
         {
             double tl = 1.0 / HeSoMet(db);
             ObjectId kieu = DamBaoKieuChu(db, tr);
@@ -129,9 +131,9 @@ namespace TKPCCC
                 TT_GhiXData(db, tr, e, dau);
             }
             if (x0 > x1) { x0 = 0; y0 = 0; x1 = 0; y1 = 0; }
-            Matrix3d doi = Matrix3d.Displacement(new Vector3d(goc.X - x0, goc.Y - y0, 0));
-            foreach (Entity e in ds) e.TransformBy(doi);
-            hop = new Extents3d(new Point3d(goc.X, goc.Y, 0), new Point3d(goc.X + (x1 - x0), goc.Y + (y1 - y0), 0));
+            Vector3d doi = neo == null ? new Vector3d(goc.X - x0, goc.Y - y0, 0) : new Vector3d(goc.X - neo[0] * tl, goc.Y - neo[1] * tl, 0);
+            foreach (Entity e in ds) e.TransformBy(Matrix3d.Displacement(doi));
+            hop = new Extents3d(new Point3d(x0 + doi.X, y0 + doi.Y, 0), new Point3d(x1 + doi.X, y1 + doi.Y, 0));
             return ds.Count;
         }
 

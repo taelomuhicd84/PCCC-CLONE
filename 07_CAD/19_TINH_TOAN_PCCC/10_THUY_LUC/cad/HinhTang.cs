@@ -1,0 +1,220 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace TKPCCC.TinhToan.ThuyLuc
+{
+    /// Một tầng của sơ đồ nguyên lý: số đầu phun theo hướng, tủ, van báo động đếm trên mặt bằng; DnVong = cỡ mạch vòng (0 = chưa biết, ghi "DN?").
+    public class TangCc
+    {
+        public string Ten = "";
+        public double Cot; // cao độ sàn, mm
+        public int Len, Xuong, Ngang, Tu, Bd, DnVong;
+        public int Dau { get { return Len + Xuong + Ngang; } }
+    }
+
+    /// Số liệu sơ đồ nguyên lý trọn bộ. Bom = null: không có trạm bơm, chân trục ghi "TỪ TRẠM BƠM"; có Bom thì Bom.Ra[j] là tuyến ra của trục j.
+    public class SoDoCc
+    {
+        public List<TangCc> Tang = new List<TangCc>(); // từ dưới lên
+        public int[] Truc = { 100 };
+        public int DnTreo = 65;        // vòng từ cỡ này thì tủ lấy nước từ vòng, nhỏ hơn thì từ trục: QCVN 10:2025/BCA H.2.15, khoá hn_ong_min của bo_tri_chuong_exit.json
+        public int DnXa = 50, BdTram;  // BdTram = số van báo động đặt ở chân trục khi không vẽ trạm bơm, 0 = mỗi trục một van
+        public double Buoc = 30;       // khoảng hai vạch tầng
+        public bool GiamAp;
+        public SoLieuBom Bom;
+
+        /// Mọi tầng có đầu phun đều có van báo động riêng: van báo động vẽ ở nhánh tầng, không vẽ ở trạm.
+        public bool BdTang { get { return Tang.Exists(t => t.Dau > 0) && !Tang.Exists(t => t.Dau > 0 && t.Bd == 0); } }
+
+        /// Thay các tuyến lên trục của trạm bơm bằng Truc (van báo động ở trạm theo BdTang, BdTram); tuyến khác giữ nguyên. DN đẩy, góp máy tự chọn không nhỏ hơn trục.
+        public void DatTruc(SoLieuBom s)
+        {
+            bool bd = Tang.Exists(t => t.Dau > 0) && !BdTang; s.Ra.RemoveAll(r => r.Truc);
+            for (int j = 0; j < Truc.Length; j++)
+            {
+                RaBom r = new RaBom(); r.Ten = "Trục " + (j + 1); r.Dn = Truc[j]; r.Truc = true;
+                r.BaoDong = bd && (BdTram == 0 || j < BdTram); r.MotChieu = bd && !r.BaoDong; s.Ra.Insert(j, r);
+                if (s.DayTuChon && s.DnDay > 0) s.DnGop = s.DnDay = Math.Max(s.DnDay, r.Dn);
+            }
+        }
+    }
+
+    /// Phần phân tầng nối vào bên phải sơ đồ cụm bơm: trục đứng, nhánh tầng, trục xả. Toạ độ mm in; (GocX; GocY) = chân trục 1 trên vạch tầng thấp nhất.
+    public partial class HinhBom
+    {
+        public const double GocX = 300, GocY = 50;
+        const double X_XA = 292, BUOC_TRUC = 6, X_VAN = 316, X_CONG = 323, X1 = 332, X2 = 396, X_CHU = 401; // trục xả; khoảng hai trục; van, công tắc dòng chảy của nhánh; hai mép mạch vòng; cột số lượng
+        const double Y_TREN = 20.5, Y_DUOI = 14.5, Y_XA = 10.5, Y_TU = 8.5, Y_TU_TRUC = 5.6, Y_TU_VONG = 9; // trên vạch sàn: cạnh trên, cạnh dưới mạch vòng, nhánh xả, nhánh tủ từ trục, đầu tủ lấy nước từ trục, từ vòng
+        const string SD = "PCCC_TT_SD_";
+
+        // tỉ lệ ký hiệu ở phần phân tầng (trạm bơm dùng TI_LE)
+        static readonly Dictionary<string, double> TI_LE_TANG = new Dictionary<string, double> {
+            { "VAN_GIAM_SAT", 0.8 }, { "VAN_KHOA", 0.8 }, { "VAN_1_CHIEU", 0.8 }, { "CONG_TAC_DONG", 0.9 }, { "VAN_BAO_DONG", 0.45 }, { "DAU_LEN", 0.6 }, { "DAU_XUONG", 0.6 }, { "DAU_NGANG", 0.6 },
+            { "TU_1", 0.4 }, { "VAN_GIAM_AP", 0.45 }, { "VAN_XA_KHI", 0.45 }, { "HONG_TIEP_TU", 0.6 } };
+
+        public static HinhPhang Phang(SoDoCc s)
+        {
+            HinhBom b = new HinhBom();
+            if (s.Bom != null) b.TramBom(s.Bom);
+            int n = s.Truc.Length, xaO = -1; int[] dinh = new int[n]; // tầng cao nhất mỗi trục cấp tới; tầng có nhánh xả
+            for (int j = 0; j < n; j++) dinh[j] = -1;
+
+            double rong = 0, xr = X_CHU + 1;
+            foreach (TangCc t in s.Tang)
+            {
+                rong = Math.Max(rong, HinhPhang.RongChu(t.Ten, CAO));
+                foreach (string q in DongDem(t)) xr = Math.Max(xr, X_CHU + 1 + HinhPhang.RongChu(q, CAO));
+            }
+            double xl = Math.Min(255, X_XA - 4 - rong);
+            for (int i = 0; i < s.Tang.Count; i++)
+            {
+                TangCc t = s.Tang[i]; double y = GocY + i * s.Buoc;
+                b.NetL("NHAN", false, xl, y, xr, y); b.NetL("NHAN", true, xl + 2.5, y, xl + 1, y + 2.5, xl + 4, y + 2.5);
+                b.Chu("NHAN", xl + 5.5, y + 2.2, (t.Cot == 0 ? "±" : t.Cot > 0 ? "+" : "-") + Math.Abs(t.Cot / 1000).ToString("0.000", CultureInfo.InvariantCulture), -1);
+                b.Chu("NHAN", xl, y - 2.4, t.Ten, -1);
+                if (t.Dau > 0) { b.VongTang(s, t, y); for (int j = 0; j < n; j++) dinh[j] = i; if (s.DnXa > 0) xaO = i; }
+                if (t.Tu > 0 && !b.TuTang(s, t, y)) dinh[n - 1] = i;
+                List<string> dem = DongDem(t);
+                for (int q = 0; q < dem.Count; q++) b.Chu("GHI_CHU", X_CHU, y + Y_TREN - 4.2 * q, dem[q], -1);
+            }
+            for (int j = 0; j < n; j++) b.TrucDung(s, j, dinh[j] < 0 ? GocY : GocY + dinh[j] * s.Buoc + Y_TREN + 2);
+            if (s.Bom == null) b.Chu("GHI_CHU", (GocX + XTruc(n - 1)) / 2, 19.6, "TỪ TRẠM BƠM", 0);
+            if (xaO >= 0)
+            {
+                b.Ong(s.DnXa, X_XA, GocY + xaO * s.Buoc + Y_XA, X_XA, 36); b.MuiTen(LopOng(s.DnXa), X_XA, 36, -90);
+                b.Chu("CHU_DN", X_XA - 2.2, 41.5, "DN" + s.DnXa, 0).Goc = Math.PI / 2;
+                b.Chu("GHI_CHU", X_XA - 1.5, 33, "XẢ VỀ HỐ GA GẦN NHẤT", 1);
+            }
+            if (s.Tang.Exists(t => t.Tu > 0)) // QCVN 10:2025/BCA H.2.13: họng chờ tiếp nước ngoài nhà, tối thiểu DN65, có van một chiều
+            {
+                b.Ngang(65, 330, XTruc(n - 1), 36.5, new double[0], "VAN_1_CHIEU", 318.0); b.Ky("HONG_TIEP_TU", 330, 36.5, 0);
+                b.Chu("GHI_CHU", 335, 38.5, "HỌNG TIẾP NƯỚC CHO XE CHỮA CHÁY", -1);
+            }
+
+            // bảng ký hiệu: chỉ ký hiệu có trên hình, thứ tự của trạm bơm trước
+            List<string> ds = new List<string>(); foreach (string ten in BANG_KY_HIEU) if (b.h.Khoi.Exists(k => k.Ten == ten)) ds.Add(ten);
+            foreach (KhoiPhang k in b.h.Khoi) if (TI_LE_TANG.ContainsKey(k.Ten) && !ds.Contains(k.Ten)) ds.Add(k.Ten);
+            b.BangKyHieu(345, 30 - HANG * ds.Count - DAU, ds);
+            b.Chu("TIEU_DE", s.Bom != null ? 215 : 347, b.h.Hop()[1] - 9, "SƠ ĐỒ NGUYÊN LÝ HỆ THỐNG CHỮA CHÁY BẰNG NƯỚC", 0).Cao = 5;
+            foreach (KhoiPhang k in b.h.Khoi) { if (!LOP.ContainsKey(k.Ten) && TI_LE_TANG.ContainsKey(k.Ten)) k.Lop = MauSd.LopKhoi(k.Ten); b.KhaiLop(k.Lop); }
+            foreach (NetPhang k in b.h.Net) b.KhaiLop(k.Lop);
+            foreach (ChuPhang k in b.h.Chu) b.KhaiLop(k.Lop);
+            return b.h;
+        }
+
+        static double XTruc(int j) { return GocX + j * BUOC_TRUC; }
+        static string LopOng(int dn) { return SD + (dn > 0 ? "ONG_DN" + dn : "ONG_THIEU_DN"); }
+
+        /// Nhánh vào (van giám sát + công tắc dòng chảy hoặc van báo động), mạch vòng, đầu phun, nhánh xả của một tầng; y = vạch sàn.
+        void VongTang(SoDoCc s, TangCc t, double y)
+        {
+            int n = s.Truc.Length; bool kin = n == 2 || t.DnVong >= s.DnTreo || t.DnVong == 0; double yd = kin ? Y_DUOI : Y_TREN;
+            for (int j = 0; j < n; j++)
+            {
+                List<double> qua = new List<double>(); for (int q = j + 1; q < n; q++) qua.Add(XTruc(q));
+                string cong = !s.BdTang ? "CONG_TAC_DONG" : j < t.Bd ? "VAN_BAO_DONG" : "VAN_1_CHIEU";
+                Ngang(s.Truc[j], XTruc(j), X1, y + (j == 0 ? Y_TREN : Y_DUOI), qua.ToArray(), "VAN_GIAM_SAT", X_VAN, cong, cong == "VAN_BAO_DONG" ? X_CONG - 2.5 : X_CONG);
+            }
+            Ong(t.DnVong, X1, y + Y_TREN, X2, y + Y_TREN);
+            if (kin) { Ong(t.DnVong, X2, y + Y_TREN, X2, y + Y_DUOI, X1, y + Y_DUOI); if (n == 1) Ong(t.DnVong, X1, y + Y_DUOI, X1, y + Y_TREN); }
+            Chu("CHU_DN", 384, y + Y_TREN + 2.2, t.DnVong > 0 ? "DN" + t.DnVong : "DN?", 0);
+
+            double[] xs = { 338, 343, 364, 369 }; // tối đa bốn ký hiệu một cạnh, nhiều hơn thì "....."
+            for (int canh = 0; canh < 2; canh++)
+            {
+                bool len = canh == 0; int so = len ? t.Len : t.Xuong + t.Ngang; double yc = y + (len ? Y_TREN : yd);
+                for (int q = 0; q < Math.Min(so, 4); q++)
+                {
+                    bool ngang = !len && (t.Xuong == 0 || q == 3 && t.Ngang > 0);
+                    Ky(len ? "DAU_LEN" : ngang ? "DAU_NGANG" : "DAU_XUONG", xs[q], yc, ngang ? -90 : 0);
+                }
+                if (so > 4) Chu("GHI_CHU", 353.5, yc + (len ? 1.8 : -1.8), ".....", 0);
+            }
+            if (s.DnXa == 0) return;
+            List<double> truc = new List<double>(); for (int j = 0; j < n; j++) truc.Add(XTruc(j));
+            Ong(s.DnXa, 328.5, y + (n == 2 ? Y_DUOI : Y_TREN), 328.5, y + Y_XA); Ngang(s.DnXa, 328.5, X_XA, y + Y_XA, truc.ToArray(), "VAN_KHOA", 314.0);
+        }
+
+        /// Tủ chữa cháy (vẽ tối đa ba). Trả true khi tủ lấy nước từ mạch vòng của tầng, không thì từ trục cuối.
+        bool TuTang(SoDoCc s, TangCc t, double y)
+        {
+            bool treo = t.Dau > 0 && t.DnVong >= s.DnTreo; int so = Math.Min(t.Tu, 3); double[] xs = { 378, 384, 390 };
+            double yo = y + (treo ? Y_DUOI : Y_TU), yt = y + (treo ? Y_TU_VONG : Y_TU_TRUC);
+            if (!treo) Ngang(50, XTruc(s.Truc.Length - 1), xs[so - 1], yo, new double[0], "VAN_KHOA", 322.0);
+            for (int q = 0; q < so; q++)
+            {
+                if (s.GiamAp)
+                {
+                    double yg = (yo + yt) / 2, nua = 2.475 * TI_LE_TANG["VAN_GIAM_AP"];
+                    Ky("VAN_GIAM_AP", xs[q], yg, 0); Ong(50, xs[q], yo, xs[q], yg + nua); Ong(50, xs[q], yg - nua, xs[q], yt);
+                }
+                else Ong(50, xs[q], yo, xs[q], yt);
+                Ky("TU_1", xs[q], yt, 0);
+            }
+            return treo;
+        }
+
+        /// Trục j từ tuyến ra của trạm bơm (không trạm: từ chân trục có van giám sát) lên van xả khí ở yDinh.
+        void TrucDung(SoDoCc s, int j, double yDinh)
+        {
+            double x = XTruc(j), y; int dn = s.Truc[j];
+            if (s.Bom != null) { y = s.Bom.Ra[j].Y; Ong(dn, X_RA, y, x, y); }
+            else
+            {
+                bool bd = s.Tang.Exists(t => t.Dau > 0) && !s.BdTang, motChieu = bd && s.BdTram > 0 && j >= s.BdTram;
+                double nuaVan = KyHieuSd.Lay("VAN_GIAM_SAT").Nua * 0.8, nua1 = KyHieuSd.Lay("VAN_1_CHIEU").Nua * 0.8;
+                Ky("VAN_GIAM_SAT", x, 26, 90); Ong(dn, x, 22, x, 26 - nuaVan); y = 26 + nuaVan;
+                if (bd) { Ky(motChieu ? "VAN_1_CHIEU" : "VAN_BAO_DONG", x, motChieu ? 31.5 : 28.6, motChieu ? 90 : 0); Ong(dn, x, y, x, motChieu ? 31.5 - nua1 : 28.6); y = motChieu ? 31.5 + nua1 : 28.6 + DAI_VBD * TI_LE_TANG["VAN_BAO_DONG"]; }
+            }
+            Ong(dn, x, y, x, yDinh); Ky("VAN_XA_KHI", x, yDinh, 0);
+            Chu("CHU_DN", x - (j == 0 ? 2.2 : 3), 41.5, "DN" + (dn > 0 ? dn.ToString() : "?"), 0).Goc = Math.PI / 2;
+        }
+        const double DAI_VBD = 11.4; // dài thân van báo động của ký hiệu, tính từ gốc
+
+        /// Ống ngang xa -> xb ở cao độ y: ngắt ở hai mép ký hiệu (tên, x…), vượt bằng nét cầu ở các x trong qua.
+        void Ngang(int dn, double xa, double xb, double y, double[] qua, params object[] kh)
+        {
+            const double R = 1; int d = xb > xa ? 1 : -1;
+            List<double[]> cho = new List<double[]>(); // {đầu, cuối, 1 = nét cầu}
+            for (int i = 0; i < kh.Length; i += 2)
+            {
+                KhoiPhang k = Ky((string)kh[i], (double)kh[i + 1], y, 0); double nua = KyHieuSd.Lay(k.Ten).Nua * k.TiLe;
+                if (k.Ten == "VAN_BAO_DONG") { k.Goc = -Math.PI / 2; cho.Add(new double[] { k.U, k.U + DAI_VBD * k.TiLe, 0 }); continue; }
+                if (d < 0 && k.Ten == "VAN_1_CHIEU") k.Goc = Math.PI; // van khác giữ tay van phía trên
+                cho.Add(new double[] { k.U - d * nua, k.U + d * nua, 0 });
+            }
+            foreach (double x in qua) cho.Add(new double[] { x - d * R, x + d * R, 1 });
+            cho.Sort((a, b) => (d * a[0]).CompareTo(d * b[0]));
+            NetPhang n = Ong(dn, xa, y);
+            foreach (double[] c in cho)
+            {
+                n.Dinh.Add(new double[] { c[0], y, c[2] == 1 ? -d : 0 });
+                if (c[2] == 1) n.Dinh.Add(new double[] { c[1], y, 0 }); else n = Ong(dn, c[1], y);
+            }
+            n.Dinh.Add(new double[] { xb, y, 0 });
+        }
+
+        static List<string> DongDem(TangCc t)
+        {
+            List<string> d = new List<string>();
+            if (t.Len > 0) d.Add("ĐẦU PHUN HƯỚNG LÊN: " + t.Len);
+            if (t.Xuong > 0) d.Add("ĐẦU PHUN HƯỚNG XUỐNG: " + t.Xuong);
+            if (t.Ngang > 0) d.Add("ĐẦU PHUN HƯỚNG NGANG: " + t.Ngang);
+            if (t.Tu > 0) d.Add("TỦ CHỮA CHÁY: " + t.Tu);
+            return d;
+        }
+
+        void KhaiLop(string lop)
+        {
+            LopPhang p; if (h.Lop.ContainsKey(lop)) return;
+            short mau; if (MAU.TryGetValue(lop, out mau)) { p = new LopPhang(); p.Mau = mau; h.Lop[lop] = p; return; }
+            foreach (LoaiNet n in MauSd.Loai) if (n.Lop.TryGetValue(lop, out p)) { h.Lop[lop] = p; return; }
+            throw new InvalidOperationException("Sơ đồ nguyên lý: layer " + lop + " không có trong MauSd.");
+        }
+        KhoiPhang Ky(string ten, double x, double y, int quay) { KhoiPhang k = Khoi(ten, x, y, TI_LE_TANG[ten]); k.Goc = quay * Math.PI / 180; return k; }
+        NetPhang Ong(int dn, params double[] p) { NetPhang n = Net(LopOng(dn), false, p); n.Day = NET_ONG; return n; }
+        void NetL(string lop, bool kin, params double[] p) { Net(SD + lop, kin, p); }
+        ChuPhang Chu(string lop, double x, double y, string s, int can) { ChuPhang c = Giua(x, y, s); c.Can = can; c.Lop = SD + lop; return c; }
+    }
+}

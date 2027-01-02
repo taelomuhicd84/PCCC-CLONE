@@ -5,7 +5,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
 {
     /// Một tuyến ra khỏi ống góp đẩy: BaoDong = qua cụm van báo động (sprinkler), không thì qua van cổng (họng, ngoài nhà).
     /// Nut: các chỗ nước vào mạng mà tuyến cấp tới; sơ đồ không gian lấy DN đường về bơm theo đó.
-    public class RaBom { public string Ten = ""; public int Dn; public bool BaoDong, TuChon; public List<int> Nut = new List<int>(); }
+    /// MotChieu = van giám sát + van một chiều (trục không mang van báo động của sơ đồ phân tầng); Y = cao độ tuyến trên hình, ghi khi vẽ.
+    /// Truc = tuyến lên trục cấp của mạng trong nhà (không phải mạch họng riêng, ngoài nhà).
+    public class RaBom { public string Ten = ""; public int Dn; public double Y; public bool BaoDong, MotChieu, Truc, TuChon; public List<int> Nut = new List<int>(); }
 
     /// Số liệu ghi trên sơ đồ nguyên lý cụm bơm. DN = 0: không ống nào của Bảng B.2 đạt vận tốc ⇒ ghi "DN?".
     public class SoLieuBom
@@ -31,7 +33,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 {
                     s.ThemRa("Ra hệ thống sprinkler" + (hg != null && !hg.Rieng ? " + họng nước" : "") + (nguon.Count > 1 ? " (trục " + (i + 1) + ")" : ""),
                         DnSat(m, nguon[i], false), kq.QNguon / nguon.Count, true, dv);
-                    s.Ra[i].Nut.Add(nguon[i]);
+                    s.Ra[i].Nut.Add(nguon[i]); s.Ra[i].Truc = true;
                 }
             }
             if (kq.ChiHong || (hg != null && hg.Rieng))
@@ -40,7 +42,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (int n in m.NutNguonHong) dn = Math.Max(dn, DnSat(m, n, true));
                 if (dn == 0 && kq.ChiHong) dn = DnSat(m, m.NutNguon, true);
                 s.ThemRa("Ra họng nước chữa cháy trong nhà", dn, kq.QVT, false, dv);
-                s.Ra[s.Ra.Count - 1].Nut.AddRange(m.NutNguonHong.FindAll(n => DnSat(m, n, true) == dn)); if (kq.ChiHong) s.Ra[s.Ra.Count - 1].Nut.Add(m.NutNguon);
+                s.Ra[s.Ra.Count - 1].Nut.AddRange(m.NutNguonHong.FindAll(n => DnSat(m, n, true) == dn)); if (kq.ChiHong) { s.Ra[s.Ra.Count - 1].Nut.Add(m.NutNguon); s.Ra[s.Ra.Count - 1].Truc = true; }
             }
             if (dv.QNgoai > 0)
             {
@@ -75,6 +77,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return s;
         }
 
+        /// Áp bơm quá 0,4 MPa (40 m.c.n) thì tủ phải có van giảm áp: TCVN 7336:2021 5.2.23 (tcvn-7336-2021-thuy-luc.md:360).
+        public static bool CanGiamAp(double h) { return h > 40; }
+
         void ThemRa(string ten, int dn, double q, bool baoDong, DauVaoMang dv)
         {
             RaBom r = new RaBom();
@@ -108,7 +113,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
     /// Sơ đồ nguyên lý cụm bơm ra HinhPhang: đơn vị mm in (chữ cao 2,5), x sang phải, y lên. Bố cục đo theo hồ sơ mẫu của người dùng;
     /// GIAN = khoảng nới giữa bơm và khớp mềm đẩy để tên bơm chữ Arial không đè cáp.
-    public class HinhBom
+    public partial class HinhBom
     {
         const double CAO = 2.5, NET_ONG = 0.3, NET_BANG = 0.25, GIAN = 8;
         const double XG = 208.7 + GIAN, X_RA = 272.4 + GIAN, BUOC_RA = 12.8; // trục ống góp; mũi tên tuyến ra; khoảng hai tuyến ra
@@ -133,15 +138,21 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static HinhPhang Tao(SoLieuBom s)
         {
             HinhBom b = new HinhBom();
-            foreach (KeyValuePair<string, short> l in MAU) { LopPhang p = new LopPhang(); p.Mau = l.Value; b.h.Lop[l.Key] = p; }
-            b.BeNuoc(s.Bom.VBe);
-            b.BaTuyen(s);
-            b.TuDien();
-            double yTren = b.TuyenRa(s), yTiep = b.PhiaOngGop(s);
-            b.ChuThich();
-            b.BangKyHieu(yTren);
-            b.BangBom(s.Bom, Math.Min(-96, yTiep - 36));
+            b.BangKyHieu(247.4, b.TramBom(s), BANG_KY_HIEU);
             return b.h;
+        }
+
+        /// Cụm bơm không có bảng ký hiệu. Trả mép dưới chỗ đặt bảng ký hiệu góc trên phải.
+        double TramBom(SoLieuBom s)
+        {
+            foreach (KeyValuePair<string, short> l in MAU) { LopPhang p = new LopPhang(); p.Mau = l.Value; h.Lop[l.Key] = p; }
+            BeNuoc(s.Bom.VBe);
+            BaTuyen(s);
+            TuDien();
+            double yTren = TuyenRa(s), yTiep = PhiaOngGop(s);
+            ChuThich();
+            BangBom(s.Bom, Math.Min(-96, yTiep - 36));
+            return yTren;
         }
 
         void BeNuoc(double vBe)
@@ -223,7 +234,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (RaBom r in s.Ra)
             {
                 double y = r.BaoDong ? -5.3 + BUOC_RA * (tren - 1 - iTren++) : -24.3 - BUOC_RA * duoi++;
-                Tuyen(XG, y, 0, X_RA - XG, r.BaoDong ? "VAN_GIAM_SAT" : "VAN_CONG", 8.95); MuiTen(ONG, X_RA, y, 0);
+                r.Y = y;
+                if (r.MotChieu) Tuyen(XG, y, 0, X_RA - XG, "VAN_GIAM_SAT", 8.95, "VAN_1_CHIEU", 20);
+                else Tuyen(XG, y, 0, X_RA - XG, r.BaoDong ? "VAN_GIAM_SAT" : "VAN_CONG", 8.95);
+                MuiTen(ONG, X_RA, y, 0);
                 if (r.BaoDong) Dat("VAN_BAO_DONG", 222.7 + GIAN, y, -90);
                 Viet(232.5 + GIAN, y + 0.8, Dn(r.Dn, r.TuChon)); Viet(232.1 + GIAN, y - 5.5, r.Ten);
             }
@@ -271,24 +285,28 @@ namespace TKPCCC.TinhToan.ThuyLuc
             for (int i = 0; i < 5; i++) { So(162, -35.7 - 5.25 * i, i + 1); Viet(164.9, -36.95 - 5.25 * i, goi[i]); }
         }
 
-        /// Bảng ký hiệu góc trên phải, mép dưới ở y.
-        void BangKyHieu(double y)
+        const double HANG = 6.1, DAU = 7.9; // cao một dòng, cao dòng tiêu đề bảng ký hiệu
+
+        /// Bảng ký hiệu của các ký hiệu ds, góc dưới trái ở (X; y).
+        void BangKyHieu(double X, double y, IList<string> ds)
         {
-            const double HANG = 6.1, DAU = 7.9, X = 247.4, XC = X + 16, X2 = X + 83;
-            int n = BANG_KY_HIEU.Length; double dinh = y + HANG * n + DAU;
+            int n = ds.Count; double XC = X + 16, rong = 67, dinh = y + HANG * n + DAU;
+            foreach (string t in ds) rong = Math.Max(rong, HinhPhang.RongChu(NghiaKh(t), CAO) + 7);
+            double X2 = XC + rong;
             Khung(X, y, X2, dinh); Day(KY, NET_BANG, XC, y, XC, dinh);
             Giua((X + XC) / 2, dinh - DAU / 2, "KÝ HIỆU"); Giua((XC + X2) / 2, dinh - DAU / 2, "GIẢI THÍCH KÝ HIỆU");
             for (int i = 0; i < n; i++)
             {
-                double yt = dinh - DAU - HANG * i, goc = BANG_KY_HIEU[i] == "VAN_AN_TOAN" ? Math.PI / 2 : 0;
-                KhoiSd k = KyHieuSd.Lay(BANG_KY_HIEU[i]); double[] b = k.Hop;
+                double yt = dinh - DAU - HANG * i, goc = ds[i] == "VAN_AN_TOAN" ? Math.PI / 2 : 0;
+                KhoiSd k = KyHieuSd.Lay(ds[i]); double[] b = k.Hop;
                 if (goc > 0) b = new double[] { -b[3], b[0], -b[1], b[2] }; // van an toàn nằm ngang như mẫu
                 double tl = Math.Min(1, Math.Min(5 / (b[3] - b[1]), 11 / (b[2] - b[0])));
                 Day(KY, NET_BANG, X, yt, X2, yt);
                 KhoiPhang q = Khoi(k.Ten, (X + XC) / 2 - tl * (b[0] + b[2]) / 2, yt - HANG / 2 - tl * (b[1] + b[3]) / 2, tl); q.Goc = goc;
-                Viet(XC + 2.6, yt - HANG / 2 - CAO / 2, k.Ten == "HONG_LAY" ? "HỌNG LẤY NƯỚC CHỮA CHÁY" : k.Nghia);
+                Viet(XC + 2.6, yt - HANG / 2 - CAO / 2, NghiaKh(k.Ten));
             }
         }
+        static string NghiaKh(string ten) { return ten == "HONG_LAY" ? "HỌNG LẤY NƯỚC CHỮA CHÁY" : KyHieuSd.Lay(ten).Nghia; }
 
         /// Bảng bơm song ngữ góc dưới trái (mép trên ở y), ghi chú bên phải bảng.
         void BangBom(BomChon b, double y)

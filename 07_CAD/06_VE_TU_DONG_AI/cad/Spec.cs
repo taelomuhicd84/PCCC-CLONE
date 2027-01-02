@@ -43,6 +43,7 @@ namespace TKPCCC
             public List<object> KqPdf = new List<object>();                                 // số đối tượng + layer của từng thao tác "pdf"
             public List<object> KqVung = new List<object>();                                 // vùng tự dựng của "vung_tu_dong" (NhanVung.cs)
             public List<object> KqDayBc = new List<object>();                               // từng zone của "day_bc" (DayBc.cs)
+            public Dictionary<string, double> DauSpr;                                        // tổng đầu phun các "so_do" spr đã vẽ trong gói, để "bang" dau_phun dùng lại
             public Dictionary<string, object> KqNguon;                                       // kết quả bảng tính nguồn của "so_do" bc (SoDo.cs)
         }
 

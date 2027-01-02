@@ -40,9 +40,7 @@ namespace TKPCCC
             TT_ChepMau(db, h);
             // hình tính bằng mm in (chữ cao CHU) ⇒ m thật, đơn vị của TT_VeHinhPhang
             double k = caoChu * HeSoMet(db) / KyHieuSd.CHU;
-            foreach (NetPhang n in h.Net) { n.Day *= k; foreach (double[] d in n.Dinh) { d[0] *= k; d[1] *= k; } }
-            foreach (KhoiPhang q in h.Khoi) { q.U *= k; q.V *= k; q.TiLe *= k; }
-            foreach (ChuPhang c in h.Chu) { c.U *= k; c.V *= k; c.Cao *= k; }
+            h.PhongTo(k);
             double[] b = h.Hop(); // mép trên, mép dưới là khung bảng nên chiều cao đúng bằng hộp bao đo trong CAD
             goc = new Point3d(goc.X, goc.Y - (b[3] - b[1]) / HeSoMet(db), 0);
             Dictionary<string, string> dau = new Dictionary<string, string>();
