@@ -54,6 +54,7 @@ namespace TKPCCC
 
         static List<TT_TangTa> TT_TaDoc(Database db, List<MatBangMp> ds, List<string> luuY)
         {
+            foreach (MatBangMp x in ds) if (x.Ten == "" && x.Chu == "") x.Chu = TT_TaTimTen(db, x); // tên tờ viết font cũ, hay nằm dưới cửa sổ
             List<TT_TangTa> kq = ds.ConvertAll(mb => { int n = luuY.Count; TT_TangTa t = new TT_TangTa { Mb = mb, Ten = TT_TaTenTang(mb, luuY) }; if (luuY.Count > n) t.Sot = mb.Chu == "" ? "mặt bằng không có tên" : "\"" + mb.Chu + "\""; return t; });
             TT_TaLau(kq, luuY);
             TT_TaKhoiNha(kq);
@@ -153,7 +154,7 @@ namespace TKPCCC
         static string TT_TaTenTang(MatBangMp mb, List<string> luuY)
         {
             string t = mb.Ten;
-            if (t == "") { luuY.Add("Không đọc được tên mặt bằng: đang ghi tầng 1, sửa ở cột Tầng của bảng cửa."); return "1"; }
+            if (t == "" && mb.Chu == "") { luuY.Add("Không đọc được tên mặt bằng: đây là tầng mấy, tầng hầm hay tầng nổi? Ghi tên dưới hình (vd MẶT BẰNG TẦNG HẦM) rồi chạy lại. Đang tính tạm như tầng 1, sửa ở cột Tầng của bảng cửa."); return "1"; }
             bool sot; string day = TangTa.TrongTen(mb.Chu, out sot);
             if (day != "")
             {

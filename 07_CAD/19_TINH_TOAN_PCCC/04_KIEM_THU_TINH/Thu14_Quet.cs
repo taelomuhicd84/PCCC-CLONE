@@ -47,7 +47,7 @@ namespace TKPCCC
         static NenKhoi DungNenKhoi(Database db, Transaction tr, bool xem, double[] khung) { return new NenKhoi(); }
         static double[] HopWcs(Extents3d e, Matrix3d m) { return new double[4]; }
         static void KiemEsc() { }
-        const string LAYER_VUNG = "PCCC_VUNG"; static string ToaDoGon(Point2d p) { return p.X + "," + p.Y; }
+        const string LAYER_VUNG = "PCCC_VUNG"; static string TT_TaTimTen(Database db, MatBangMp mb) { return ""; } static string ToaDoGon(Point2d p) { return p.X + "," + p.Y; }
         static bool TT_HkTrong(double[] h, Point2d p) { return p.X >= h[0] && p.X <= h[2] && p.Y >= h[1] && p.Y <= h[3]; }
 
         static MatBangMp QMb(string ten, string chu, int soTang, double gx) { return new MatBangMp { Ten = ten, Chu = chu, SoTang = soTang, GocX = gx, GocY = 0, M = 1, H = new double[] { gx - 1, -1, gx + 30, 20 } }; }
