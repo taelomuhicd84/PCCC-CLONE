@@ -44,7 +44,8 @@ CcGhi 'cc_dem' (@(CcTang 50000 0 3 0 1 @(, @('SPR_DAU_UP', 19000, -2000))) + @(C
 $ccVbd = { param($y, $a, $b) CcSd 600000 $y @((CcT 'T1' 0 ",`"dem`":{`"SPR_DAU_UP`":9$a}"), (CcT 'T2' 3000 ",`"dem`":{`"SPR_DAU_UP`":9$b}")) $ccBom }
 CcGhi 'cc_van' @((& $ccVbd 0 ',"SPR_VAN_BD":1' ',"SPR_VAN_BD":1'), (& $ccVbd 200000 ',"SPR_VAN_BD":1' ''), (& $ccVbd 400000 '' ''))
 # --- khong co so lieu bom; chi co tu; gioi han mot cum van bao dong
-CcGhi 'cc_khac2' @((CcSd 800000 0 @((CcT 'T1' 0 ',"dem":{"SPR_DAU_UP":9}')) ',"truc":["ONG_DN100","ONG_DN100"]'), (CcSd 800000 200000 @((CcT 'T1' 0 ',"dem":{"HVT_TU":2}')) ',"truc":["ONG_DN65"],"bom":{"q":5,"h":40,"be":54}'), (CcSd 800000 400000 @((CcT 'T1' 0 ',"dem":{"SPR_DAU_UP":9}')) ',"truc":["ONG_DN100","ONG_DN100"],"bom":{"q":35,"h":50,"be":400,"du_phong":"dien","cho_be":"ngang","hang":"D","q_bu":1.5,"h_bu":63}'))
+CcGhi 'cc_khac2' @((CcSd 800000 0 @((CcT 'T1' 0 ',"dem":{"SPR_DAU_UP":9}')) ',"truc":["ONG_DN100","ONG_DN100"]'), (CcSd 800000 200000 @((CcT 'T1' 0 ',"dem":{"HVT_TU":2}')) ',"truc":["ONG_DN65"],"bom":{"q":5,"h":40,"be":54}'), (CcSd 800000 400000 @((CcT 'T1' 0 ',"dem":{"SPR_DAU_UP":9}')) ',"truc":["ONG_DN100","ONG_DN100"],"bom":{"q":35,"h":50,"be":400,"du_phong":"dien","cho_be":"ngang","hang":"D","q_bu":1.5,"h_bu":63}'),
+  (CcSd 800000 600000 @((CcT 'T1' 0 ',"dem":{"HVT_TU":4}'), (CcT 'T2' 3000 ',"dem":{"HVT_TU":4}')) ',"bom":{"q":10,"h":50,"be":1250,"dn_cap_be":80,"dn_tiep":100,"dn_thu":65}'))
 # --- van tren mat bang: hai van cong kep van bao dong, van xa khi, dong ho ap, hong tiep nuoc ve dung cho, dung so
 CcGhi 'cc_mb' (@(CcTang 0 60000 6 0 1 @(@('SPR_VAN_BD', 3000, 1000), @('SPR_VAN_OSY_DN80', 2000, 1000), @('SPR_VAN_OSY_DN80', 4000, 1000), @('SPR_VAN_XK', 9000, 3500), @('DH_AP', 9500, 3500), @('NUOC_TIEP', 1500, 500))) + (CcSd 1600000 0 @((CcT 'T1' 0 ",`"hop`":$(CcHop 0 60000)")) $ccBom))
 $ccCum = { param($y, $ds) CcSd 1000000 $y @($i = 0; foreach ($d in $ds) { CcT "T$i" ($i * 3000) ",`"dem`":{$d}"; $i++ }) $ccBom }
@@ -59,6 +60,7 @@ $ccSai = [ordered]@{
   denhau = @('nhau', (CcSd 0 300000 @((CcT 'T1' 0 ",`"hop`":$(CcHop 0 0)"), (CcT 'T2' 3000 ',"hop":[10000,5000,40000,15000]')) $ccBom))
   mala = @('SPR_DAU_DWN', (CcSd 0 300000 @((CcT 'T1' 0 ',"dem":{"SPR_DAU_DWN":9}')) $ccBom))
   hang = @('"hang"', (CcSd 0 300000 @((CcT 'T1' 0 ',"dem":{"SPR_DAU_UP":9}')) ',"bom":{"q":35,"h":50,"be":126,"hang":"F"}'))
+  dn = @('"dn_cap_be"', (CcSd 0 300000 @((CcT 'T1' 0 ',"dem":{"HVT_TU":2}')) ',"bom":{"q":10,"h":50,"be":54,"dn_cap_be":77}'))
   de = @('"p"', (CcSd 0 0 @((CcT 'T1' 0 ",`"hop`":$(CcHop 0 0)")) $ccBom))
 }
 foreach ($x in $ccSai.Keys) { CcGhi "cc_s_$x" @($ccSai[$x][1]) }
@@ -86,6 +88,9 @@ Kiem (@($ccW | Where-Object { $_.n -match 'DAU_|VAN_BAO_DONG|CONG_TAC_DONG' -and
 $ccV = CcTrong $x4Cc 760000 310000 900000 500000; $q = @($kCc.doc)[1].tram; $r = @($kCc.doc)[2].tram
 Kiem ($q.so_bom -eq 2 -and $q.dn_bu -eq 0 -and $q.gio_phuc_hoi -eq 24 -and (CcKhoi $ccW 'BOM') -eq 2 -and (CcKhoi $ccW 'BOM_BU') -eq 0 -and (CcKhoi $ccW 'BINH_TICH_AP') -eq 0 -and (CcKhoi $ccW 'RO_HUT') -eq 3) "so_do spr chi co tu: tram 2 bom, khong bu ap, khong binh tich ap ($($q | ConvertTo-Json -Compress))"
 Kiem ($r.so_bom -eq 3 -and $r.du_phong -eq 'dien' -and $r.cho_be -eq 'ngang' -and $r.gio_phuc_hoi -eq 36 -and $r.dn_tiep -eq 80 -and $r.dn_bu -eq 50 -and (CcKhoi $ccV 'BOM_BU') -eq 1 -and (CcKhoi $ccV 'RO_HUT') -eq 0 -and @($ccV | Where-Object { $_.n -eq 'EP-02' }).Count -eq 2 -and @($ccV | Where-Object { $_.n -match 'DP-01|M.I N..C' }).Count -eq 0 -and @($ccV | Where-Object { $_.n -eq '1,5' -or $_.n -eq '63' }).Count -eq 2) "so_do spr bom du phong dong co dien, be ngang bom, hang D: EP-02, khong ro hut, khong moi, phuc hoi 36 gio ($($r | ConvertTo-Json -Compress))"
+$ccV = CcTrong $x4Cc 760000 510000 900000 700000; $q = @($kCc.doc)[3].tram
+Kiem (($q.dn_truc -join ' ') -eq '100' -and $q.dn_gop -eq 100 -and (CcBao $kCc 3 'Ch.a bi.t c. tr.c c.p.+DN100') -eq 1 -and @($ccV | Where-Object { $_.n -match '^DN(15|20|25|32)$' }).Count -eq 0) "so_do spr chi co tu, co bom, khong khai truc: truc DN100 kem canh bao, khong phai DN15 ($($q | ConvertTo-Json -Compress)) $(CcLoi $kCc)"
+Kiem ($q.dn_cap_be -eq 80 -and $q.dn_tiep -eq 100 -and $q.dn_thu -eq 65 -and @($ccV | Where-Object { $_.n -match 'NG DN80$' }).Count -ge 2 -and (CcBao $kCc 3 '5\.7\.13') -eq 1) "so_do spr khai dn_cap_be, dn_tiep, dn_thu: len hinh; be 1250 m3 nhac chia hai be"
 $kCc = DocKq 'cc_mb'; $ccV = CcTrong $x4Cc 1560000 -90000 1700000 100000
 Kiem ($kCc.ok -and (CcKhoi $ccV 'VAN_BAO_DONG') -eq 2 -and (CcKhoi $ccV 'VAN_XA_KHI') -eq 3 -and (CcKhoi $ccV 'VAN_CONG') -eq 0 -and @($ccV | Where-Object { $_.n -match '^DN50 X' }).Count -eq 1) "so_do spr theo mat bang: 1 van bao dong, 1 van xa khi + 1 o ong gop (them bang ky hieu), khong van cong thuong, 1 ong xa cuoi vong (bd $(CcKhoi $ccV 'VAN_BAO_DONG') xk $(CcKhoi $ccV 'VAN_XA_KHI')) $(CcLoi $kCc)"
 $kCc = DocKq 'cc_cum'; $ccV = @(0..3 | ForEach-Object { CcBao $kCc $_ 'M.t c.m van b.o ..ng' })

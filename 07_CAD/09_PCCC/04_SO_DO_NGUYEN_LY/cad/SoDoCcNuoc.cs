@@ -249,6 +249,7 @@ namespace TKPCCC
                 dv.DuPhongDien = dp == "dien"; dv.ChoBe = cho; dv.GioPhucHoi = Bang7336.Nguong(gio); dv.GioDau = LaySo(b, "gio_dau", dv.GioDau); dv.KwDiesel = LaySo(b, "kw", double.NaN);
                 if (!(dv.GioDau > 0) || dv.KwDiesel <= 0) throw new System.Exception("\"bom\": \"gio_dau\" (giờ), \"kw\" (công suất động cơ diesel) phải > 0");
                 dv.QBu = LaySo(b, "q_bu", double.NaN); dv.HBu = LaySo(b, "h_bu", double.NaN); if (dv.QBu <= 0 || dv.HBu <= 0) throw new System.Exception("\"bom\": \"q_bu\" (l/s), \"h_bu\" (m) phải > 0");
+                dv.DnCapBe = CcDnTram(b, "dn_cap_be"); dv.DnTiep = CcDnTram(b, "dn_tiep"); dv.DnThu = CcDnTram(b, "dn_thu");
                 if (Lay(b, "bu") != null) dv.BomBu = LayCo(b, "bu", true) ? "co" : "khong";
                 KetQuaMang kq = new KetQuaMang(); kq.ChiHong = !coDau; // hệ chỉ có họng nước: trạm 2 bơm
                 return SoLieuBom.Tu(new MangOng(), kq, dv);
@@ -257,10 +258,17 @@ namespace TKPCCC
             nguon = "phien"; return SoLieuBom.Tu(PhienThuyLuc.Mang, PhienThuyLuc.KetQua, PhienThuyLuc.DauVao);
         }
 
+        static int CcDnTram(Dictionary<string, object> b, string khoa)
+        {
+            double dn = LaySo(b, khoa, 0);
+            if (Lay(b, khoa) != null && Array.IndexOf(ThamSoTl.DN_TRAM, dn.ToString(CultureInfo.InvariantCulture)) < 0) throw new System.Exception("\"bom\": \"" + khoa + "\" là một trong các DN " + string.Join(", ", ThamSoTl.DN_TRAM.Skip(1)));
+            return (int)dn;
+        }
+
         /// Khung đã tính của phiên thủy lực chạm ít nhất một khung trong hop; phiên tính cả bản vẽ hoặc không có khung để so thì coi là có.
         static bool CcTrongPhien(IEnumerable<double[]> hop) { List<double[]> h = hop.ToList(); return h.Count == 0 || PhienThuyLuc.DuLieu.Tang.Exists(t => t.Khung == null || h.Exists(x => CcCat(x, t.Khung))); }
 
-        /// DN từng trục cấp: "truc", không có thì các tuyến ra trục của phiên, không nữa thì một trục DN100 kèm cảnh báo.
+        /// DN từng trục cấp: "truc", không có thì các tuyến ra trục đã biết cỡ của phiên, không nữa thì một trục DN100 kèm cảnh báo.
         static int[] CcTruc(GoiSpec g, Dictionary<string, object> o, SoLieuBom bom, List<string> bao)
         {
             object ot = Lay(o, "truc"); List<int> dn = new List<int>();
@@ -272,7 +280,7 @@ namespace TKPCCC
                     if (TimMa(g.Dm, CC_OSY + ma.Substring(4)) == null) throw new System.Exception("danh mục không có van OS&Y cho trục " + ma + " (có SPR_VAN_OSY_DN50..DN200)");
                     dn.Add(CcDn(ma));
                 }
-            else if (bom != null) dn = bom.Ra.Where(r => r.Truc).Select(r => r.Dn).ToList();
+            else if (bom != null) dn = bom.Ra.Where(r => r.Truc && !r.TuChon).Select(r => r.Dn).ToList();
             if (ot != null && dn.Count == 0) throw new System.Exception("\"truc\" rỗng");
             if (dn.Count > 2) throw new System.Exception((ot != null ? "\"truc\" có " : "phiên tính có ") + dn.Count + " trục cấp, sơ đồ vẽ nhiều nhất 2: ghi \"truc\" một hoặc hai mã ống, cụm khác vẽ bằng so_do riêng");
             if (dn.Count == 0) { dn.Add(100); bao.Add("Chưa biết cỡ trục cấp: vẽ một trục DN100, ghi \"truc\" cho đúng."); }

@@ -195,7 +195,7 @@ namespace TKPCCC
         static string TT_DnTuChon(SoLieuBom s)
         {
             List<string> ds = new List<string>(); if (s.HutTuChon) ds.Add("hút DN" + s.DnHut); if (s.CoBu) ds.Add("bơm bù DN" + s.DnBu);
-            foreach (RaBom r in s.Ra) if (r.TuChon) ds.Add(r.Ten.Substring(0, 1).ToLower() + r.Ten.Substring(1) + " DN" + r.Dn);
+            foreach (RaBom r in s.Ra) if (r.TuChon) ds.Add(r.Ten.Substring(0, 1).ToLower() + r.Ten.Substring(1) + " DN" + r.Dn + (r.Ten.StartsWith("Ra họng nước") ? " (đề xuất: " + SoVn.VietGon(SoLieuBom.V_DAY, 1) + " m/s, không dưới DN họng)" : ""));
             if (ds.Count == 0) return ""; return "ống máy tự chọn theo vận tốc hút ≤ " + SoVn.VietGon(TriSoTl.V_HUT, 1) + " m/s, tuyến ra ≤ " + SoVn.VietGon(TriSoTl.V_MAX, 1) + " m/s (TCVN 7336:2021 B.1.9): " + string.Join(", ", ds.ToArray()) + ". ";
         }
 

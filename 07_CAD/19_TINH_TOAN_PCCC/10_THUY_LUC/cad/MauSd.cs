@@ -79,7 +79,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         /// Layer mẫu (tên gốc) mà ký hiệu nằm trên đó, như SoDoKg.Kh và HinhBom.LOP.
         public static string LopKhoi(string ten)
         {
-            string t = ten == "BOM" || ten == "BOM_BU" ? "BOM_MAY" : Array.IndexOf(new string[] { "KHOP_MEM", "Y_LOC", "DONG_HO", "BINH_TICH_AP", "TU_BOM", "VAN_PHAO" }, ten) >= 0 ? "BOM_KYHIEU"
+            string t = ten == "BOM" || ten == "BOM_BU" ? "BOM_MAY" : Array.IndexOf(new string[] { "KHOP_MEM", "Y_LOC", "DONG_HO", "BINH_TICH_AP", "TU_BOM_2", "VAN_PHAO" }, ten) >= 0 ? "BOM_KYHIEU"
                 : ten == "RO_HUT" || ten == "CONG_TAC_AP" || ten == "VAN_AN_TOAN" ? "BOM_ONG" : ten.Contains("DAU") ? "DAU" : ten.Contains("TU_") ? "TU" : ten.StartsWith("HONG_") ? "HONG_TIEP" : "VAN";
             return TIEN_TO_LOP + t;
         }

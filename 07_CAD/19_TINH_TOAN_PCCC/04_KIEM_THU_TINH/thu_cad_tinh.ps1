@@ -449,6 +449,8 @@ $q = Dong $d14 'QUET'; $k = Dong $d14 'KQ'; $sb = Dong $d14 'SODOBOM'
 if ($q.Count -eq 2 -and $k.Count -eq 2 -and $sb.Count -eq 2) {
   $a = Kq $k[0]; $ve = [int](Truong $sb[0] 've')
   Kiem ($ve -gt 200 -and (Truong $sb[0] 'xoa') -eq '0' -and (Truong $sb[0] 'ra') -eq '2' -and [double](Truong $sb[0] 'q') -ge $a.qct -and [int](Truong $sb[0] 'dn_hut') -ge [int](Truong $sb[0] 'dn_day')) "P PCCC_TT_SODOBOM ve so do 2 truc (ca\A.json khai 2), Q bom >= Q_CT" $sb[0]
+  $v = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\p.out.txt")) -replace '[\r\n\x00]', ''
+  Kiem ([regex]::Matches($v, 'C.nh b.o: B.n d.u b.m diesel').Count -eq 2 -and [regex]::Matches($v, 'C.nh b.o: Tr.m 3 b.m').Count -eq 2) "P PCCC_TT_SODOBOM bao gio dau, van toc de xuat moi lan ve" ''
   Kiem ([int](Truong $sb[1] 'xoa') -eq $ve -and [int](Truong $sb[1] 've') -eq $ve) "P ve lai: xoa het ban cu, ve lai du" $sb[1]
   Kiem ($q[1] -eq $q[0] -and (Kq $k[1]).qct -eq $a.qct) "P quet lai co so do nam trong khung: khong nhan net so do" "$($q[0]) / $($q[1])"
 } else { Kiem $false "P" "QUET $($q.Count), KQ $($k.Count), SODOBOM $($sb.Count) (mong 2, 2, 2)" }

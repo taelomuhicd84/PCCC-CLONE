@@ -143,6 +143,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public string BomBu = "", ChoBe = "";          // TL_BOM_BU: "" tự động (hệ chỉ có họng nước thì không bơm bù áp) | "co" | "khong"; TL_CHO_BE: "" theo ZNuoc, ZBom | "duoi" | "ngang"
         public bool DuPhongDien;                       // TL_BOM_DU_PHONG: bơm dự phòng động cơ điện, không thì diesel
         public double GioPhucHoi = double.NaN;         // giờ phục hồi bể cho phép theo TL_HANG_NHA (QCVN 10:2025/BCA H.1.3.4); NaN = 24 h
+        public int DnCapBe, DnTiep, DnThu;             // TL_DN_CAP_BE, TL_DN_TIEP, TL_DN_THU: cỡ người dùng chọn cho ống cấp bể, họng tiếp nước, đường thử bơm; 0 = máy chọn
         public double GioDau = 3, KwDiesel = double.NaN; // TL_GIO_DAU: giờ chạy bồn dầu phải đủ, ĐỀ XUẤT (7/9 công trình mẫu); TL_KW_DIESEL: công suất động cơ, NaN = chưa chọn máy
         public double DsNut = 0.05, DsDau = 0.30, DsHong = 1.0, DsOngDung = 0.5, DsChuDn = 0.6;
         public List<string> CanhBaoVao = new List<string>(); // ThamSoTl.DocVao: ô mặc định cần lưu ý (Z bơm chưa nhập, hệ số CT3…) ⇒ GiaiMang chép vào kq.CanhBao

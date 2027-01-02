@@ -16,7 +16,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         /// ống họng tiếp nước 7,5 m/s (65 và 50 l/s ra DN100, 16,5 l/s ra DN80: đúng 3/3 tờ biết lưu lượng); ống cấp bể 2 m/s (1/2 tờ có tính).
         public const double V_DAY = 5, V_TIEP = 7.5, V_CAP_BE = 2;
         public const int DN_MOI = 25, DN_AN_TOAN = 50, BINH_LIT = 100;      // trị số thường dùng ở tờ mẫu, không có số tính
-        const int DN_BU_MIN = 50, DN_THU_MIN = 50, DN_CAP_MIN = 40, DN_BINH = 50; // cỡ nhỏ nhất gặp ở tờ mẫu (bù áp DN50: 6/9)
+        const int DN_BU_MIN = 50, DN_THU_MIN = 50, DN_CAP_MIN = 40, DN_BINH = 50; // không khai thì cỡ nhỏ nhất gặp ở tờ mẫu (bù áp DN50: 6/9)
         const double KG_KWH = 0.228, KG_LIT = 0.85;                         // dầu diesel: công thức của tờ mẫu, kW × 0,228 / 0,85 × giờ
         const int DN_NGOAI_MIN = 100; // QCVN 10:2025/BCA H.1.4.5 (qcvn10-2025-phu-luc-h.md:119): khu dân cư, cơ sở sản xuất "không được nhỏ hơn 100 mm"
         public BomChon Bom;
@@ -27,7 +27,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double GioDau, KwDiesel, LitDau;       // bồn dầu: giờ chạy (đề xuất), kW động cơ, lít; NaN = chưa chọn máy
         public bool CoBu { get { return Bom.CoBu; } } // có bơm bù áp, bình tích áp
         public int SoBom { get { return CoBu ? 3 : 2; } }
-        public bool HutTuChon, DayTuChon;             // DN không có ở bảng "Về bơm": máy chọn, lệnh vẽ báo ở cảnh báo, không ghi lên hình
+        public bool HutTuChon, DayTuChon, TiepTuChon, ThuTuChon, CapTuChon;             // DN không có ở bảng "Về bơm": máy chọn, lệnh vẽ báo ở cảnh báo, không ghi lên hình
         public List<RaBom> Ra = new List<RaBom>();
 
         public static SoLieuBom Tu(MangOng m, KetQuaMang kq, DauVaoMang dv)
@@ -54,7 +54,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (int n in m.NutNguonHong) dn = Math.Max(dn, DnSat(m, n, true));
                 if (dn == 0 && kq.ChiHong) dn = DnSat(m, m.NutNguon, true);
                 s.ThemRa("Ra họng nước chữa cháy trong nhà", dn, kq.QVT, false, dv);
-                s.Ra[s.Ra.Count - 1].Nut.AddRange(m.NutNguonHong.FindAll(n => DnSat(m, n, true) == dn)); if (kq.ChiHong) { s.Ra[s.Ra.Count - 1].Nut.Add(m.NutNguon); s.Ra[s.Ra.Count - 1].Truc = true; }
+                s.Ra[s.Ra.Count - 1].Nut.AddRange(m.NutNguonHong.FindAll(n => DnSat(m, n, true) == dn));
+                // chưa biết cỡ: cùng vận tốc ống đẩy, không nhỏ hơn van họng (QCVN 10:2025/BCA H.2.7 chú thích 2: DN50, DN65), ĐỀ XUẤT
+                if (s.Ra[s.Ra.Count - 1].TuChon) s.Ra[s.Ra.Count - 1].Dn = KhongDuoi(hg != null ? hg.Dn : 50, DnNho(kq.QVT, V_DAY, dv));
+                if (kq.ChiHong) { s.Ra[s.Ra.Count - 1].Nut.Add(m.NutNguon); s.Ra[s.Ra.Count - 1].Truc = true; }
             }
             if (dv.QNgoai > 0)
             {
@@ -87,13 +90,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
             s.HutKhongNhoHonDay();
             s.DnBu = s.CoBu ? KhongDuoi(DN_BU_MIN, DnNho(s.Bom.QBu, TriSoTl.V_HUT, dv)) : 0; // quy ước plugin: ống đẩy bơm bù áp cùng DN ống hút
             s.DnBinh = s.CoBu ? DN_BINH : 0;
-            s.DnTiep = KhongDuoi((int)Bang7336.Nguong("dn_tiep_min"), DnNho(s.Bom.Q, V_TIEP, dv));
-            s.DnThu = KhongDuoi(DN_THU_MIN, DnNho(s.Bom.Q, V_DAY, dv));
+            s.TiepTuChon = dv.DnTiep <= 0; s.ThuTuChon = dv.DnThu <= 0; s.CapTuChon = dv.DnCapBe <= 0;
+            s.DnTiep = s.TiepTuChon ? KhongDuoi((int)Bang7336.Nguong("dn_tiep_min"), DnNho(s.Bom.Q, V_TIEP, dv)) : dv.DnTiep;
+            s.DnThu = s.ThuTuChon ? KhongDuoi(DN_THU_MIN, DnNho(s.Bom.Q, V_DAY, dv)) : dv.DnThu;
             s.BeNgang = dv.ChoBe == "ngang" || dv.ChoBe != "duoi" && dv.ZNuoc > dv.ZBom + 1e-9;
             s.GioPhucHoi = double.IsNaN(dv.GioPhucHoi) ? Bang7336.Nguong("gio_phuc_hoi_abc") : dv.GioPhucHoi;
+            s.DnCapBe = dv.DnCapBe;
             if (s.Bom.VBe > 0)
             {
-                s.DnCapBe = KhongDuoi(DN_CAP_MIN, DnNho(s.Bom.VBe / s.GioPhucHoi / 3.6, V_CAP_BE, dv));
+                if (s.CapTuChon) s.DnCapBe = KhongDuoi(DN_CAP_MIN, DnNho(s.Bom.VBe / s.GioPhucHoi / 3.6, V_CAP_BE, dv));
                 HangB2 o = s.DnCapBe > 0 ? Ong(s.DnCapBe, dv) : null; if (o != null) s.QCapBe = V_CAP_BE * Math.PI * o.DTrong() * o.DTrong() / 4 * 3600 / 1e6; // đường kính TRONG
             }
             s.GioDau = dv.GioDau; s.KwDiesel = s.Bom.DuPhongDien ? double.NaN : dv.KwDiesel; s.LitDau = s.KwDiesel * KG_KWH / KG_LIT * s.GioDau;
@@ -113,9 +118,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public List<string> Nhac(bool coDauPhun)
         {
             List<string> d = new List<string>();
-            d.Add("Trạm " + SoBom + " bơm. Vận tốc chọn cỡ là đề xuất theo tờ mẫu: đường thử bơm DN" + DnThu + (DayTuChon ? ", ống đẩy và góp DN" + DnDay + " (không nhỏ hơn trục cấp)" : "") + " theo " + SoVn.VietGon(V_DAY, 1) + " m/s; họng tiếp nước DN" + DnTiep + " theo " + SoVn.VietGon(V_TIEP, 1) + " m/s"
-                + (DnCapBe > 0 ? "; cấp bể DN" + DnCapBe + " theo " + SoVn.VietGon(V_CAP_BE, 1) + " m/s, phục hồi " + SoVn.VietGon(GioPhucHoi, 0) + " giờ" : "") + (BeNgang ? "" : "; mồi nước DN" + DN_MOI) + ", van an toàn DN" + DN_AN_TOAN + (CoBu ? ", bình tích áp " + BINH_LIT + " L" : "") + " là trị số thường dùng, chưa tính.");
-            if (Bom.VBe <= 0) d.Add("Chưa có thể tích bể: cỡ ống cấp bể ghi DN?, không có bảng phục hồi bể.");
+            List<string> tu = new List<string>(); string vd = " theo " + SoVn.VietGon(V_DAY, 1) + " m/s", vc = SoVn.VietGon(V_CAP_BE, 1) + " m/s", gio = SoVn.VietGon(GioPhucHoi, 0) + " giờ";
+            if (ThuTuChon) tu.Add("đường thử bơm DN" + DnThu + vd);
+            if (DayTuChon) tu.Add("ống đẩy và góp DN" + DnDay + vd + " (không nhỏ hơn trục cấp)");
+            if (TiepTuChon) tu.Add("họng tiếp nước DN" + DnTiep + " theo " + SoVn.VietGon(V_TIEP, 1) + " m/s");
+            if (QCapBe > 0) tu.Add(CapTuChon ? "cấp bể DN" + DnCapBe + " theo " + vc + ", phục hồi " + gio : "giờ phục hồi bể qua ống DN" + DnCapBe + " tính ở " + vc);
+            d.Add("Trạm " + SoBom + " bơm. " + (tu.Count > 0 ? "Vận tốc chọn cỡ là đề xuất theo tờ mẫu: " + string.Join("; ", tu.ToArray()) + ". " : "") + "Trị số thường dùng, chưa tính: van an toàn DN" + DN_AN_TOAN + (BeNgang ? "" : ", mồi nước DN" + DN_MOI) + (CoBu ? ", bình tích áp " + BINH_LIT + " L" : "") + ".");
+            if (!TiepTuChon && DnTiep < Bang7336.Nguong("dn_tiep_min")) d.Add("Ống họng tiếp nước khai DN" + DnTiep + ", TCVN 7336:2021 5.8.11 đòi từ DN" + SoVn.VietGon(Bang7336.Nguong("dn_tiep_min"), 0) + " trở lên.");
+            if (!CapTuChon && QCapBe > 0 && Bom.VBe / QCapBe > GioPhucHoi) d.Add("Ống cấp bể khai DN" + DnCapBe + " cần " + SoVn.VietGon(Math.Ceiling(10 * Bom.VBe / QCapBe) / 10, 1) + " giờ mới đầy bể ở " + vc + ", quá " + gio + " của QCVN 10:2025/BCA H.1.3.4.");
+            if (Bom.VBe > Bang7336.Nguong("be_mot_max")) d.Add("Bể " + SoVn.VietGon(Bom.VBe, 2) + " m³ quá " + SoVn.VietGon(Bang7336.Nguong("be_mot_max"), 0) + " m³: phải chia ít nhất 2 bể, mỗi bể 50 % lượng nước (TCVN 7336:2021 5.7.13), sơ đồ đang vẽ một bể.");
+            if (Bom.VBe <= 0) d.Add("Chưa có thể tích bể: " + (CapTuChon ? "cỡ ống cấp bể ghi DN?, " : "") + "không có bảng phục hồi bể.");
             else if (DnCapBe == 0) d.Add("Không ống nào của Bảng B.2 cấp đủ bể trong " + SoVn.VietGon(GioPhucHoi, 0) + " giờ: cỡ ống cấp bể ghi DN?.");
             if (!Bom.DuPhongDien) d.Add("Bồn dầu bơm diesel tính " + SoVn.VietGon(GioDau, 1) + " giờ chạy là đề xuất (7/9 công trình mẫu ghi 3 giờ), quy chuẩn trong kho không nói số giờ" + (double.IsNaN(LitDau) ? "; khai công suất động cơ thì ghi được số lít"
                 : LitDau > Bang7336.Nguong("bon_dau_max") ? "; " + SoVn.VietGon(LitDau, 0) + " lít VƯỢT " + SoVn.VietGon(Bang7336.Nguong("bon_dau_max"), 0) + " lít của TCVN 7336:2021 5.8.18" : "") + ".");
@@ -169,7 +181,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // layer của từng ký hiệu, tỉ lệ chèn trên hình (bảng ký hiệu tự co theo ô)
         static readonly Dictionary<string, string> LOP = new Dictionary<string, string> {
             { "VAN_GIAM_SAT", VAN }, { "VAN_KHOA", KHOA }, { "BOM", BOM }, { "BOM_BU", BOM }, { "VAN_BAO_DONG", BOM }, { "VAN_1_CHIEU", KY }, { "KHOP_MEM", KY }, { "Y_LOC", KY },
-            { "DONG_HO", KY }, { "BINH_TICH_AP", KY }, { "TU_BOM", KY }, { "VAN_PHAO", KY }, { "HONG_TIEP_BOM", KY } }; // không có ở đây: layer ống
+            { "DONG_HO", KY }, { "BINH_TICH_AP", KY }, { "TU_BOM_2", KY }, { "VAN_PHAO", KY }, { "HONG_TIEP_BOM", KY }, { "VAN_XA_KHI", KY } }; // không có ở đây: layer ống
         static readonly Dictionary<string, double> TI_LE = new Dictionary<string, double> {
             { "VAN_GIAM_SAT", 0.8 }, { "VAN_KHOA", 0.8 }, { "VAN_1_CHIEU", 0.91 }, { "VAN_AN_TOAN", 0.8 }, { "VAN_BAO_DONG", 0.58 }, { "RO_HUT", 1.1 }, { "DONG_HO", 0.9 },
             { "HONG_TIEP_BOM", 0.73 }, { "HONG_LAY", 0.65 }, { "VAN_XA_KHI", 0.45 } }; // không có ở đây: 1
@@ -279,7 +291,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         void TuDien(SoLieuBom s)
         {
-            Dat("TU_BOM", 82.95, 10.1, 0); So(93.8, 25.1, s.CoBu ? 5 : 3);
+            Dat("TU_BOM_2", 82.95, 10.1, 0); So(93.8, 25.1, s.CoBu ? 5 : 3);
             Net(DIEN, false, 77.5, 34.3, 77.5, 43.3, 6, 43.3); MuiTen(DIEN, 6, 43.3, 180); Viet(9, 38.6, "Tín hiệu kết nối vào tủ trung tâm báo cháy");
             // nguồn điện: dự phòng là động cơ đốt trong thì một nguồn, hai bơm điện thì hai nguồn độc lập (QCVN 10:2025/BCA H.3.2)
             string[] nguon = s.Bom.DuPhongDien ? new string[] { "NGUỒN ĐIỆN 1", "NGUỒN ĐIỆN 2 (ĐỘC LẬP)" } : new string[] { "NGUỒN ĐIỆN ƯU TIÊN" };
@@ -290,13 +302,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             Net(DIEN, false, 91, 12, 94.5, 12, 94.5, 9.9); for (int i = 0; i < 3; i++) Net(DIEN, false, 93.1 + 0.45 * i, 9.9 - 0.7 * i, 95.9 - 0.45 * i, 9.9 - 0.7 * i); // nối đất
             Viet(97.2, 8.3, "Nối đất");
-            for (int i = 0; i < 3; i++) // cảm biến mực nước: cạn, giữa, đầy
+            for (int i = 0; i < 3; i++) // cảm biến mực nước: cạn, giữa, đầy; bể ngang bơm: que cạn phải trên miệng hút cao nhất (y = -0,6)
             {
-                double x = s.BeNgang ? X_BE - 3 - 2.5 * i : 80.4 + 2.55 * i, y = s.BeNgang ? -43.4 + N_BE - 15 * i : -43.4 - 15 * i, yt = 26 + 1.5 * i;
-                if (s.BeNgang) { y += 1.5 * i; Net(DIEN, false, 74.9, yt, x, yt, x, y); } else Net(DIEN, false, x, 10.1, x, y);
+                double x = s.BeNgang ? X_BE - 3 - 2.5 * i : 80.4 + 2.55 * i, y = s.BeNgang ? -43.4 + N_BE - 3.3 * i : -43.4 - 15 * i, yt = 26 + 1.5 * i;
+                if (s.BeNgang) Net(DIEN, false, 74.9, yt, x, yt, x, y); else Net(DIEN, false, x, 10.1, x, y);
                 Net(DIEN, false, x - 0.7, y - 0.7, x + 0.7, y + 0.7);
             }
-            if (s.BeNgang) { Viet(24, -27.4, "Cảm biến mực nước"); ChiDan(1.2, 24, -28.4, 60, -28.4, 60.8, -19); }
+            if (s.BeNgang) { Viet(24, -27.4, "Cảm biến mực nước"); ChiDan(1.2, 24, -28.4, 60, -28.4, 60.8, 1.3); }
             else { Viet(48, -72.4, "Cảm biến mực nước"); ChiDan(1.2, 48, -73.4, 84, -73.4, 85.2, -73.4); }
         }
 
@@ -332,8 +344,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Net(ONG, false, XG, yt - 4.5, XG, dinh);
             foreach (double y in new double[] { yt - 4.5, yt - 5, dinh, dinh + 0.5 }) Day(ONG, NET_ONG, XG - 0.9, y, XG + 0.9, y);
             Doc(XG + 2.3, (yRaCuoi + yt) / 2, Dn(s.DnGop));
-            Dat("VAN_XA_KHI", XG, dinh + 0.5, 0).Lop = KY; // chỗ cao nhất của ống góp
-            if (s.CoBu) { Tuyen(199, -38.4, 0, XG - 199, "BINH_TICH_AP", 0, "VAN_KHOA", 6.5); Viet(207.7, -37.6, Dn(s.DnBinh)); So(195.3, -42.65, 4); }
+            Dat("VAN_XA_KHI", XG, dinh + 0.5, 0); // chỗ cao nhất của ống góp
+            if (s.CoBu) { Tuyen(199, -38.4, 0, XG - 199, "BINH_TICH_AP", 0, "VAN_KHOA", 5.3); Viet(206.5, -37.6, Dn(s.DnBinh)); So(195.3, -42.65, 4); }
 
             // nhánh đo áp trên ống góp: đồng hồ, mỗi bơm một công tắc áp (ký hiệu có van), dây về tủ
             const double Y_AP = 36; double xa0 = XG - 11 - 5.5 * (s.SoBom - 1);
@@ -377,7 +389,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             List<string> gc = new List<string> { "Ghi chú:", "- Van trên đường ống hút, ống đẩy là van có tín hiệu giám sát trạng thái đóng - mở.",
                 "- Họng tiếp nước đặt ngoài trạm bơm, cao " + So(Bang7336.Nguong("cao_hong_tiep")) + " ± " + So(Bang7336.Nguong("cao_hong_tiep_sai")) + " m, khớp nối DN65 (TCVN 7336:2021, 5.8.11).",
-                "- Trạm bơm ngầm, bán ngầm: động cơ điện cao hơn sàn ít nhất " + So(Bang7336.Nguong("cao_dong_co_ngam")) + " m (TCVN 7336:2021, 5.8.16)." };
+                "- Trạm bơm ngầm, bán ngầm phải chống ngập: động cơ điện cao hơn sàn ít nhất " + So(Bang7336.Nguong("cao_dong_co_ngam")) + " m, thoát nước sự cố,", "  bơm thoát nước hố thu (TCVN 7336:2021, 5.8.16)." };
             gc.Add(s.Bom.DuPhongDien ? "- Hai bơm động cơ điện nối với hai nguồn điện độc lập (QCVN 10:2025/BCA, H.3.2)."
                 : "- Bồn dầu bơm diesel đủ cho bơm chạy " + So(s.GioDau) + " giờ" + (double.IsNaN(s.LitDau) ? "." : ": " + So(s.KwDiesel) + " kW x 0,228 / 0,85 x " + So(s.GioDau) + " = " + SoVn.VietGon(Math.Ceiling(s.LitDau), 0) + " lít."));
             for (int i = 0; i < gc.Count; i++) Viet(162, y - 3.75 - 4.7 * i, gc[i]);

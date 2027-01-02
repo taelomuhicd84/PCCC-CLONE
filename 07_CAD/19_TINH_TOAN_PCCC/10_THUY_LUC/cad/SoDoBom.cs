@@ -26,6 +26,10 @@ namespace TKPCCC
             { TT_BaoTl(doc.Editor, "Lỗi: chưa có kết quả tính hợp lệ — bấm Tính trong cửa sổ PCCC_TINHTOAN rồi vẽ sơ đồ bơm."); return; }
             bool enter;
             TT_VeSoDoBom(doc, TT_HoiDiem(doc.Editor, "Điểm đặt sơ đồ nguyên lý bơm (góc trên trái): ", false, out enter));
+            // so_do_chua_chay gọi thẳng TT_VeSoDoBom và tự trả các câu này trong canh_bao
+            SoLieuBom sl = SoLieuBom.Tu(PhienThuyLuc.Mang, kq, PhienThuyLuc.DauVao); List<string> bao = sl.Nhac(!kq.ChiHong); string tu = TT_DnTuChon(sl);
+            if (tu != "") bao.Insert(0, "Sơ đồ bơm: " + tu);
+            TT_InCanhBao(doc.Editor, bao, null);
         }
 
         /// Vẽ (vẽ lại) sơ đồ nguyên lý bơm từ kết quả của phiên, góc trên trái tại goc. Trả số đối tượng.
@@ -65,7 +69,7 @@ namespace TKPCCC
         /// Số liệu trạm bơm trả trong kết quả spec (so_do, so_do_chua_chay).
         static Dictionary<string, object> TT_TramBom(SoLieuBom s)
         {
-            return new Dictionary<string, object> { { "so_bom", s.SoBom }, { "du_phong", s.Bom.DuPhongDien ? "dien" : "diesel" }, { "cho_be", s.BeNgang ? "ngang" : "duoi" }, { "dn_hut", s.DnHut }, { "dn_day", s.DnDay }, { "dn_gop", s.DnGop },
+            return new Dictionary<string, object> { { "so_bom", s.SoBom }, { "du_phong", s.Bom.DuPhongDien ? "dien" : "diesel" }, { "cho_be", s.BeNgang ? "ngang" : "duoi" }, { "dn_truc", s.Ra.FindAll(r => r.Truc).ConvertAll(r => r.Dn).ToArray() }, { "dn_hut", s.DnHut }, { "dn_day", s.DnDay }, { "dn_gop", s.DnGop },
                 { "dn_bu", s.DnBu }, { "dn_tiep", s.DnTiep }, { "dn_thu", s.DnThu }, { "dn_cap_be", s.DnCapBe }, { "gio_phuc_hoi", s.GioPhucHoi } };
         }
     }

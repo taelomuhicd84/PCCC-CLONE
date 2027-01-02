@@ -2271,6 +2271,13 @@
    "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-lap-dat.md:252",
    "nguyen_van": "**5.8.18** Trong các trạm bơm có động cơ đốt trong, cho phép bố trí bồn nhiên liệu (xăng - 250 l, dầu diesel - 500 l) cách biệt với phòng bơm bằng các bộ phận ngăn cháy có giới hạn chịu lửa không nhỏ hơn EI 120."
   },
+  "be_mot_max": {
+   "gia_tri": 1000.0,
+   "don_vi": "m³",
+   "dung": "quá mức này phải chia từ hai bể (5.7.13)",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:468",
+   "nguyen_van": "**5.7.13** Số lượng bể nước chữa cháy phải không nhỏ hơn 2, mỗi bể phải chứa 50% lượng nước chữa cháy, nước chữa cháy cung cấp cho bất kỳ điểm nào phải được cung cấp từ hai bể liền kề; được phép lưu trữ trong một bể khi thể tích nước từ 1 000 m3 trở xuống."
+  },
   "cuc_bo_ti_le": {
    "gia_tri": 0.2,
    "don_vi": "—",

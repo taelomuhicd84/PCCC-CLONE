@@ -43,10 +43,13 @@ Số liệu nằm ở trường công khai của `SoLieuBom` (`HinhBom.cs`); hì
 | Số bơm | Hệ có đầu phun: 3 (chính, dự phòng, bù áp). Chỉ có họng nước: 2, không bình tích áp. Sửa: `bu`, `TL_BOM_BU` | 3/12 sơ đồ mẫu vẽ 2 bơm |
 | Bơm dự phòng | Diesel; khai động cơ điện thì EP-02, hai nguồn điện độc lập, bỏ bồn dầu | QCVN 10:2025/BCA H.3.1, H.3.2 |
 | Chỗ bể | Thấp hơn bơm: rọ hút, đường mồi. Ngang hoặc cao hơn bơm: ống hút ra ngang thành bể, bỏ rọ và mồi | TCVN 4513:1988 7.13 |
-| Cấp bể, van phao | Cỡ nhỏ nhất đủ thể tích bể trong 24, 36 hoặc 72 giờ theo hạng nhà, không dưới DN40 | Giờ: H.1.3.4. Vận tốc 2 m/s: đề xuất theo tờ mẫu |
-| Họng tiếp nước | Theo lưu lượng bơm, không dưới DN80; cao 1,35 ± 0,15 m, khớp DN65 | TCVN 7336:2021 5.8.11. Vận tốc 7,5 m/s: đề xuất, khớp 3/3 tờ mẫu |
-| Đẩy, góp, đường thử | Theo lưu lượng bơm ở 5 m/s; đẩy và góp không nhỏ hơn trục cấp, đường thử không dưới DN50 | Đề xuất theo tờ mẫu; B.1.9 chỉ chặn 10 m/s |
+| Cấp bể, van phao | Cỡ nhỏ nhất đủ thể tích bể trong 24, 36 hoặc 72 giờ theo hạng nhà, không dưới DN40. Sửa: `dn_cap_be`, `TL_DN_CAP_BE` | Giờ: H.1.3.4. Vận tốc 2 m/s: đề xuất theo tờ mẫu |
+| Họng tiếp nước | Theo lưu lượng bơm, không dưới DN80; cao 1,35 ± 0,15 m, khớp DN65. Sửa: `dn_tiep`, `TL_DN_TIEP` | TCVN 7336:2021 5.8.11. Vận tốc 7,5 m/s: đề xuất, khớp 3/3 tờ mẫu |
+| Đẩy, góp, đường thử | Theo lưu lượng bơm ở 5 m/s; đẩy và góp không nhỏ hơn trục cấp, đường thử không dưới DN50. Sửa đường thử: `dn_thu`, `TL_DN_THU` | Đề xuất theo tờ mẫu; B.1.9 chỉ chặn 10 m/s |
 | Hút; bù áp | Hút ≤ 2,8 m/s và không nhỏ hơn ống đẩy; bù áp không dưới DN50 | B.1.9; 6/9 tờ mẫu |
+| Tuyến ra họng, mặt bằng chưa có ống | 5 m/s theo lưu lượng họng, không nhỏ hơn DN van họng | Đề xuất; H.2.7 chú thích 2 |
+| Trục cấp của `so_do`, không khai và phiên tính không có | Vẽ một trục DN100, có cảnh báo | Đề xuất |
+| Bể quá 1 000 m³ | Vẽ một bể, nhắc chia ít nhất hai bể | TCVN 7336:2021 5.7.13 |
 | Bồn dầu | 3 giờ, lít = kW × 0,228 / 0,85 × giờ, quá 500 lít thì nhắc | 3 giờ: đề xuất, 7/9 công trình. 500 lít: 5.8.18 |
 | Để nguyên trị số thường dùng | Mồi DN25, van an toàn DN50, bình 100 lít | Chưa có cách tính |
 

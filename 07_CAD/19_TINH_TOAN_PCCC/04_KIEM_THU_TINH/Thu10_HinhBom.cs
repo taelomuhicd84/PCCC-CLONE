@@ -109,9 +109,36 @@ public class Thu10_HinhBom
         k.Chu("HB họng tiếp / đường thử: 2,5; 16,5; 50; 65 l/s", tt(2.5) + " " + tt(16.5) + " " + tt(50) + " " + tt(65), "80/50 80/65 100/125 100/125");
         k.Dung("HB lưu lượng quá lớn: họng tiếp ghi DN?, không kẹp về DN80", tu(new DauVaoMang(), 1e6, 72).DnTiep == 0);
 
+        // cỡ người dùng khai thắng cỡ máy chọn: hình, bảng phục hồi, câu nhắc theo cỡ đó
+        Func<int, int, int, double, SoLieuBom> khai = (c, t, th, be) => { DauVaoMang d = new DauVaoMang(); d.DnCapBe = c; d.DnTiep = t; d.DnThu = th; return tu(d, 20, be); };
+        s = khai(80, 100, 65, 180); h = HinhBom.Tao(s);
+        k.Dung("HB khai DN cấp bể 80, họng tiếp 100, đường thử 65: lên hình, tính lại giờ phục hồi, không nhắc", s.DnCapBe == 80 && s.DnTiep == 100 && s.DnThu == 65 && s.QCapBe > 30 && Dem(h, "ỐNG DN80") == 1 && Co(h, SoVn.VietGon(Math.Ceiling(1800 / s.QCapBe) / 10, 1)) && !s.Nhac(true).Exists(t => t.Contains("khai DN")), s.QCapBe + "");
+        s = khai(32, 65, 50, 250); k.Dung("HB khai DN nhỏ: nhắc quá 24 giờ (H.1.3.4) và dưới DN80 (5.8.11)", s.Nhac(true).Exists(t => t.Contains("khai DN32") && t.Contains("H.1.3.4")) && s.Nhac(true).Exists(t => t.Contains("khai DN65") && t.Contains("5.8.11")), string.Join(" ", s.Nhac(true).ToArray()));
+        k.Dung("HB mọi DN khai được đều có trong Bảng B.2", !Array.Exists(ThamSoTl.DN_TRAM, t => t != "Tự động" && khai(int.Parse(t), 0, 0, 72).QCapBe <= 0));
+        List<ThamSo> ds = ThamSoTl.TaoMacDinh(null); List<string> loi = new List<string>(); DauVaoMang dt = ThamSoTl.DocVao(ds, null, null, null, loi);
+        k.Dung("HB cửa sổ: DN trạm mặc định tự động, giờ dầu 3 không lỗi", dt.DnCapBe + dt.DnTiep + dt.DnThu == 0 && dt.GioDau == 3 && !loi.Exists(t => t.Contains("TL_GIO_DAU") || t.Contains("TL_KW_DIESEL") || t.Contains("TL_DN_")), string.Join(" ", loi.ToArray()));
+        ThamSoTl.Tim(ds, "TL_DN_CAP_BE").GiaTri = "80"; ThamSoTl.Tim(ds, "TL_DN_TIEP").GiaTri = "100"; ThamSoTl.Tim(ds, "TL_DN_THU").GiaTri = "65"; ThamSoTl.Tim(ds, "TL_GIO_DAU").GiaTri = "0"; ThamSoTl.Tim(ds, "TL_KW_DIESEL").GiaTri = "0";
+        loi = new List<string>(); dt = ThamSoTl.DocVao(ds, null, null, null, loi);
+        k.Dung("HB cửa sổ: DN trạm đã chọn vào số liệu; 0 giờ dầu, 0 kW bị chặn", dt.DnCapBe == 80 && dt.DnTiep == 100 && dt.DnThu == 65 && loi.Exists(t => t.Contains("TL_GIO_DAU")) && loi.Exists(t => t.Contains("TL_KW_DIESEL")), string.Join(" ", loi.ToArray()));
+
+        // quá 1 000 m³ phải chia bể (5.7.13)
+        k.Dung("HB bể quá 1 000 m³: nhắc chia hai bể; đúng 1 000 thì không", khai(0, 0, 0, 1000.5).Nhac(true).Exists(t => t.Contains("5.7.13")) && !khai(0, 0, 0, 1000).Nhac(true).Exists(t => t.Contains("5.7.13")));
+
+        // họng mạch riêng mà mạng chưa có ống nối tủ: 5 m/s, không nhỏ hơn van họng
+        Func<double, int, int> ho = (q, dn) => { DauVaoMang d = new DauVaoMang(); d.Hong = new HongTl(); d.Hong.Rieng = true; d.Hong.Dn = dn; KetQuaMang r = Kq(20, 50, 72); r.QVT = q; return SoLieuBom.Tu(new MangOng(), r, d).Ra.Find(x => x.Ten.StartsWith("Ra họng nước")).Dn; };
+        k.Chu("HB tuyến ra họng chưa biết cỡ: 2,5; 5; 15 l/s van DN50, 5 l/s van DN65", ho(2.5, 50) + " " + ho(5, 50) + " " + ho(15, 50) + " " + ho(5, 65), "50 50 65 65");
+
+        // bản vẽ cũ còn khối PCCC_SD_TU_BOM ghi sẵn ba bơm, khối đã có thì không chép đè: hình mới phải dùng tên khác
+        k.Dung("HB tủ bơm không dùng lại tên khối cũ", !KyHieuSd.Goc.ContainsKey("TU_BOM") && KyHieuSd.Goc.ContainsKey("TU_BOM_2"));
+
         // bể ngang bơm khi khai hoặc khi mực nước thấp nhất cao hơn trục bơm
         Func<string, double, bool> ngang = (cho, zn) => { DauVaoMang d = new DauVaoMang(); d.ChoBe = cho; d.ZNuoc = zn; return tu(d, 20, 72).BeNgang; };
         k.Dung("HB bể ngang bơm: theo khai, không khai thì theo cao độ mực nước", ngang("ngang", 0) && !ngang("", 0) && ngang("", 0.5) && !ngang("duoi", 0.5) && !ngang("", -3));
+
+        a = new DauVaoMang(); a.ChoBe = "ngang"; h = HinhBom.Tao(tu(a, 20, 72)); List<NetPhang> que = h.Net.FindAll(t => t.Lop == "PCCC_TT_SD_BOM_DIEN" && t.Dinh.Count == 3 && t.Dinh[0][0] == 74.9);
+        k.Dung("HB bể ngang bơm: ba que đo mực nước đều trên miệng hút bơm chính", que.Count == 3 && que.TrueForAll(t => t.Dinh[2][1] > -0.6) && que[0].Dinh[2][1] > que[1].Dinh[2][1] && que[1].Dinh[2][1] > que[2].Dinh[2][1], que.Count + "");
+        ChuPhang cb = h.Chu.Find(t => t.Chu == "DN50" && t.V < -35 && t.V > -38); k.Dung("HB chữ DN nhánh bình tích áp cách ống góp từ 1 mm", cb != null && 216.7 - Hop(cb).Right >= 1, cb == null ? "" : Hop(cb).Right + "");
+        k.Dung("HB van xả khí: trên hình và trong bảng ký hiệu cùng layer", h.Khoi.FindAll(t => t.Ten == "VAN_XA_KHI").Count == 2 && h.Khoi.FindAll(t => t.Ten == "VAN_XA_KHI").TrueForAll(t => t.Lop == "PCCC_TT_SD_BOM_KYHIEU"));
 
         // trục cấp DN100 kéo ống đẩy, ống hút lớn theo
         s = tu(new DauVaoMang(), 10, 72); int hut = s.DnHut; SoDoCc cc = new SoDoCc(); cc.Truc = new int[] { 100 }; cc.DatTruc(s);
@@ -139,7 +166,7 @@ public class Thu10_HinhBom
         HinhPhang h = HinhBom.Tao(s);
         string dem = "", sai = ""; int n = s.SoBom, co = s.CoBu ? 1 : 0, duoi = s.BeNgang ? 0 : 1;
         List<KhoiPhang> ve = h.Khoi.GetRange(0, h.Khoi.Count - Array.FindAll(BANG, t => h.Khoi.Exists(q => q.Ten == t)).Length);
-        foreach (string l in new string[] { "RO_HUT", "Y_LOC", "KHOP_MEM", "VAN_1_CHIEU", "DONG_HO", "BOM", "BOM_BU", "CONG_TAC_AP", "BINH_TICH_AP", "HONG_TIEP_BOM", "HONG_LAY", "VAN_AN_TOAN", "VAN_PHAO", "TU_BOM", "VAN_KHOA", "VAN_BAO_DONG", "VAN_GIAM_SAT", "VAN_XA_KHI" })
+        foreach (string l in new string[] { "RO_HUT", "Y_LOC", "KHOP_MEM", "VAN_1_CHIEU", "DONG_HO", "BOM", "BOM_BU", "CONG_TAC_AP", "BINH_TICH_AP", "HONG_TIEP_BOM", "HONG_LAY", "VAN_AN_TOAN", "VAN_PHAO", "TU_BOM_2", "VAN_KHOA", "VAN_BAO_DONG", "VAN_GIAM_SAT", "VAN_XA_KHI" })
             dem += ve.FindAll(delegate(KhoiPhang q) { return q.Ten == l; }).Count + " ";
         k.Chu("HB " + ca + ": đủ ký hiệu", dem.Trim(), string.Join(" ", Array.ConvertAll(new int[] { duoi * n, n, 2 * n, n + 1, 2 * n + 1, 2, co, n, co, 1, 1, 1, 1, 1, 4 + co + duoi * n, baoDong, 2 * n + 1 + baoDong + vanCong, 1 }, x => x.ToString())));
 
@@ -150,7 +177,7 @@ public class Thu10_HinhBom
         sai = "";
         foreach (KhoiPhang q in ve)
         {
-            if (q.Ten == "TU_BOM") continue;
+            if (q.Ten == "TU_BOM_2") continue;
             double nua = KyHieuSd.Lay(q.Ten).Nua; double[] a = KyHieuSd.Dat(q, -nua, 0), b = KyHieuSd.Dat(q, nua, 0);
             bool dau = q.Ten == "VAN_AN_TOAN" || nua > 0; // ống dừng ở mép ký hiệu; nua = 0: ống đi suốt hoặc dừng ở gốc
             if (dau ? !(ChamOng(h, b, true) && (q.Ten == "BINH_TICH_AP" || ChamOng(h, a, true))) : !ChamOng(h, a, false)) sai += q.Ten + " (" + q.U + ";" + q.V + "); ";
