@@ -4,7 +4,7 @@
  "nut_quang_duong": { "tri": 45, "can_cu": "TCVN 7568-14:2025 5.10.3", "tep": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:507" },
  "nut_trong_truoc": { "tri": 0.6, "can_cu": "TCVN 7568-14:2025 5.10.4", "tep": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:511" },
  "nut_cach_cua": { "tri": 0.5, "de_xuat": "giữa nút cách mép ô cửa; mẫu 0,3 tới 1 m" },
- "gop_loi_ra": { "tri": 5, "de_xuat": "hai lối ra của cùng một chỗ gần hơn thế thì chung một nút" },
+ "gop_loi_ra": { "tri": 5, "de_xuat": "hai lối ra của cùng một chỗ gần hơn thế thì chung một nút; nút thêm cho đủ quãng đường cũng không gần nút khác trong cùng phòng hơn thế" },
  "phong_lon_m2": { "tri": 100, "de_xuat": "phòng từ diện tích này cũng xét quãng đường tới nút như hành lang, sảnh" },
  "sat_cua": { "tri": 1, "de_xuat": "ký hiệu cạnh cửa: giữa ký hiệu cách cánh cửa nhiều nhất chừng này, đặt xa hơn thì kèm cảnh báo; mẫu 0,3 tới 1 m" },
  "tim_cho_trong": { "tri": 3, "de_xuat": "hết chỗ tường đặc, cột trong sat_cua thì nút, chuông, đèn báo phòng dời dọc tường tới nhiều nhất chừng này, kèm cảnh báo; xa hơn nữa thì không đặt, báo để đặt tay" },
