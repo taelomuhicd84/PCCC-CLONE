@@ -294,6 +294,7 @@ namespace TKPCCC
         static void OpThuyetMinh(GoiSpec g, Dictionary<string, object> o)
         {
             Point3d p = P(g, Lay(o, "p"), "p");
+            bool to = LayCo(o, "to", false); // ngắt thành tờ A3 hai cột: CtToGhiChu ở 08_CHI_TIET/cad/ChiTiet.cs
             double h = LaySo(o, "cao", 0.25 / HeSoMet(g.Db));
             if (h <= 0) throw new System.Exception("thuyet_minh: \"cao\" phải > 0 (đơn vị bản vẽ)");
             string coMau = string.Join(", ", MUC_THEO_HE.Select(x => x[0]));
@@ -308,6 +309,13 @@ namespace TKPCCC
                 if (la.Count > 0) throw new System.Exception("thuyet_minh: không có hệ \"" + string.Join("\", \"", la) + "\"; hệ có văn mẫu: " + coMau);
             }
             if (he.Count == 0) throw new System.Exception("thuyet_minh: " + (v == null ? "bản vẽ chưa có thiết bị PCCC nào, ghi rõ \"he\"" : "\"he\" đang rỗng") + "; hệ có văn mẫu: " + coMau);
+            if (to)
+            {
+                List<string> da = CtToGhiChu(g, o, DocVanMau(), he), thieu = he.Where(x => !da.Contains(x)).ToList();
+                if (da.Count == 0) throw new System.Exception("thuyet_minh: chưa có văn mẫu cho hệ " + string.Join(", ", thieu) + ", chưa viết gì; hệ có văn mẫu: " + coMau);
+                if (thieu.Count > 0) ((Dictionary<string, object>)g.KqDoc[g.KqDoc.Count - 1])["khong_mau"] = thieu;
+                return;
+            }
             int soMuc;
             Dictionary<string, MText> cot = ChenThuyetMinh(g.Db, g.Tr, g.Ms, DocVanMau(), he, p, h, out soMuc);
             List<string> khongMau = he.Where(x => !cot.ContainsKey(x)).ToList();

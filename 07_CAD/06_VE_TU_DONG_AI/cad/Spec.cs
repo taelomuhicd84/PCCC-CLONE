@@ -537,6 +537,7 @@ namespace TKPCCC
                 case "thoat_nan": OpThoatNan(g, o); break;  // 07_CAD/10_TIEN_ICH/cad/TienIch.cs (lõi của PCCC_THOATNAN)
                 case "vong_bv": OpVongBv(g, o); break;      // 07_CAD/09_PCCC/03_CHUA_CHAY/cad/VungBaoVe.cs (lõi của PCCC_VUNGBV)
                 case "thuyet_minh": OpThuyetMinh(g, o); break; // 07_CAD/09_PCCC/05_THONG_KE/cad/BangMb.cs (lõi của PCCC_THUYETMINH)
+                case "chi_tiet": OpChiTiet(g, o); break;       // 07_CAD/09_PCCC/08_CHI_TIET/cad/ChiTiet.cs
                 // "anh" không ở đây: ThucHienSpec chạy nó sau khi commit (InAnh)
                 default: throw new System.Exception("không có thao tác \"" + ten + "\" (xem 07_CAD/01_TRI_THUC_VE/TU_VUNG.md)");
             }
