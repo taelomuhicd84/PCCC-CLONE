@@ -224,6 +224,7 @@ namespace TKPCCC
                 go.TraVung(v.V, g); TT_HkApGhiDe(v.V.Ts, ghiDe);
                 if (Hk.Tim(v.V.Ts, "HK_VTEN").Nguon == NguonSo.Nhap && Hk.Chu(v.V.Ts, "HK_VTEN") != "") v.Ten = Hk.Chu(v.V.Ts, "HK_VTEN"); // tên người dùng gõ thắng chữ trên bản vẽ, xếp loại theo nó
             }
+            List<TT_MaiHk> mai = new List<TT_MaiHk>();
             List<HeTd> ds = new List<HeTd>(); List<VungTd> chia = new List<VungTd>(); int soTang = 1;
             if (vung.Count > 0)
             {
@@ -246,7 +247,8 @@ namespace TKPCCC
                     foreach (VungTd p in phan) go.TraVung(p.V, g);
                     chung.Add(v.Ten + " " + SoVn.Viet(v.V.A, 0) + " m², quá 3.000 m²: chia " + phan.Count + " vùng khói " + (theoCot ? "theo lưới cột" : "đều nhau, vì không có lưới cột hợp chỗ") + ", mỗi vùng khói một hệ (QCVN 06, D.7, D.4 b). Đây là giải pháp giả định: phải có cơ sở tính toán và mọi hệ của phòng này phải chạy đồng thời; muốn chỉ chạy hệ ở vùng có cháy thì phải làm màn ngăn khói ở ranh.");
                 }
-                ds = TachHeHk.Tach(chia, tenTang);
+                mai = TT_HkXetMai(db, chia, ct, khung, nen, h, ghiDe, he, chung, m);
+                ds = TachHeHk.Tach(chia.FindAll(v => !mai.Exists(x => x.Vung == v) && !he.Exists(x => x.Ten == TT_HK_TEN_MAI + v.Ten)), tenTang);
                 soTang = PhanLoaiHk.SoTang(vung, ct);
                 if (Hk.Tam(ct, "HK_TANG")) chung.Add("Số tầng nhà máy lấy " + soTang + ": khác thì gõ lại ở ô Số tầng.");
             }
@@ -268,13 +270,14 @@ namespace TKPCCC
             }
             foreach (string s in thua)
                 if (he.Exists(x => x.KetLuan == TT_HK_CHUA_LAM)) chung.Add("Hệ cũ " + s + " lượt này không dùng nữa nhưng máy để nguyên, vì có hệ chưa làm được: xử lý hệ đó rồi chạy lại.");
-                else if (!ttHkQuatMay.ContainsKey(PhienHutKhoi.DauBanVe + "|" + s) && !(cung && TT_HkHeTd.Exists(x => x.Ten == s)))
+                else if (!ttHkQuatMay.ContainsKey(PhienHutKhoi.DauBanVe + "|" + s) && !(cung && TT_HkHeTd.Exists(x => x.Ten == s)) && !TT_HkTrongMai(db, s, mai, g, m))
                     chung.Add("Hệ " + s + " có sẵn trên bản vẽ mà lượt này không dùng (phòng của nó không phải hút, hoặc nay thuộc hệ khác): không phải hệ máy vẽ từ lúc mở AutoCAD nên để nguyên, không cần thì tự xoá.");
                 else TT_HkBoHe(db, s, go, chung, m);
             foreach (string s in heCu) if (!he.Exists(x => x.Ten == s) && TT_HkTim(db, s).Count == 0) ttHkBoHe.Add(PhienHutKhoi.DauBanVe + "|" + s); // hệ chưa làm được lần nào, hoặc người dùng đã xoá hết hình
             foreach (TomTatHe t in he) ttHkBoHe.Remove(PhienHutKhoi.DauBanVe + "|" + t.Ten);
-            if (ds.Count > 0) chung.Add("Chưa có bù khí: đã hút khói thì phải thiết kế cấp không khí vào (QCVN 06, D.14.5), mặt bằng này chưa vẽ.");
-            TT_HkVeMien(db, vung, chia, hong.Count > 0, h, chung, m);
+            if (ds.Count + mai.Count > 0) chung.Add("Chưa có bù khí: đã hút khói thì phải thiết kế cấp không khí vào (QCVN 06, D.14.5), mặt bằng này chưa vẽ.");
+            TT_HkVeMai(db, mai, vung, tenTang, nen, h, g, ghiDe, hong.Count > 0, he, chung, m);
+            TT_HkVeMien(db, vung, chia, nen.Cot, hong.Count > 0, h, chung, m);
             TT_HkVeTong(db, he, h, bang, chung, m);
             TT_HkDoiBang(db, bang, h, m);
 
@@ -633,7 +636,7 @@ namespace TKPCCC
 
         static readonly Regex TT_HK_KHONG_TEN = new Regex(@"^Vùng (\S+-)?\d+$"); // TT_HkTenPhong đặt khi vùng không có chữ, TT_HkVungTang thêm tên tầng
         /// Gợi ý chỗ đặt quạt của mọi tầng, m cục bộ: trục có chữ, hộp không chữ.
-        class TT_NenHk { public List<double[]> Truc = new List<double[]>(), Hop = new List<double[]>(), Cot = new List<double[]>(); }
+        class TT_NenHk { public List<double[]> Cua = new List<double[]>(), Truc = new List<double[]>(), Hop = new List<double[]>(), Cot = new List<double[]>(); }
 
         static List<VungTd> TT_HkVungTang(Document doc, TT_TangHk t, double[] g, List<ThamSo> ct, double m, TT_NenHk nen, List<string> luuY)
         {
@@ -711,6 +714,7 @@ namespace TKPCCC
                     kq.Add(new VungTd { V = v, Ten = ten[i], TenKhac = i < khac.Length ? khac[i] : new List<string>(), TangCuoi = t.Cuoi, Phun = ttHkPhun.Exists(trong), BaoKhoi = ttHkKhoi.Exists(trong), GiapNgoai = ngoai.Count > 0, ChoNgoai = ngoai.ConvertAll(cb), TuongNgoai = tuong.ConvertAll(cb) });
                 }
                 TT_HkCua(nk, ds, kq, bo, m);
+                nen.Cua.AddRange(nk.DsCua.Concat(nk.DuongCua).Select(c => new double[] { (c[0].X + c[c.Length - 1].X) / 2 * m - g[0], (c[0].Y + c[c.Length - 1].Y) / 2 * m - g[1], c[0].GetDistanceTo(c[c.Length - 1]) / 2 * m }));
                 nen.Truc.AddRange(TT_HkCucBo(nk.Chu.Where(c => TT_HK_TRUC.IsMatch(ChuVn.BoDau(c.Value).ToUpperInvariant())).Select(c => c.Key).ToList(), g, m));
                 nen.Cot.AddRange(TT_HkCucBo(nk.Khoi.Where(k => k.Loai == 2).Select(k => new Point2d((k.X0 + k.X1) / 2, (k.Y0 + k.Y1) / 2)).ToList(), g, m));
                 nen.Hop.AddRange(TT_HkCucBo(nk.Khoi.Where(k => k.Nguon == "hop" && Math.Min(k.X1 - k.X0, k.Y1 - k.Y0) * m >= TT_HK_HOP_MIN).Select(k => new Point2d((k.X0 + k.X1) / 2, (k.Y0 + k.Y1) / 2)).ToList(), g, m));
@@ -1285,7 +1289,7 @@ namespace TKPCCC
         }
 
         /// Ghi trong từng phòng máy đã xét là không phải hút: lý do gọn. Còn số liệu phải xem lại thì ghi ở layer không in. Lượt sau quét cùng chỗ thì thay; conTangHong: có mặt bằng chưa xét được thì giữ chữ cũ nằm ngoài các vùng vừa xét.
-        static void TT_HkVeMien(Database db, List<VungTd> vung, List<VungTd> chia, bool conTangHong, double[] h, List<string> luuY, double m)
+        static void TT_HkVeMien(Database db, List<VungTd> vung, List<VungTd> chia, List<double[]> cot, bool conTangHong, double[] h, List<string> luuY, double m)
         {
             List<VungTd> ds = vung.FindAll(v => !v.Bat && v.Hut == VungTd.KHONG && v.Ngan != ""), khoi = chia.FindAll(v => v.Khoi > 0);
             List<string> chat = new List<string>();
@@ -1304,7 +1308,10 @@ namespace TKPCCC
                 }));
                 if (ds.Count + khoi.Count > 0)
                 {
-                    List<double[]> chu = new List<double[]>();          // khung chữ có sẵn, m cục bộ
+                    List<double[]> chu = TT_HkHopMai(db, tr, h, m);     // khung chữ có sẵn, quạt mái và cáp, m cục bộ
+                    List<double[]> bk = khoi.SelectMany(v => v.V.Bien).ToList();
+                    if (bk.Count > 0) chu.AddRange(TT_HkChuCo(tr, SymbolUtilityServices.GetBlockModelSpaceId(db), Matrix3d.Identity, 0, new double[] { bk.Min(p => p[0]), bk.Min(p => p[1]), bk.Max(p => p[0]), bk.Max(p => p[1]) }, 0, m, new List<double[]>())); // cả chữ nằm trong block mặt bằng
+                    if (khoi.Count > 0) chu.AddRange(cot.ConvertAll(c => new double[] { c[0] - 0.3, c[1] - 0.3, c[0] + 0.3, c[1] + 0.3 }));
                     foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
                     {
                         Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;

@@ -192,6 +192,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         public string Ten = "", Co = "", Html = "", Xlsx = "", KetLuan = "";
         public int SoVung, SoMieng;
         public double Q = double.NaN, H = double.NaN, Kw = double.NaN;
+        public int SoQuat; public double QQuat;                         // quạt gắn mái: số quạt, m³/h mỗi quạt; 0 = hệ đi ống
         public List<string> CanhBao = new List<string>();
     }
 

@@ -95,16 +95,17 @@ public class Thu13_Mai
         List<QuatMai> q = new List<QuatMai>();
         foreach (double y in new double[] { 8, 26, 44, 62 }) foreach (double x in new double[] { 12, 35, 58 }) q.Add(new QuatMai { X = x, Y = y });
         List<double[]> nhan = q.ConvertAll(p => new double[] { p.X - 2.5, p.Y - 3.7, p.X + 2.5, p.Y - 1 }), hop = nhan.Concat(q.Select(p => new double[] { p.X - 0.8, p.Y - 0.8, p.X + 0.8, p.Y + 0.8 })).ToList(), bien = Hcn(0, 0, 71, 72);
-        List<double[]> tuong = new List<double[]> { new double[] { 27.5, 0, 7, 20, 0, 35, 0 }, new double[] { 27.5, 72, 7, 20, 72, 35, 72 } }, cua = new List<double[]> { new double[] { 18, 0, 3 } };
+        List<double[]> tuong = new List<double[]> { new double[] { 27.5, 0, 7, 20, 0, 35, 0 }, new double[] { 27.5, 72, 7, 20, 72, 35, 72 } }, cua = new List<double[]> { new double[] { 18, 0, 1.5 } };
         foreach (double g in new double[] { 0, 0.3 })
         {
             Converter<double[], double[]> xoay = p => VungKhoiHk.Quay(p, g);
             List<QuatMai> qx = q.ConvertAll(p => { double[] r = xoay(new double[] { p.X, p.Y }); return new QuatMai { X = r[0], Y = r[1] }; });
             List<double[]> tx = tuong.ConvertAll(w => { double[] a = xoay(new double[] { w[3], w[4] }), b = xoay(new double[] { w[5], w[6] }); return new double[] { 0, 0, 7, a[0], a[1], b[0], b[1] }; });
-            TuMai t = QuatMaiHk.DiDay(qx, 0.8, g, hop, bien.ConvertAll(xoay), tx, cua.ConvertAll(xoay), new double[0], new double[0], 0.2, 1.5, 0.6);
+            TuMai t = QuatMaiHk.DiDay(qx, 0.8, g, hop, new List<List<double[]>> { bien.ConvertAll(xoay) }, tx, cua.ConvertAll(p => { double[] r = xoay(p); return new double[] { r[0], r[1], p[2] }; }), new double[0], new double[0], 0.2, 2.6, 0.6);
             string ca = "HK-MAI cáp, nhà xoay " + g + " rad";
             k.Dung(ca + ": có tủ ở mảng tường gần cửa", t != null && Math.Abs(VungKhoiHk.Quay(new double[] { t.X, t.Y }, -g)[1]) < 0.01);
             if (t == null) continue;
+            k.Dung("  tủ không chắn cửa rộng 3 m", VungKhoiHk.Quay(new double[] { t.X, t.Y }, -g)[0] - t.Rong / 2 > 19.5);
             List<List<double[]>> d = t.Day.ConvertAll(l => l.ConvertAll(p => VungKhoiHk.Quay(p, -g)));
             k.Dung("  mỗi quạt một đường, từ mép quạt về mặt tủ", d.Count == 12 && Enumerable.Range(0, 12).All(i => Math.Abs(Math.Max(Math.Abs(d[i][0][0] - q[i].X), Math.Abs(d[i][0][1] - q[i].Y)) - 0.8) < 1e-6 && Math.Abs(d[i][d[i].Count - 1][1] - 0.6) < 1e-6));
             List<KeyValuePair<int, double[][]>> doan = d.SelectMany((l, i) => l.Skip(1).Select((p, j) => new KeyValuePair<int, double[][]>(i, new double[][] { l[j], p }))).ToList();
@@ -113,6 +114,6 @@ public class Thu13_Mai
             k.Dung("  không hai đường nào cắt nhau", !doan.Exists(a => doan.Exists(b => b.Key > a.Key && Cat(a.Value[0], a.Value[1], b.Value[0], b.Value[1]))));
             k.Dung("  bó vào tủ: 12 chỗ cách đều 0,2 m, nằm trong bề rộng tủ", d.Select(l => l[l.Count - 1][0]).OrderBy(x => x).Aggregate(new List<double>(), (s, x) => { s.Add(x); return s; }).Select((x, i) => x - 0.2 * i).Max() - d.Min(l => l[l.Count - 1][0]) < 1e-6 && t.Rong >= 2.6 - 1e-9);
         }
-        k.Dung("HK-MAI không có mảng tường ngoài đặc: không đặt tủ", QuatMaiHk.DiDay(q, 0.8, 0, hop, bien, KHONG, cua, new double[0], new double[0], 0.2, 1.5, 0.6) == null);
+        k.Dung("HK-MAI không có mảng tường ngoài đặc: không đặt tủ", QuatMaiHk.DiDay(q, 0.8, 0, hop, new List<List<double[]>> { bien }, KHONG, cua, new double[0], new double[0], 0.2, 1.5, 0.6) == null);
     }
 }

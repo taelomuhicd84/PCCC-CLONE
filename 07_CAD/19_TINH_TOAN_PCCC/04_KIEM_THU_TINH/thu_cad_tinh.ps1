@@ -16,7 +16,7 @@ New-Item -ItemType Directory -Force $T | Out-Null
 Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\..\..\04_KIEM_THU\canh_may.ps1`" -Cha $PID -ThuMuc `"$T`" -ChiDongBang"
 $script:loi = 0
 $LUONG_MAX = 1500
-$LUOT = 'a,c0,luu,aq,n,tg,mp,mp2,mpl,ta,at,at2', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,dn,hk,dr' # cac lan chay, moi phan tu mot tien trinh
+$LUOT = 'a,c0,luu,aq,n,tg,mp,mp2,mpl,ta,at,at2', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,dn,hk,hkmai,dr' # cac lan chay, moi phan tu mot tien trinh
 $la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
 if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
@@ -867,6 +867,42 @@ if ($t35.Count -eq 1 -and $t36.Count -eq 1) {
   Kiem (@($a.vung).Count -eq 1 -and @($a.he).Count -eq 1 -and (Gan $a.vung[0].a 110 0.003) -and @($a.khong_hut).Count -eq 2 -and "$($a.luu_y)" -match 'm. kh.ng c. c.a, b.t \d+ v.ng') "HK35 hanh lang ngang qua o mo khong cua: mot vung 110 m2, mot he" $t35[0]
   Kiem (@(@($b.vung) | Where-Object { Gan $_.a 100 0.003 }).Count -eq 1 -and (@($b.vung).Count + @($b.khong_hut).Count) -eq 4) "HK36 o mo co cua hai canh: hanh lang vong 100 m2 va khuc ngang de rieng" $t36[0]
 } else { Kiem $false "HK35, HK36" "HK_TUDONG $($t35.Count), $($t36.Count) (mong 1, 1)" }
+}
+# ===== hkmai: HK_KIEU, quat hut khoi gan mai (VeMaiHk.cs, QuatMaiHk.cs) qua thao tac spec hut_khoi: kho 48 x 36 m, cot 12 x 9 m, cua cuon chi co ky hieu D1 =====
+if (Can 'hkmai') {
+$cot = (0, 11800, 23800, 35800, 47600 | ForEach-Object { $x = $_; 0, 8800, 17800, 26800, 35600 | ForEach-Object { '{"op":"net","l":"COT","p":[[X0,Y0],[X1,Y0],[X1,Y1],[X0,Y1]],"kin":true}'.Replace('X0', "$x").Replace('Y0', "$_").Replace('X1', "$($x + 400)").Replace('Y1', "$($_ + 400)") } }) -join ','
+$nha = '{"op":"tuong","p":[[-100,-100],[48100,-100],[48100,36100],[-100,36100]],"d":200,"kin":true},{"op":"chu","l":"CHU","p":[23000,20000],"t":"KHO 1","cao":500},{"op":"chu","l":"CHU","p":[24000,-1500],"t":"D1","cao":500},' + $cot
+$ho = { param($them) '{"op":"hut_khoi","cua_so":[-4000,-4000,52000,40000],"dat":{"HK_NHA":4' + $them + '}}' }
+$doc = '{"op":"doc","gi":"layer","hop":[-30000,-30000,80000,70000]},{"op":"boc","hop":[-4000,-4000,52000,40000]},{"op":"doc","gi":"dt","l":"PCCC_TT_HK_VONG","hop":[-20000,-20000,70000,60000]}'
+$t1 = & $ho ',"HK_TANG":1'; $ong = & $ho ',"HK_TANG":1,"HK_KIEU":"\u1ed0ng"'
+# 1: tu chon, goi lai (co vong nguoi dung tu ve tren chinh layer do), so do gio, doi sang Ong. 2: khong biet so tang. 3: nha 2 tang. 4: chon Mai, co noc gio va louver lay gio
+('{"ops":[' + $nha + ',{"op":"tron","l":"PCCC_TT_HK_VONG","c":[24000,18000],"r":777},' + "$t1,$doc,$t1,$doc," + '{"op":"doc","gi":"chu","hop":[-4000,-4000,52000,40000]},{"op":"so_do","he":"gio","p":[0,-120000],"tang":1},{"op":"doc","gi":"chu","hop":[-60000,-200000,200000,-60000]},' + "$ong,$doc]}") | Set-Content -Encoding ascii "$T\hkmai1.json"
+('{"ops":[' + (& $ho '') + ",$doc]}") | Set-Content -Encoding ascii "$T\hkmai2.json"
+('{"ops":[' + (& $ho ',"HK_TANG":2') + ",$doc]}") | Set-Content -Encoding ascii "$T\hkmai3.json"
+('{"ops":[{"op":"net","l":"NOC_GIO","p":[[5000,8000],[43000,8000],[43000,10000],[5000,10000]],"kin":true},{"op":"dat","ma":"LOUVER","p":[[6000,35000]]},' + (& $ho ',"HK_KIEU":"M\u00e1i"') + ",$doc]}") | Set-Content -Encoding ascii "$T\hkmai4.json"
+$null = Chay 'hkmai' (@('OSMODE', '0') + @(1..4 | ForEach-Object { 'PCCC_SPEC'; "$T\hkmai$_.json" }))
+$j = @(1..4 | ForEach-Object { $f = "$T\hkmai$_.kq.json"; if (Test-Path $f) { Get-Content -Raw -Encoding UTF8 $f | ConvertFrom-Json } })
+if ($j.Count -eq 4) {
+  $hk = @($j | ForEach-Object { , @($_.doc | Where-Object { $_.PSObject.Properties['khong_hut'] }) }); $bo = @($j | ForEach-Object { , @($_.doc | Where-Object { $_.gi -eq 'boc' }) }); $vg = @($j | ForEach-Object { , @($_.doc | Where-Object { $_.gi -eq 'dt' }) })
+  function So1($b, $ma) { [double](@($b.dong | Where-Object { $_.ma -eq $ma } | ForEach-Object { $_.dung }) + 0 | Select-Object -First 1) }
+  $in = { param($x) ($x.he | ConvertTo-Json -Depth 5 -Compress) + ' ' + ($x.luu_y -join ' / ') }
+  $a = $hk[0][0]; $n = [int]$a.he[0].so_quat
+  Kiem (@($j | Where-Object { -not $_.ok }).Count -eq 0) "HKMAI goi spec chay het" (($j | ForEach-Object { $_.loi | ConvertTo-Json -Compress }) -join ' ')
+  Kiem ($a.he.Count -eq 1 -and $a.he[0].kieu -eq 'mai' -and $n -ge 2 -and $n * 1000 -ge 1728 -and $n * $a.he[0].q_quat -eq $a.he[0].q -and $a.he[0].q_quat -le 33000) "HKMAI tu chon, nha mot tang: kho gan quat mai" (& $in $a)
+  Kiem ((So1 $bo[0][0] 'QUAT_MAI') -eq $n -and (So1 $bo[0][0] 'TU_QUAT') -eq 1 -and (So1 $bo[0][0] 'CAP_QUAT') -gt 0 -and (So1 $bo[0][0] 'QUAT_KHUNG') -eq $n) "HKMAI boc khoi luong dem quat mai, tu, cap, khung" ($bo[0][0].dong | ConvertTo-Json -Compress)
+  $lop = @($j[0].doc | Where-Object { $_.gi -eq 'layer' } | ForEach-Object { ($_.ds | Sort-Object l | ForEach-Object { "$($_.l)=$($_.n)" }) -join ' ' })
+  Kiem ($lop[1] -eq $lop[0] -and (So1 $bo[0][1] 'QUAT_MAI') -eq $n -and (So1 $bo[0][1] 'CAP_QUAT') -eq (So1 $bo[0][0] 'CAP_QUAT')) "HKMAI goi lai: thay dung cai no ve" "$($lop[0]) / $($lop[1])"
+  $c = @($j[0].doc | Where-Object { $_.gi -eq 'chu' })
+  Kiem (@($c[0].ds | Where-Object { $_.t -match '^SEF-0\d' }).Count -ge $n -and @($c[0].ds | Where-Object { $_.t -match '\u0110-SEF-01' }).Count -ge 1) "HKMAI nhan tung quat, ten tu" "$(@($c[0].ds | ForEach-Object { $_.t }) -join ' | ')"
+  Kiem (@($c[1].ds | Where-Object { $_.t -match 'SEF' }).Count -ge 1) "HKMAI so do gio co he quat mai" "$(@($c[1].ds | ForEach-Object { $_.t }) -join ' | ')"
+  Kiem (@($hk[0][2].he | Where-Object { $_.kieu -eq 'mai' }).Count -eq 0 -and @($hk[0][2].he).Count -ge 1 -and (So1 $bo[0][2] 'QUAT_MAI') -eq 0 -and (So1 $bo[0][2] 'TU_QUAT') -eq 0 -and @($vg[0][2].ds).Count -eq 1 -and $vg[0][2].ds[0].r -eq 777) "HKMAI doi sang Ong: xoa het hinh quat mai, giu net nguoi dung" "$($vg[0][2].ds | ConvertTo-Json -Compress) $(& $in $hk[0][2])"
+  Kiem (@($hk[1][0].he | Where-Object { $_.kieu -eq 'mai' }).Count -eq 0 -and ($hk[1][0].luu_y -join ' ') -match 'ch\u01b0a bi\u1ebft s\u1ed1 t\u1ea7ng') "HKMAI chua biet so tang: di ong, nhac" (& $in $hk[1][0])
+  Kiem (@($hk[2][0].he | Where-Object { $_.kieu -eq 'mai' }).Count -eq 0) "HKMAI nha hai tang, kho tang 1: di ong" (& $in $hk[2][0])
+  $y = $hk[3][0].luu_y -join ' '
+  Kiem ($hk[3][0].he[0].kieu -eq 'mai' -and $y -match 'tr\u00e1nh 1 v\u1eadt' -and $y -match 'c\u00e1ch 1 ch\u1ed7 l\u1ea5y gi\u00f3') "HKMAI chon Mai: doc noc gio, louver lay gio de ne" (& $in $hk[3][0])
+  $v4 = @($vg[3][0].ds | Where-Object { $_.r -gt 10000 })
+  Kiem ($v4.Count -ge 2 -and @($v4 | Where-Object { $_.c[1] -gt 7000 -and $_.c[1] -lt 11000 -or [math]::Sqrt([math]::Pow($_.c[0] - 6000, 2) + [math]::Pow($_.c[1] - 35000, 2)) -lt 5000 }).Count -eq 0) "HKMAI quat khong nam tren noc gio, cach cho lay gio tu 5 m" ($v4 | ConvertTo-Json -Compress)
+} else { Kiem $false "HKMAI" "$($j.Count) ket qua spec (mong 4): $T\hkmai.out.txt" }
 }
 # ===== mp: nen mo phong cua 14, 17, 18 (QuetPhongTinh.cs, VeMoPhong.cs): hai tang cua HKCUA, thiet bi, tia, ve hai lan, anh PNG =====
 if (Can 'mp') {

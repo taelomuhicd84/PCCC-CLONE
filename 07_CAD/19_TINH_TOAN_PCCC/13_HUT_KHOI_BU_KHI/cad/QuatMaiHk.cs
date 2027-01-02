@@ -81,7 +81,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                                         if (p != null && !d.Exists(o => DungTuyenHk.Cach(o[0], o[1], p[0], p[1]) < 1)) d.Add(p);
                                     }
                                 if (d.Count < n0 || tot != null && (d.Count > tot.Count || d.Count == tot.Count && k > muc)) continue;
-                                double ph = Phu(d, n.Bien, r), c = ph + 0.5 * (Lech(cx) + Lech(cy));
+                                double ph = Phu(d, n.Bien, r), c = ph + 0.5 * (Lech(cx, h[0], h[2]) + Lech(cy, h[1], h[3]));
                                 if (ph > r + 1e-6 || tot != null && d.Count == tot.Count && k == muc && c >= diem - 1e-6) continue;
                                 tot = d; muc = k; diem = c;
                             }
@@ -124,9 +124,10 @@ namespace TKPCCC.TinhToan.HutKhoi
                 List<double> gan = cho.OrderBy(x => Math.Round(Math.Abs(x - deu), 3)).ThenBy(x => x).Take(2).ToList();
                 ds = ds.SelectMany(c => gan.Where(x => c.Count == 0 || x > c[c.Count - 1] + 1).Select(x => c.Concat(new double[] { x }).ToList())).ToList();
             }
-            return ds.Select(c => c.ToArray()).OrderBy(c => Math.Round(Math.Max(Math.Max(c[0] - lo, hi - c[c.Length - 1]), c.Skip(1).Select((x, i) => (x - c[i]) / 2).DefaultIfEmpty(0).Max()), 2)).ThenBy(c => Lech(c)).Take(6).ToList();
+            return ds.Select(c => c.ToArray()).OrderBy(c => Math.Round(Math.Max(Math.Max(c[0] - lo, hi - c[c.Length - 1]), c.Skip(1).Select((x, i) => (x - c[i]) / 2).DefaultIfEmpty(0).Max()), 2)).ThenBy(c => Lech(c, lo, hi)).Take(6).ToList();
         }
-        static double Lech(double[] c) { List<double> b = c.Skip(1).Select((x, i) => x - c[i]).ToList(); return b.Count < 2 ? 0 : b.Max() - b.Min(); }
+        /// Toạ độ lệch chỗ chia đều nhiều nhất: nhỏ thì hai vùng khói kề nhau vẫn đều hàng.
+        static double Lech(double[] c, double lo, double hi) { return c.Select((x, i) => Math.Abs(x - lo - (i + 0.5) * (hi - lo) / c.Length)).Max(); }
 
         /// Bán kính nhỏ nhất để các vòng quanh d phủ kín đa giác: chỗ xa nhất chỉ có thể là đỉnh, chỗ trung trực hai quạt cắt cạnh, hoặc tâm đường tròn qua ba quạt. Quá dung thì dừng sớm.
         public static double Phu(List<double[]> d, List<double[]> bien, double dung)
@@ -167,7 +168,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                     {
                         double xa = nua + khe + i * 0.5 * nua, cx = phia == 1 ? x + xa + rong / 2 : phia == 2 ? x - xa - rong / 2 : x + j * rong / 12, cy = phia == 0 ? y - xa - cao / 2 : phia == 3 ? y + xa + cao / 2 : y + j * cao / 6;
                         double[] b = { cx - rong / 2, cy - cao / 2, cx + rong / 2, cy + cao / 2 };
-                        double c = (phia == 0 ? 0 : 1.5) + 0.3 * i + 0.1 * Math.Abs(j) + 20 * hop.Count(o => Giao(o, b, khe)) + 4 * tam.Count(t => CatVong(b, t[0], t[1], r))
+                        double c = (phia == 0 ? 0 : 1.5) + 0.3 * i + 0.1 * Math.Abs(j) + 20 * hop.Count(o => Giao(o, b, khe)) + tam.Count(t => CatVong(b, t[0], t[1], r))
                             + 3 * trucX.Count(t => t > b[0] && t < b[2]) + 3 * trucY.Count(t => t > b[1] && t < b[3]);
                         if (c < it - 1e-9) { it = c; kq = b; }
                     }
@@ -200,33 +201,35 @@ namespace TKPCCC.TinhToan.HutKhoi
         // ---------- tủ, cáp ----------
 
         /// Chỗ tủ ở mảng tường ngoài đặc gần cửa và đường cáp của từng quạt: ra khỏi quạt, xuống hành lang cáp cạnh hàng quạt, dồn về bó đứng vào tủ; các đường song song cách buoc, không cắt nhau. null = không mảng tường nào đặt được.
-        /// g: phương nhà. quat: cục bộ, chưa quay. hop: khung quạt, nhãn, chữ phải né (hệ trục nhà). tuong: VungTd.TuongNgoai. cua: {x, y, rộng}.
-        public static TuMai DiDay(List<QuatMai> quat, double nua, double g, List<double[]> hop, List<double[]> bien, List<double[]> tuong, List<double[]> cua, double[] trucX, double[] trucY, double buoc, double rongMin, double sau)
+        /// g: phương nhà. quat: cục bộ, chưa quay. hop: khung quạt, nhãn, chữ phải né (hệ trục nhà). tuong: VungTd.TuongNgoai. cua: {x, y, nửa bề rộng}: tủ gần cửa mà không chắn cửa. rong, sau: cỡ tủ.
+        public static TuMai DiDay(List<QuatMai> quat, double nua, double g, List<double[]> hop, List<List<double[]>> bien, List<double[]> tuong, List<double[]> cua, double[] trucX, double[] trucY, double buoc, double rong, double sau)
         {
             TuMai kq = null; double it = double.MaxValue;
-            List<double[]> q = quat.ConvertAll(p => VungKhoiHk.Quay(new double[] { p.X, p.Y }, -g)), nha = bien.ConvertAll(p => VungKhoiHk.Quay(p, -g)), c0 = cua.ConvertAll(p => VungKhoiHk.Quay(p, -g));
+            List<double[]> q = quat.ConvertAll(p => VungKhoiHk.Quay(new double[] { p.X, p.Y }, -g));
+            List<List<double[]>> nha = bien.ConvertAll(d => d.ConvertAll(p => VungKhoiHk.Quay(p, -g)));
             foreach (double[] w in tuong)
             {
                 double[] a = VungKhoiHk.Quay(new double[] { w[3], w[4] }, -g), b = VungKhoiHk.Quay(new double[] { w[5], w[6] }, -g);
                 bool ngang = Math.Abs(a[1] - b[1]) < 0.05;
                 if (!ngang && Math.Abs(a[0] - b[0]) > 0.05) continue;
                 double tuongO = ngang ? (a[1] + b[1]) / 2 : (a[0] + b[0]) / 2, u0 = Math.Min(a[ngang ? 0 : 1], b[ngang ? 0 : 1]), u1 = Math.Max(a[ngang ? 0 : 1], b[ngang ? 0 : 1]), gu = (u0 + u1) / 2;
-                int vao = new int[] { 1, -1 }.FirstOrDefault(d => ngang ? DungTuyenHk.TrongDaGiac(nha, gu, tuongO + 0.3 * d) : DungTuyenHk.TrongDaGiac(nha, tuongO + 0.3 * d, gu));
+                int vao = new int[] { 1, -1 }.FirstOrDefault(d => nha.Exists(n => ngang ? DungTuyenHk.TrongDaGiac(n, gu, tuongO + 0.3 * d) : DungTuyenHk.TrongDaGiac(n, tuongO + 0.3 * d, gu)));
                 if (vao == 0) continue;
                 // Hệ của mảng tường: U dọc tường, V từ tường vào nhà
                 Func<double, double, double[]> vaoHe = (x, y) => ngang ? new double[] { x, (y - tuongO) * vao } : new double[] { y, (x - tuongO) * vao };
                 Func<double, double, double[]> raHe = (u, v) => VungKhoiHk.Quay(ngang ? new double[] { u, tuongO + v * vao } : new double[] { tuongO + v * vao, u }, g);
                 List<double[]> o = hop.ConvertAll(h => { double[] p = vaoHe(h[0], h[1]), r = vaoHe(h[2], h[3]); return new double[] { Math.Min(p[0], r[0]), Math.Min(p[1], r[1]), Math.Max(p[0], r[0]), Math.Max(p[1], r[1]) }; });
                 List<double[]> f = q.ConvertAll(p => vaoHe(p[0], p[1]));
-                List<List<double[]>> day = null; double cho = 0;
+                List<double[]> cuaHe = cua.ConvertAll(p => { double[] c = VungKhoiHk.Quay(p, -g), t = vaoHe(c[0], c[1]); return new double[] { t[0], t[1], p[2] }; });
+                List<List<double[]>> day = null;
                 for (double u = Math.Ceiling(u0 * 2) / 2; u <= u1; u += 0.5)
                 {
                     double diem, giua; List<List<double[]>> d = Bo(f, nua, u, o, ngang ? trucX : trucY, (ngang ? trucY : trucX).Select(t => (t - tuongO) * vao).ToArray(), buoc, sau, out diem, out giua);
-                    double rong = Math.Max(rongMin, (q.Count + 1) * buoc);
                     if (d == null || giua - rong / 2 < u0 + 0.1 || giua + rong / 2 > u1 - 0.1) continue;
-                    if (c0.Count > 0) diem += c0.Min(p => { double[] r = vaoHe(p[0], p[1]); return Math.Abs(r[0] - giua) + Math.Abs(r[1]); });
+                    if (cuaHe.Exists(p => Math.Abs(p[1]) < 4 && Math.Abs(p[0] - giua) < rong / 2 + p[2] + 0.2)) continue;
+                    if (cuaHe.Count > 0) diem += cuaHe.Min(p => Math.Abs(p[0] - giua) + Math.Abs(p[1]));
                     if (diem >= it - 1e-6) continue;
-                    it = diem; day = d; cho = giua;
+                    it = diem; day = d;
                     double[] tu = raHe(giua, 0), huong = raHe(giua, 1);
                     kq = new TuMai { X = tu[0], Y = tu[1], Rong = rong, Goc = Math.Atan2(huong[1] - tu[1], huong[0] - tu[0]) - Math.PI / 2 };
                 }

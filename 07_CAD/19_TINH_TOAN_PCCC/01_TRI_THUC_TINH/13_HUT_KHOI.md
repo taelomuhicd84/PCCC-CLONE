@@ -89,6 +89,7 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 | `HK_TGTN` | Hành lang có thông gió tự nhiên khi cháy | — | — | chọn | Không | D.2 c, chú thích |
 | `HK_BCK` | Tầng có đầu báo cháy khói | — | — | chọn; Có thì áp cho mọi tầng | Theo đầu báo trên bản vẽ: chỉ tầng có đầu báo nằm trong vùng | D.2 c, chú thích |
 | `HK_HANG` | Hạng của kho, xưởng | — | — | chọn; A, B thì kho, xưởng, phòng chưa rõ công năng không được miễn theo D.3 a | C1 tới C3 | D.2 f, D.3 a; mặc định là quy ước |
+| `HK_KIEU` | Kiểu hút khói | — | — | chọn: Tự chọn, Ống, Mái (mục 11.7) | Tự chọn | đề xuất theo mẫu 07_107, không phải quy chuẩn |
 
 - Số tạm tính chỉ hết dấu `*` khi có người gõ vào ô. Số mặc định đã đúng thì vẫn phải gõ lại, vd xác nhận 5 m thì gõ `5,0`.
 - Có sprinkler thì chu vi đám cháy lấy 12 m ở MỌI diện tích: phòng nhỏ có Q tăng tới 3 lần, không phải lỗi `[C2]`.
@@ -309,3 +310,14 @@ Block động có đúng tên tham số như block mẫu thì đổi cỡ theo �
 - Không in: tim ống (`PCCC_TT_HK_TUYEN`), ranh vùng (`PCCC_TT_HK_VUNG`), số nút, m³/h từng đoạn, tên vùng (`PCCC_TT_HK_SOAT`).
 - Phòng đã xét là không phải hút: ghi lý do ngay trong phòng. Lý do còn phải xem lại (công năng, số tầng) thì ghi ở layer không in. Phòng hẹp không vừa chữ thì kể ở Lưu ý.
 - Nhắc thêm: ống rộng hơn 0,75 m phải xét đầu phun dưới ống (TCVN 7336:2021, 5.2.15); hệ chưa có bù khí (D.14.5).
+
+### 11.7 Quạt gắn mái cho kho, xưởng
+Ô `HK_KIEU`. **Tự chọn**: kho, xưởng (ở nhà sản xuất thì cả phòng không tên) nằm ở tầng trên cùng hoặc nhà một tầng thì gắn quạt mái, còn lại đi ống. Chỉ coi là tầng trên cùng khi đã gõ ô Số tầng, hoặc bản vẽ có cả mặt bằng mái; chưa chắc thì đi ống và nhắc một câu. **Mái**: mọi phòng phải hút, trừ hành lang. **Ống**: như 11.2.
+- Vùng khói vẫn không quá 3.000 m². Số quạt ít nhất thoả cả ba: mỗi quạt tới 1.000 m² (QCVN 06, D.7), tới 33.000 m³/h (đề xuất: lớn nhất trong 3 hồ sơ mẫu có quạt mái), các vòng bán kính 17,84 m phủ kín vùng. Lưu lượng một quạt làm tròn lên 500 m³/h.
+- Quạt ở giữa ô lưới cột; dời tới 1/4 nhịp mà bớt được quạt thì dời, dọc phương ngắn của nhà trước. Cách tường từ 2 m (đề xuất), cách quạt, cửa lấy gió có mã từ 5 m (D.9 d, D.13 c), né nóc gió, máng nước khi chúng nằm trên layer hoặc block có tên đó.
+- Cột áp 300 Pa (đề xuất theo mẫu 07_066; gõ ô `HK_H` thì theo số gõ), nhãn chịu nhiệt lấy ở `bo_tri_chuong_exit.json`, khoá `gio_chiu_nhiet`: phải đối chiếu nhiệt độ khí tính toán và hạng phòng (D.9 a).
+- Tên quạt `SEF-K1-01`; phòng không chia vùng khói thì `SEF-01`; có quạt ở nhiều tầng mái thì thêm `-T1`. Bảng tổng hợp và `doc.he` mỗi vùng một dòng: số quạt, m³/h một quạt, tổng.
+- Mỗi quạt một cáp chống cháy riêng (`CAP_QUAT`) về tủ `TU_QUAT`; tới 14 quạt một tủ (đề xuất, mẫu 07_066). Tủ tựa mảng tường ngoài đặc, gần cửa, không chắn cửa. Cáp đi song song cách 0,8 mm trên giấy, không cắt nhau, không đè nhãn. Không có van MFD.
+- Vòng ở layer `PCCC_TT_HK_VONG`, ngắt ở chỗ nhãn. Bóc khối lượng đếm quạt theo mã `QUAT_MAI`, tủ theo `TU_QUAT`, cáp theo layer, tự thêm khung chống dột.
+- Chạy lại thì thay đúng hình quạt mái của lượt trước trong cửa sổ, quạt đã kéo tay cũng về chỗ máy chọn. Đổi ô Kiểu hút khói thì hình kiểu cũ bị xoá; hệ ống đã sửa tay thì giữ lại và báo.
+- Phòng không rải được: Tự chọn thì đi ống và nhắc; chọn Mái thì báo kèm toạ độ, không vẽ.

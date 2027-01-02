@@ -222,6 +222,7 @@ H['KHI_TREO'] = L(-130, 270, 130, 270) + L(0, 270, 0, 190) + C(0, 70, 120) + T('
 # ---- hút khói, tăng áp: gió đi theo +X như HK_VAN, HK_QUAT ----
 def QUAT(ten, vo): return doi(C(0, 0, 150) + CANH(150) + vo + MT(-290, 0, -165, 0) + MT(165, 0, 290, 0), 0, 50) + T(ten, 0, -185, 95)
 H['QUAT_HUT_KHOI'] = QUAT('QHK', R(-160, -160, 160, 160))
+H['QUAT_MAI'] = R(-160, -160, 160, 160) + C(0, 0, 145) + C(0, 0, 45) + [e for g in range(0, 360, 30) for e in L(45 * math.cos(math.radians(g)), 45 * math.sin(math.radians(g)), 145 * math.cos(math.radians(g)), 145 * math.sin(math.radians(g)))]  # quạt gắn mái nhìn từ trên
 H['QUAT_BU_KHI'] = QUAT('QBK', [])
 H['QUAT_TANG_AP'] = doi(CANH(120) + P(*cung(0, 0, 160, 90, 360), (160, 30), kin=False) + P((0, 160), (190, 160), (190, 30), (160, 30)) + MT(200, 95, 300, 95) + MT(-290, 0, -175, 0), 0, 30) + T('QTA', 0, -205, 95)
 H['TU_QUAT'] = TU('TQ', C(0, 0, 78) + CANH(78))

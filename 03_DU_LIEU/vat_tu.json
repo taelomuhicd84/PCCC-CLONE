@@ -218,6 +218,7 @@
     { "ma": "KHI_NAP", "ten": "Khí chữa cháy nạp", "dvt": "kg", "he": "KHI", "loai": "khac" },
     { "ma": "KHI_TREO", "ten": "Thiết bị chữa cháy tự động kích hoạt (bột, khí)", "dvt": "bình", "he": "KHI", "loai": "block", "ky_hieu": "BTT" },
     { "ma": "QUAT_HUT_KHOI", "ten": "Quạt hút khói", "dvt": "bộ", "he": "KHOI", "loai": "block", "ky_hieu": "QHK" },
+    { "ma": "QUAT_MAI", "ten": "Quạt hút khói gắn mái", "dvt": "bộ", "he": "KHOI", "loai": "block", "ky_hieu": "QM" },
     { "ma": "QUAT_BU_KHI", "ten": "Quạt cấp khí bù", "dvt": "bộ", "he": "KHOI", "loai": "block", "ky_hieu": "QBK" },
     { "ma": "TU_QUAT", "ten": "Tủ điều khiển quạt hút khói, tăng áp", "dvt": "bộ", "he": "KHOI", "loai": "block", "ky_hieu": "TQ" },
     { "ma": "MIENG_HUT", "ten": "Miệng hút khói", "dvt": "cái", "he": "KHOI", "loai": "block", "ky_hieu": "MH" },

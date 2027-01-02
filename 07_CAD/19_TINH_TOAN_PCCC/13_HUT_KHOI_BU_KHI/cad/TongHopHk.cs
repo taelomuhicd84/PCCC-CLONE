@@ -36,6 +36,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 Dictionary<string, object> o = new Dictionary<string, object>();
                 o["ten"] = t.Ten; o["q"] = So(t.Q, 0); o["h"] = So(Tren(t.H), 1); o["kw"] = So(t.Kw, 2); o["so_vung"] = t.SoVung; o["so_mieng"] = t.SoMieng;
                 o["co"] = t.Co; o["ket_luan"] = t.KetLuan; o["html"] = t.Html; o["xlsx"] = t.Xlsx; o["canh_bao"] = t.CanhBao;
+                if (t.SoQuat > 0) { o["kieu"] = "mai"; o["so_quat"] = t.SoQuat; o["q_quat"] = t.QQuat; }
                 h.Add(o);
             }
             foreach (VungTd t in vung)

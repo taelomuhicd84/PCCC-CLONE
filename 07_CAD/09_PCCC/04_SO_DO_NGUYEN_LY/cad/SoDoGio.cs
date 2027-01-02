@@ -288,6 +288,7 @@ namespace TKPCCC
                 }
                 finally { ve(); }
             }
+            ds.AddRange(TT_HkMaiSoDo(g.Db, g.Tr));
             if (!TT_TaCungBanVe(g.Doc) || PhienTangAp.He.Count == 0) return ds;
             PhienTangAp.DsHe13 = TT_HkDsHe;
             foreach (KqTa k in PhienTangAp.Tinh().He)
