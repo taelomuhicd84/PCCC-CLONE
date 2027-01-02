@@ -115,6 +115,14 @@ namespace TKPCCC.TinhToan
             return r * cao;
         }
 
+        /// Nhân mọi kích thước với k (hình dàn theo mm in ⇒ m thật).
+        public void PhongTo(double k)
+        {
+            foreach (NetPhang n in Net) { n.Day *= k; foreach (double[] d in n.Dinh) { d[0] *= k; d[1] *= k; } }
+            foreach (KhoiPhang q in Khoi) { q.U *= k; q.V *= k; q.TiLe *= k; }
+            foreach (ChuPhang c in Chu) { c.U *= k; c.V *= k; c.Cao *= k; }
+        }
+
         /// {umin, vmin, umax, vmax}, kể cả chữ; rỗng ⇒ 0.
         public double[] Hop()
         {

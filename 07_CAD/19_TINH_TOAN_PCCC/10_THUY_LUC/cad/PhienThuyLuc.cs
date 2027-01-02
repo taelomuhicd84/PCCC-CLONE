@@ -293,6 +293,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         /// Có ghi khu vực tính toán, tên nút lên sơ đồ không gian vẽ trong bản vẽ không (TL_SD_KQ).
         internal static bool SoDoGhiKq() { ThamSo t = ThamSoTl.Tim(DsThamSo, "TL_SD_KQ"); return t != null && t.GiaTri == "Có"; }
+        /// "BOP" / "COP" = ghi cao độ cạnh chữ DN của sơ đồ không gian (TL_SD_CAO_DO), "" = không.
+        internal static string SoDoCaoDo() { ThamSo t = ThamSoTl.Tim(DsThamSo, "TL_SD_CAO_DO"); return t != null && (t.GiaTri == "BOP" || t.GiaTri == "COP") ? t.GiaTri : ""; }
 
         /// Cao chữ của sơ đồ ngoài thực, m = cao chữ in × mẫu số tỉ lệ. Tỉ lệ trống ⇒ tỉ lệ nhỏ nhất từ 1:100 mà mạng ống của sơ đồ không gian vừa 600 × 330 mm (tờ A1 còn chỗ cho bảng, khung tên).
         internal static double CaoChuSoDo()
