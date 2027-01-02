@@ -1,5 +1,10 @@
 # Nhật ký CAD (riêng cho thư mục 07_CAD/)
 
+## 2027-01-02 (máy công ty): nối lại việc học bản vẽ mẫu
+- Google Drive cần khoảng 10 phút mới kéo đủ 46 nghìn thay đổi của máy nhà; 6 gói dữ liệu mở trong 50 giây. Ba cây mã lấy từ GitHub, dựng 0 lỗi.
+- `.git` chung trên Drive bị một máy khác đẩy bản cũ đè lúc 08:42, HEAD lùi về 88d7df7. Không mất gì: mọi commit có trên GitHub, tua tới 98fbc80 bằng `merge --ff-only`. Cách xử lý ghi ở `TIEN_DO.md`.
+- `09_SCRIPTS/kiem_lien_ket.py`: miễn tệp sinh ra lúc chạy và tệp cố ý để ngoài repo (cây `tong`, 47950c3).
+
 ## 2026-11-10 — MCP CAD (G0, G1, G2 của `KE_HOACH.md`)
 Người dùng yêu cầu vẽ CAD tự động, tối ưu token, gửi ảnh tham khảo (FP AI, NĐD Tool, Claude + `execute_lisp`, MCP Hub Pro, skill vẽ cầu). Chốt giữa chừng: trước mắt chỉ làm MCP CAD, các phần khác để lại. Hỏi về ngôn ngữ: chọn C# làm chính.
 
