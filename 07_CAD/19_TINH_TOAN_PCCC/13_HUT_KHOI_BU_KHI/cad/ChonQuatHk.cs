@@ -37,7 +37,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             List<VungTd> giap = he.Vung.FindAll(v => v.GiapNgoai);
             List<double[]> ngoai = giap.SelectMany(v => v.TuongNgoai).ToList();
             double[] kq = ReNhat(ngoai.FindAll(p => p[2] >= 0), gia, kx, ky) ?? ReNhat(ngoai.FindAll(p => p[2] < 0), gia, kx, ky); // hẹp dưới 1 m xét sau: ống có khi phải quay đứng mới lọt
-            string nhac = NHAC_TUONG; bool ne = true;
+            string nhac = NHAC_TUONG, vi = "có cột áp cần nhỏ nhất, "; bool ne = true;
             if (kq != null && oCua != null && oCua.Count > 0 && ong != null)
             {
                 gia(new double[] { kq[0], kq[1] });
@@ -60,7 +60,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                     List<double[]> thu = new List<double[]>();
                     foreach (double[] d in day.SelectMany(d => d).OrderByDescending(d => Math.Round(d[2], 1)).ThenBy(kx).ThenBy(ky))
                         if (thu.Count < MAX_THU && thu.TrueForAll(p => DungTuyenHk.Cach(p[0], p[1], d[0], d[1]) >= CACH)) thu.Add(new double[] { d[0], d[1], 0, d[3], d[4], d[5], d[6] });
-                    foreach (double[] d in thu) { double h = Math.Round(ngan(d), 1); if (!double.IsNaN(h)) { xa = new double[] { d[0], d[1], h }; ngoai = thu; break; } }
+                    foreach (double[] d in thu) { double h = Math.Round(ngan(d), 1); if (!double.IsNaN(h)) { xa = new double[] { d[0], d[1], h }; ngoai = thu; vi = "xa ô cửa nhất, cột áp cần "; break; } }
                 }
                 kq = xa ?? kq;
             }
@@ -86,7 +86,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 nhac = " Chỗ này có thể là ô cửa: phải dời quạt tới chỗ có trục đứng.";
             }
             if (kq == null) { cach = "Không có chỗ nào đặt quạt mà đi ống được: tự chỉ điểm đặt quạt."; return null; }
-            cach += "; lúc máy chọn, chỗ này có cột áp cần nhỏ nhất, " + SoVn.Viet(kq[2], 0) + " Pa." + nhac + SUA;
+            cach += "; lúc máy chọn, chỗ này " + vi + SoVn.Viet(kq[2], 0) + " Pa." + nhac + SUA;
             return new double[] { kq[0], kq[1] };
         }
 

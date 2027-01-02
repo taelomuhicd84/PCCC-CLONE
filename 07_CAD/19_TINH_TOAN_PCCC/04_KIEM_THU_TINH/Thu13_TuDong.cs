@@ -396,7 +396,7 @@ public class Thu13_TuDong
         k.Dung("  câu đối chiếu: có số đo, đạt, nói rõ chưa kiểm phương đứng và cao 2 m", ChonQuatHk.CauXa(hx, qx, 2000, 9, new List<double[]> { s1 }).Contains("đạt mức từ 5 m") && ChonQuatHk.CauXa(hx, qx, 2000, 9, new List<double[]> { s1 }).Contains("chưa kiểm phương đứng") && ChonQuatHk.CauXa(hx, qx, 2000, 9, new List<double[]> { s1 }).Contains("hơn 2 m"));
         double[][] day = Enumerable.Range(0, 5).Select(i => new double[] { 2 + 8 * i, 0, 4 + 8 * i, 0, 0, -1 }).ToArray(); // cửa sổ 2 m, hở 6 m
         qx = xa(day); string cx = ChonQuatHk.CauXa(hx, qx, 2000, 9.26, day.ToList());
-        k.Dung("  không chỗ nào đủ 5 m: lấy chỗ xa cửa nhất, giữa hai cửa sổ", Math.Abs(ChonQuatHk.CachCua(hx, mg, qx, 2000, day.ToList()) - 2) < 0.13 && !cach.Contains("né ô cửa"), Diem(qx) + cach);
+        k.Dung("  không chỗ nào đủ 5 m: lấy chỗ xa cửa nhất, giữa hai cửa sổ", Math.Abs(ChonQuatHk.CachCua(hx, mg, qx, 2000, day.ToList()) - 2) < 0.13 && !cach.Contains("né ô cửa") && cach.Contains("chỗ này xa ô cửa nhất, cột áp cần "), Diem(qx) + cach);
         k.Dung("  cảnh báo khoảng cách thật, vận tốc, hai lối ra", cx.StartsWith("KHÔNG ĐẠT QCVN 06, D.9 d") && cx.Contains("m, phải từ 5 m") && cx.Contains("20 m/s, đang khoảng 9,3 m/s") && cx.Contains("lên quá mái") && cx.Contains("quạt gắn mái"), cx);
         k.Dung("  xả từ 20 m/s thì được gần hơn", ChonQuatHk.CauXa(hx, qx, 2000, 20, day.ToList()).Contains("được đặt gần hơn"));
         xa(new double[][] { new double[] { 1, 0, 37, 0, 0, -1 } });
