@@ -20,6 +20,8 @@ Nhờ vậy kiểm thử được plugin mà không đụng AutoCAD người dù
 ## Làm nhanh
 - Kiểm thử hồi quy có sẵn (build ra thư mục tạm + kịch bản mẫu + kiểm số đếm):
   `powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\chay_thu.ps1` → không thêm lỗi so với lần chạy mới nhất ghi trong `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`.
+- Cả máy mỗi lúc MỘT accoreconsole (khoá `Global\TKPCCC_ACAD`). `chay_thu.ps1 -Chi …`, `boc.ps1`, `nap.ps1`, `dung_thu_vien.ps1` tự giữ khoá, gọi thẳng; cả bộ `chay_thu.ps1`, `thu_mcp.ps1`, `thu_cad_tinh.ps1`, `chay_spec.ps1` thì bọc:
+  `powershell -ExecutionPolicy Bypass -File 07_CAD\.claude\skills\tkpccc-cad-console\scripts\khoa.ps1 -Tep <kịch bản .ps1> -Doi "<đối số>"`. Bọc nhầm `-Chi` là tự khoá nhau.
 - Build vào bundle thật: `07_CAD\build.bat` (chạy được khi AutoCAD đang mở: đổi tên DLL cũ thành `*.dll.cu*` vì Windows cho đổi tên
   DLL đang nạp nhưng không cho ghi đè; người dùng tắt hẳn AutoCAD rồi mở lại để nạp bản mới). Build xong tự cập nhật bản AutoCAD đang tự nạp (`cai_dat.bat /lai`).
   Sửa `cai_dat.bat`, `cai_dat.ps1` thì chạy `07_CAD\04_KIEM_THU\thu_cai_dat.ps1` (≈ 20 giây, không đụng plugin đang dùng).
