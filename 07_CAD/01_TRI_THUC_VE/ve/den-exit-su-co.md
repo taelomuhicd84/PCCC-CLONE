@@ -10,12 +10,18 @@ Phần thói quen rút từ hồ sơ mẫu là ĐỀ XUẤT, người dùng chư
 - Sơ đồ chỉ dẫn `DEN_SO_DO`: 5.2.9. Máy chỉ đặt khi `"so_do":true`; tầng có từ hai lối ra mà không khai thì nhắc.
 
 ## Cách máy chọn
-- Mọi quãng đường (mũi tên, chỗ cần biển, khoảng cách giữa các biển, các nút) đọc từ một lưới ô chung của cả tầng. Hai vùng hành lang, sảnh giáp nhau không có tường, cửa, kính chắn thì coi là thông nhau.
+- Mọi quãng đường (mũi tên, chỗ cần biển, khoảng cách giữa các biển, các nút) đọc từ một lưới ô chung của cả tầng. Hai vùng hành lang, sảnh giáp nhau không có tường, cửa, kính chắn thì coi là thông nhau. Đi, nhìn biển và chiều mũi tên đều hỏi cùng lưới này.
+- Nét đơn trên layer tường, vách, kính, lan can là vách, không đi qua, không nhìn qua. Nét đơn trên layer khác (kể cả layer 0) chỉ là vách khi chạy dọc giữa hai vùng hành lang, sảnh. Nền, trần, dầm, trục, thang, nội thất, nét đứt thì không. Nét đơn chắn ngang hành lang có cảnh báo kèm toạ độ: thật ra đi qua được thì đổi nét sang layer `NEN`.
+- Ô giữa hai đầu tường chỉ có vách kính hay một nét chắn suốt, không có ký hiệu cánh cửa: là vách cố định, không phải cửa, có cảnh báo. Là cửa thì vẽ cánh.
+- Hành lang bên (bộ nhận vùng bỏ vì không rải đầu báo) vẫn là đường thoát nạn.
+- Cánh cửa đọc từ cung + nét cánh: thiết bị không gắn lên cánh đang mở; cửa sát tường bên mà bộ quét bỏ sót thì lấy theo ký hiệu này.
 - Đường tới lối ra chỉ đi trong hành lang, sảnh. Chỉ khi từ chỗ đó mọi lối ra đều phải xuyên phòng thường thì mới tính xuyên phòng, kèm cảnh báo tên phòng.
 - Mọi chỗ đứng trong hành lang phải thấy một biển chỉ đúng đường: trong cự ly 5.2.6, không nhìn quá xiên (`exit_goc_nhin`), và mũi tên không đưa người đứng đó qua lối ra rồi vào đầu cụt. Máy chọn dần chỗ gắn được nhiều chỗ đứng nhìn thấy nhất, thường là tường đối diện đầu hành lang ở chỗ rẽ; ngã ba có thể cần mỗi nhánh một biển.
 - Mũi tên: từ chân biển đi 1 m, 2 m theo chiều đó đều phải gần lối ra hẳn lên. Chỗ nào không chắc thì không đặt biển; chỗ đứng còn lại không thấy biển thì cảnh báo kèm toạ độ.
 - Hai khu không có đường đi nối nhau thì khoảng cách 5.2.6 kiểm riêng từng khu.
-- Cửa ra chỗ trống chỉ trả `chac:true` khi tên mặt bằng nói chắc là tầng trệt: TRỆT, hoặc TẦNG 1 mà cả bản vẽ không có mặt bằng TRỆT. Tầng khác, hoặc không đọc được tên tầng (cần chữ MẶT BẰNG), thì có thể là ban công, sân thượng: trả `chac:false`, phải xác nhận rồi mới khai vào `loi_ra`.
+- Cửa ra chỗ trống chỉ trả `chac:true` khi tên mặt bằng nói chắc là tầng trệt: TRỆT, hoặc TẦNG 1 mà cả bản vẽ không có chữ TRỆT; tên nằm trong `hop` hay ngay dưới nó, không kèm tên tầng khác, không có LỬNG, GÁC, MÁI, SÂN THƯỢNG, BAN CÔNG, KỸ THUẬT. Tầng khác, hoặc không đọc được tên tầng (cần chữ MẶT BẰNG), thì có thể là ban công, sân thượng: trả `chac:false`, phải xác nhận rồi mới khai vào `loi_ra`.
+- Buồng thang theo tên chỉ `chac:true` khi tên không có chữ nào khác ngoài tên, số, kiểu thang (THANG BỘ N1). THANG TRANG TRÍ, THANG NỘI BỘ là chưa chắc; kho, WC, phòng kỹ thuật ở gầm thang, cạnh thang không phải thang.
+- Gọi lại: biển chỉ hướng có sẵn được đọc mũi tên và xét như biển mới. Biển không dẫn về lối ra nào đang khai, EXIT không nằm ở lối ra đã khai thì không tính và có cảnh báo kèm toạ độ. Khai y nguyên thì không vẽ thêm gì.
 - `loi_ra` khai lệch giữa ô rộng (mặt kính có một cánh cửa): EXIT nằm đúng chỗ đã khai, sơ đồ tìm chỗ quanh đúng cửa đó, kèm cảnh báo.
 - Vùng không tên mà hẹp dài thì máy đoán là hành lang, bước 1 liệt kê ở `hanh_lang_doan`. Thật ra là phòng thì khai `"la_phong":[[x,y],...]` ở cả hai bước.
 
