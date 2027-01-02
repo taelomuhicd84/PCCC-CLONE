@@ -43,6 +43,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 r.BaoDong = bd && (BdTram == 0 || j < BdTram); r.MotChieu = bd && !r.BaoDong; s.Ra.Insert(j, r);
                 if (s.DayTuChon && s.DnDay > 0) s.DnGop = s.DnDay = Math.Max(s.DnDay, r.Dn);
             }
+            s.HutKhongNhoHonDay();
         }
     }
 

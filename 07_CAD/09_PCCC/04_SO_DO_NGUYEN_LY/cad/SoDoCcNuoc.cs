@@ -69,14 +69,14 @@ namespace TKPCCC
             if (chuaVe.Count > 0) bao.Add("Sơ đồ chưa vẽ" + CcChuaVe(g, chuaVe) + ": bổ sung tay.");
 
             // --- trạm bơm, trục ---
-            string nguon; SoLieuBom bom = CcBom(g, o, dau > 0, out nguon); if (bom != null) bao.Add(string.Join(" ", bom.Nhac(dau > 0).ToArray()));
+            string nguon; SoLieuBom bom = CcBom(g, o, dau > 0, out nguon);
             s.Truc = CcTruc(g, o, bom, bao);
             if (nguon == "phien" && !CcTrongPhien(khu.Select(CcHopKhu))) bao.Add("Số liệu bơm" + (Lay(o, "truc") == null ? ", trục cấp" : "") + " lấy của so_do_chua_chay tính ở khung khác (Q " + So(bom.Bom.Q) + " l/s, H " + So(bom.Bom.H) + " m, bể " + So(bom.Bom.VBe) + " m³): không chung trạm bơm thì ghi \"bom\", \"truc\".");
             string xa = LayChu(o, "xa", "ONG_DN50").ToUpperInvariant();
             if (xa != "" && (TimMa(g.Dm, xa) == null || !xa.StartsWith(CC_ONG))) throw new System.Exception("\"xa\": " + xa + " không phải mã ống ONG_DN...");
             s.DnXa = xa == "" ? 0 : CcDn(xa);
             if (dau > 0 && !s.BdTang) s.BdTram = Math.Min(s.Truc.Length, s.Tang.Max(t => t.Bd));
-            if (bom != null) { s.DatTruc(bom); s.Bom = bom; }
+            if (bom != null) { s.DatTruc(bom); s.Bom = bom; bao.Add(string.Join(" ", bom.Nhac(dau > 0).ToArray())); }
             else bao.Add("Không có số liệu bơm: không vẽ trạm bơm. Chạy so_do_chua_chay trên bản vẽ này trước, hoặc ghi \"bom\":{\"q\":l/s,\"h\":m,\"be\":m³}.");
             s.GiamAp = giamAp || bom != null && SoLieuBom.CanGiamAp(bom.Bom.H);
             if (bom != null && tu > 0 && dau > 0 && bom.Ra.Exists(r => r.Ten.StartsWith("Ra họng nước"))) bao.Add("Phiên tính khai họng nước mạch riêng: trạm bơm có tuyến ra đó, tủ trên sơ đồ vẫn vẽ vào trục chung, sửa tay.");
@@ -248,6 +248,7 @@ namespace TKPCCC
                 if (gio == null) throw new System.Exception("\"bom\": \"hang\" là \"A\"..\"E\", hoặc \"dan_cu\" (khu dân cư đến 5 000 người, nông nghiệp)");
                 dv.DuPhongDien = dp == "dien"; dv.ChoBe = cho; dv.GioPhucHoi = Bang7336.Nguong(gio); dv.GioDau = LaySo(b, "gio_dau", dv.GioDau); dv.KwDiesel = LaySo(b, "kw", double.NaN);
                 if (!(dv.GioDau > 0) || dv.KwDiesel <= 0) throw new System.Exception("\"bom\": \"gio_dau\" (giờ), \"kw\" (công suất động cơ diesel) phải > 0");
+                dv.QBu = LaySo(b, "q_bu", double.NaN); dv.HBu = LaySo(b, "h_bu", double.NaN); if (dv.QBu <= 0 || dv.HBu <= 0) throw new System.Exception("\"bom\": \"q_bu\" (l/s), \"h_bu\" (m) phải > 0");
                 if (Lay(b, "bu") != null) dv.BomBu = LayCo(b, "bu", true) ? "co" : "khong";
                 KetQuaMang kq = new KetQuaMang(); kq.ChiHong = !coDau; // hệ chỉ có họng nước: trạm 2 bơm
                 return SoLieuBom.Tu(new MangOng(), kq, dv);

@@ -113,6 +113,10 @@ public class Thu10_HinhBom
         Func<string, double, bool> ngang = (cho, zn) => { DauVaoMang d = new DauVaoMang(); d.ChoBe = cho; d.ZNuoc = zn; return tu(d, 20, 72).BeNgang; };
         k.Dung("HB bể ngang bơm: theo khai, không khai thì theo cao độ mực nước", ngang("ngang", 0) && !ngang("", 0) && ngang("", 0.5) && !ngang("duoi", 0.5) && !ngang("", -3));
 
+        // trục cấp DN100 kéo ống đẩy, ống hút lớn theo
+        s = tu(new DauVaoMang(), 10, 72); int hut = s.DnHut; SoDoCc cc = new SoDoCc(); cc.Truc = new int[] { 100 }; cc.DatTruc(s);
+        k.Dung("HB ống hút tự chọn không nhỏ hơn ống đẩy", hut == 65 && s.DnDay == 100 && s.DnHut == 100, hut + " " + s.DnDay + " " + s.DnHut);
+
         // bồn dầu
         a = new DauVaoMang(); a.KwDiesel = 80; s = tu(a, 50, 180); k.Dung("HB bồn dầu 80 kW, 3 giờ đề xuất: 65 lít lên ghi chú", Math.Abs(s.LitDau - 80 * 0.228 / 0.85 * 3) < 1e-9 && HinhBom.Tao(s).Chu.Exists(t => t.Chu.EndsWith("= 65 lít.")) && s.Nhac(true).Exists(t => t.Contains("đề xuất (7/9")));
         a.GioDau = 30; k.Dung("HB bồn dầu quá 500 lít: nhắc 5.8.18", tu(a, 50, 180).Nhac(true).Exists(t => t.Contains("VƯỢT 500")));

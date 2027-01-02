@@ -20,7 +20,7 @@ Khoá của spec: `07_CAD/01_TRI_THUC_VE/TU_VUNG.md`. Mã: `07_CAD/19_TINH_TOAN_
 - Trục đo đều 30°/30°. Ống nóc chạy một hướng, nhánh chạy hướng kia, nghiêng thêm theo dốc mái.
 - Ống DN ≥ 65 nét đậm ≈ 0,4c, nhánh ≈ 0,2c, màu đỏ. Chữ "DNxx" xanh lá, dọc theo ống, sát dưới ống, nhánh ghi lặp ở từng nhịp. Đầu phun, van màu đen, tủ xanh dương.
 - Tủ: ống DN50 thả đứng từ ống chính, van giảm áp ở khoảng 2/3 đường thả, tủ ở đáy (rộng 4c, cao 5,3c).
-- Van xả khí ở cuối ống nóc. Họng tiếp nước vẽ ở đầu ống có chữ chỉ trên mặt bằng (mỗi chữ một đầu ống), không có chữ thì ở đầu ống chính của mạng tủ; có van một chiều. Đường từ phòng bơm tới mạng ghi cỡ đã khai ở bảng Về bơm, chưa khai thì lấy cỡ ống sát nguồn. Họng tiếp nước trạm bơm và họng lấy nước nằm trên ống DN80 ra từ phòng bơm.
+- Van xả khí ở cuối ống nóc. Họng tiếp nước vẽ ở đầu ống có chữ chỉ trên mặt bằng (mỗi chữ một đầu ống), không có chữ thì ở đầu ống chính của mạng tủ; có van một chiều. Đường từ phòng bơm tới mạng ghi cỡ đã khai ở bảng Về bơm, chưa khai thì lấy cỡ ống sát nguồn. Họng tiếp nước trạm bơm và họng lấy nước nằm trên ống ra từ phòng bơm, cùng cỡ với sơ đồ nguyên lý cụm bơm.
 - Phòng bơm khối nét liền, bể ngầm khối nét đứt liền kề. Mỗi trục từ phòng bơm lên mạng: van cổng OS&Y giám sát + công tắc dòng chảy; ống xả ghi "XẢ VỀ HỐ GA GẦN NHẤT".
 - Góc trên trái: bảng ký hiệu hai cặp cột; tủ và đầu phun có cả ký hiệu mặt bằng lẫn ký hiệu sơ đồ. Bên phải bảng: khung thông số cụm bơm. Góc dưới trái: "CHI TIẾT C" (tủ + van giảm áp + ghi chú). Tiêu đề gạch chân dưới mạng.
 - Bảng tính của plugin đặt bên phải hình, không thuộc bản mẫu.
@@ -33,8 +33,22 @@ Mọi cao độ ẩn trong dữ liệu đối tượng, không in ra; bật ch�
 
 ## Sơ đồ nguyên lý cụm bơm
 Bơm điện EP-01, bơm bù áp JP-01, bơm diesel DP-01 trên ba tuyến song song; mỗi tuyến: rọ hút, đồng hồ, van OS&Y, Y lọc, khớp mềm, bơm, khớp mềm, van một chiều, đồng hồ, van OS&Y, ống góp.
-Từ ống góp: đường xả về bể + van an toàn, cụm van báo động từng trục, tuyến họng riêng (nếu có) qua van cổng, bình tích áp, công tắc áp lực, ống DN80 ra họng tiếp nước và họng lấy nước.
-Kèm bể ngầm + mồi nước + cấp bể, tủ điều khiển và cáp, bảng ký hiệu góc trên phải, bảng thông số bơm góc dưới trái.
+Từ ống góp: đường xả về bể + van an toàn, cụm van báo động từng trục, tuyến họng riêng (nếu có) qua van cổng, bình tích áp có van khóa, nhánh đồng hồ và công tắc áp (mỗi bơm một cái, dây về tủ), van xả khí ở đỉnh, ống ra họng tiếp nước và họng lấy nước.
+Kèm bể + mồi nước + cấp bể, tủ điều khiển, cáp, nguồn điện, nối đất, bảng ký hiệu góc trên phải (chỉ thứ có trên hình), bảng thông số bơm + thể tích bể + bảng phục hồi bể góc dưới trái, ghi chú bên phải bảng.
+
+Số liệu nằm ở trường công khai của `SoLieuBom` (`HinhBom.cs`); hình khác của trạm bơm đọc từ đó, không tính lại.
+
+| Việc | Luật | Căn cứ |
+|---|---|---|
+| Số bơm | Hệ có đầu phun: 3 (chính, dự phòng, bù áp). Chỉ có họng nước: 2, không bình tích áp. Sửa: `bu`, `TL_BOM_BU` | 3/12 sơ đồ mẫu vẽ 2 bơm |
+| Bơm dự phòng | Diesel; khai động cơ điện thì EP-02, hai nguồn điện độc lập, bỏ bồn dầu | QCVN 10:2025/BCA H.3.1, H.3.2 |
+| Chỗ bể | Thấp hơn bơm: rọ hút, đường mồi. Ngang hoặc cao hơn bơm: ống hút ra ngang thành bể, bỏ rọ và mồi | TCVN 4513:1988 7.13 |
+| Cấp bể, van phao | Cỡ nhỏ nhất đủ thể tích bể trong 24, 36 hoặc 72 giờ theo hạng nhà, không dưới DN40 | Giờ: H.1.3.4. Vận tốc 2 m/s: đề xuất theo tờ mẫu |
+| Họng tiếp nước | Theo lưu lượng bơm, không dưới DN80; cao 1,35 ± 0,15 m, khớp DN65 | TCVN 7336:2021 5.8.11. Vận tốc 7,5 m/s: đề xuất, khớp 3/3 tờ mẫu |
+| Đẩy, góp, đường thử | Theo lưu lượng bơm ở 5 m/s; đẩy và góp không nhỏ hơn trục cấp, đường thử không dưới DN50 | Đề xuất theo tờ mẫu; B.1.9 chỉ chặn 10 m/s |
+| Hút; bù áp | Hút ≤ 2,8 m/s và không nhỏ hơn ống đẩy; bù áp không dưới DN50 | B.1.9; 6/9 tờ mẫu |
+| Bồn dầu | 3 giờ, lít = kW × 0,228 / 0,85 × giờ, quá 500 lít thì nhắc | 3 giờ: đề xuất, 7/9 công trình. 500 lít: 5.8.18 |
+| Để nguyên trị số thường dùng | Mồi DN25, van an toàn DN50, bình 100 lít | Chưa có cách tính |
 
 ## Đổi ký hiệu, layer theo ý người dùng
 File `MAU_SO_DO.dwg` (cạnh `PCCC_Blocks.dwg`, tự tạo lần vẽ đầu, KHÔNG commit) chứa mọi block `PCCC_SD_*` và layer của sơ đồ. Sửa bằng BEDIT / LAYER rồi lưu, hoặc `PCCC_MAUSODO` chọn block, layer ngay trên bản vẽ đang mở.

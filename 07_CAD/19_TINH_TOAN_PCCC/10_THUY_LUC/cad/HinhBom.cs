@@ -84,6 +84,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (s.DnDay > 0) s.DnDay = Math.Max(s.DnDay, raMax); // quy ước plugin: ống đẩy, ống góp không nhỏ hơn ống ra trục
                 s.DnGop = s.DnDay;
             }
+            s.HutKhongNhoHonDay();
             s.DnBu = s.CoBu ? KhongDuoi(DN_BU_MIN, DnNho(s.Bom.QBu, TriSoTl.V_HUT, dv)) : 0; // quy ước plugin: ống đẩy bơm bù áp cùng DN ống hút
             s.DnBinh = s.CoBu ? DN_BINH : 0;
             s.DnTiep = KhongDuoi((int)Bang7336.Nguong("dn_tiep_min"), DnNho(s.Bom.Q, V_TIEP, dv));
@@ -103,13 +104,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
         /// Áp bơm quá 0,4 MPa (40 m.c.n) thì tủ phải có van giảm áp: TCVN 7336:2021 5.2.23 (tcvn-7336-2021-thuy-luc.md:360).
         public static bool CanGiamAp(double h) { return h > 40; }
 
+        /// Ống hút máy tự chọn không nhỏ hơn ống đẩy (trục cấp lớn kéo ống đẩy lớn theo).
+        public void HutKhongNhoHonDay() { if (HutTuChon && DnHut > 0) DnHut = Math.Max(DnHut, DnDay); }
+
         static int KhongDuoi(int min, int dn) { return dn > 0 ? Math.Max(min, dn) : 0; }
 
         /// Điều phải báo cùng sơ đồ bơm: số nào là đề xuất, số nào chưa tính, chỗ trái quy chuẩn.
         public List<string> Nhac(bool coDauPhun)
         {
             List<string> d = new List<string>();
-            d.Add("Trạm " + SoBom + " bơm. Vận tốc chọn cỡ là đề xuất theo tờ mẫu: đường thử bơm DN" + DnThu + (DayTuChon ? ", ống đẩy DN" + DnDay : "") + " theo " + SoVn.VietGon(V_DAY, 1) + " m/s; họng tiếp nước DN" + DnTiep + " theo " + SoVn.VietGon(V_TIEP, 1) + " m/s"
+            d.Add("Trạm " + SoBom + " bơm. Vận tốc chọn cỡ là đề xuất theo tờ mẫu: đường thử bơm DN" + DnThu + (DayTuChon ? ", ống đẩy và góp DN" + DnDay + " (không nhỏ hơn trục cấp)" : "") + " theo " + SoVn.VietGon(V_DAY, 1) + " m/s; họng tiếp nước DN" + DnTiep + " theo " + SoVn.VietGon(V_TIEP, 1) + " m/s"
                 + (DnCapBe > 0 ? "; cấp bể DN" + DnCapBe + " theo " + SoVn.VietGon(V_CAP_BE, 1) + " m/s, phục hồi " + SoVn.VietGon(GioPhucHoi, 0) + " giờ" : "") + (BeNgang ? "" : "; mồi nước DN" + DN_MOI) + ", van an toàn DN" + DN_AN_TOAN + (CoBu ? ", bình tích áp " + BINH_LIT + " L" : "") + " là trị số thường dùng, chưa tính.");
             if (Bom.VBe <= 0) d.Add("Chưa có thể tích bể: cỡ ống cấp bể ghi DN?, không có bảng phục hồi bể.");
             else if (DnCapBe == 0) d.Add("Không ống nào của Bảng B.2 cấp đủ bể trong " + SoVn.VietGon(GioPhucHoi, 0) + " giờ: cỡ ống cấp bể ghi DN?.");
@@ -210,8 +214,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 double x = xg + dx;
                 Net(BE, false, x + 1.67, yn - 0.1, x + 0.2, yn - 0.2, x + 1.88, yn - 0.6, x + 2.6, yn - 1, x + 0.35, yn - 1.2, x + 2.55, yn - 1.4, x + 0.3, yn - 1.55, x + 0.05, yn - 1.8, x + 0.8, yn - 2.3);
             }
-            double xm = ng ? 54 : 125.1, xt = ng ? 22 : 128, yt = ng ? -17 : -58;
-            To(ONG, xm - 0.6, yn + 1.3, xm + 0.6, yn + 1.3, xm, yn); Viet(xm - 4.2, yn + 1.9, "Mực nước", 1.7);
+            double xm = ng ? 53.3 : 125.1, xt = ng ? 22 : 128, yt = ng ? -17 : -58;
+            To(ONG, xm - 0.6, yn + 1.3, xm + 0.6, yn + 1.3, xm, yn); Viet(xm - 4.2, yn + 1.9, "Mực nước", 1.8);
             Giua(xt, yt, ng ? "BỂ NƯỚC PCCC" : "BỂ NƯỚC NGẦM PCCC"); if (s.Bom.VBe > 0) Giua(xt, yt - 4.6, Be(s));
 
             // cấp nước vào bể: nhánh dưới qua van phao, nhánh trên xả thẳng; hai nhánh cùng cỡ vì nhánh nào cũng phải mang đủ lưu lượng phục hồi
