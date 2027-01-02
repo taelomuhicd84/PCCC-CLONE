@@ -170,24 +170,28 @@ namespace TKPCCC
                     BtLoiRa r = ra.OrderByDescending(x => tu.Count == 0 ? 0 : toi(x.P)).First(); ra.Remove(r); if (toi(r.P) < gan) continue;
                     List<BtDo> l = BtCanhCua(n, r.Trong, BtCuaRa(r), BtSo("nut_cach_cua") + ke.A, trong, ke); nhan(l == null || l[0].Nhac.Contains("sau cánh cửa") ? null : BtGhi(l[0], r.Noi, BtCanCu("binh_cho")));
                 }
-                // Đủ quãng đường: mức cao trước vì gần hơn; trên lối đi trước, còn thiếu mới vào phòng
-                foreach (int cao in new int[] { 2, 0 })
+                // Đủ quãng đường: mức cao trước vì gần hơn; trên lối đi trước, còn thiếu mới vào phòng. vet = lượt cuối, sót một điểm cũng thêm kệ
+                Action<bool> phu = vet =>
                 {
-                    List<double[]> xet = moi.FindAll(p => (muc[mb.Phong[(int)p[2]]] == 2) == (cao == 2)); if (xet.Count == 0) continue; double max = D(BiDinhMuc(cao)[1]);
-                    BtPhu(n, tu, xet, max, gan, dat, 1, null, cho.FindAll(p => BtLoiDi(mb.Phong[(int)p[2]])), null, false); List<double[]> con = BtPhu(n, tu, xet, max, gan, dat, 1, null, cho, null, false);
-                    foreach (var x in con.GroupBy(p => (int)p[2]))
+                    foreach (int cao in new int[] { 2, 0 })
                     {
-                        List<Func<double[], double>> f2 = tu.Select(n.Duong.Tu).ToList(); double[] xa = x.OrderByDescending(p => f2.Select(y => y(p)).DefaultIfEmpty(0).Min()).First();
-                        chua.Add(new Dictionary<string, object> { { "ten", mb.Phong[x.Key].Ten }, { "p", n.Ra2(xa[0], xa[1]) }, { "gioi_han_m", max }, { "cach", Math.Round(f2.Select(y => y(xa)).DefaultIfEmpty(0).Min(), 1) } });
+                        List<double[]> xet = moi.FindAll(p => (muc[mb.Phong[(int)p[2]]] == 2) == (cao == 2)); if (xet.Count == 0) continue; double max = D(BiDinhMuc(cao)[1]); Func<double, double> nguong = null; if (vet) nguong = x => 0;
+                        BtPhu(n, tu, xet, max, gan, dat, 1, null, cho.FindAll(p => BtLoiDi(mb.Phong[(int)p[2]])), nguong, false); List<double[]> con = BtPhu(n, tu, xet, max, gan, dat, 1, null, cho, nguong, false); if (!vet) continue;
+                        foreach (var x in con.GroupBy(p => (int)p[2]))
+                        {
+                            List<Func<double[], double>> f2 = tu.Select(n.Duong.Tu).ToList(); double[] xa = x.OrderByDescending(p => f2.Select(y => y(p)).DefaultIfEmpty(0).Min()).First();
+                            chua.Add(new Dictionary<string, object> { { "ten", mb.Phong[x.Key].Ten }, { "p", n.Ra2(xa[0], xa[1]) }, { "gioi_han_m", max }, { "cach", Math.Round(f2.Select(y => y(xa)).DefaultIfEmpty(0).Min(), 1) } });
+                        }
                     }
-                }
-                f = tu.Select(n.Duong.Tu).ToList();
+                };
+                phu(false); f = tu.Select(n.Duong.Tu).ToList();
                 // Đủ số: lần lượt thêm ở chỗ xa các kệ đã có nhất
                 foreach (bool loiDi in new bool[] { true, false })
                 {
                     List<double[]> thu = cho.FindAll(p => !loiDi || BtLoiDi(mb.Phong[(int)p[2]]));
                     while (n.Dat.Count - dau < them && thu.Count > 0) { double[] p = thu.OrderByDescending(toi).First(); if (toi(p) < gan || !nhan(dat(p))) thu.RemoveAll(q => q[2] == p[2] && TinhDoRoi.Cach(p, q) < 1.5); }
                 }
+                phu(true);
                 int duoc = n.Dat.Count - dau; if (duoc < them) n.Bao.Add("chỉ tìm được chỗ cho " + duoc + "/" + them + " kệ cách nhau từ " + so(gan, 1) + " m trở lên: đặt tay thêm, hoặc tăng \"moi_ke\"");
             }
             if (chua.Count > 0) n.Bao.Add("còn chỗ xa bình quá quãng đường cho phép (xem chua_phu): giữa gian rộng không có tường, cột để treo thì đặt tay thêm kệ rồi gọi lại, bình có sẵn được tính");
