@@ -136,14 +136,18 @@ namespace TKPCCC
         }
 
         /// Nhắc khi chưa chắc cửa c là cửa của phòng i ra lối đi: ô không thấy cánh, hoặc cửa chỉ dẫn sang phòng khác mà phòng có ranh giáp lối đi (cửa thật có khi nằm trong ô đọc thành kính).
-        static void CnNhacCua(BtNen n, int i, CuaMp c)
+        /// false = cửa ra lối đi nhiều phần ở chỗ khác: có ô kính, ô trống ra lối đi, hoặc phòng bên kia cũng chỉ đọc được đúng cửa này để ra mà phòng còn cửa khác.
+        static bool CnNhacCua(BtNen n, int i, CuaMp c)
         {
             string ten = n.Mb.Phong[i].Ten, canh = BtNhacCanh(n, c); if (canh != "") n.Bao.Add(ten + ": " + canh);
             Func<CuaMp, int> ben = k => k.A == i ? k.B : k.A; int j = ben(c);
-            if (j < 0 || BtLoiDi(n.Mb.Phong[j]) || CnGiapLoiDi(n, i, false) < CN_LOI_DI) return;
-            CuaMp o = n.Mb.Cua.Where(k => k.Loai != LoaiVach.Cua && (k.A == i || k.B == i) && ben(k) >= 0 && BtLoiDi(n.Mb.Phong[ben(k)])).OrderByDescending(k => k.Rong).FirstOrDefault();
-            n.Bao.Add(ten + ": giáp lối đi mà không đọc được cửa nào ra đó, đang lấy cửa " + n.O(c.X, c.Y) + " sang " + n.Mb.Phong[j].Ten
+            if (j < 0 || BtLoiDi(n.Mb.Phong[j])) return true;
+            bool giap = CnGiapLoiDi(n, i, false) >= CN_LOI_DI, vong = CnCuaPhong(n, j) == c && (giap || n.Mb.Cua.Exists(k => k != c && k.Loai == LoaiVach.Cua && (k.A == i || k.B == i)));
+            if (!giap && !vong) return true;
+            CuaMp o = !giap ? null : n.Mb.Cua.Where(k => k.Loai != LoaiVach.Cua && (k.A == i || k.B == i) && ben(k) >= 0 && BtLoiDi(n.Mb.Phong[ben(k)])).OrderByDescending(k => k.Rong).FirstOrDefault();
+            n.Bao.Add(ten + (giap ? ": giáp lối đi mà không đọc được cửa nào ra đó" : ": không biết cửa nào ra lối đi") + ", chỉ thấy cửa " + n.O(c.X, c.Y) + " sang " + n.Mb.Phong[j].Ten
                 + (o == null ? "" : "; " + (o.Loai == LoaiVach.Kinh ? "ô kính " : "ô trống ") + n.O(o.X, o.Y) + " ra lối đi cách đó " + SoVn.VietGon(BtToiCua(o, c.X, c.Y), 1) + " m, cửa thật có thể ở đấy") + ": soát lại chỗ đặt");
+            return o == null && !vong;
         }
 
         const double CN_LOI_DI = 0.9; // m: bề rộng một lối đi
@@ -196,7 +200,7 @@ namespace TKPCCC
                 CuaMp c = CnCuaPhong(n, i); int j = c == null ? -1 : c.A == i ? c.B : c.A;
                 if (!moi && (j < 0 || !BtLoiDi(n.Mb.Phong[j])) && CnGiapLoiDi(n, i, true) >= CN_LOI_DI) { n.Bao.Add(p.Ten + ": không đọc thấy tường, cửa ngăn với lối đi nên không đặt đèn báo phòng; thông thật thì từ lối đi nhìn thấy đèn trên đầu báo (TCVN 7568-14:2025 5.8.2.4.3 a), có vách và cửa thì vẽ thêm cửa rồi gọi lại"); continue; }
                 if (j < 0) { n.Bao.Add(p.Ten + (c == null ? ": có đầu báo mà không đọc được cửa" : ": cửa mở thẳng ra ngoài nhà") + ", không đặt đèn báo phòng"); continue; }
-                CnNhacCua(n, i, c); can.Add(Tuple.Create(p, c, j, bao));
+                if (CnNhacCua(n, i, c)) can.Add(Tuple.Create(p, c, j, bao)); else n.Bao.Add(p.Ten + ": không chắc cửa ra lối đi nên không đặt đèn báo phòng, tự đặt bằng thao tác dat");
             }
             // Đèn có sẵn là của cửa gần nó nhất, mỗi phòng một đèn. Đo từ chân đèn trên ranh như lúc đặt, cộng phần điểm chèn lệch giữa ký hiệu
             double tim = BtSo("tim_cho_trong"); Dictionary<PhongMp, TbMp> san = new Dictionary<PhongMp, TbMp>();

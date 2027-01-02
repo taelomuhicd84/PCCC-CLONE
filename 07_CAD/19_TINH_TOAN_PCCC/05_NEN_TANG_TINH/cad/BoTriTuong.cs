@@ -24,6 +24,7 @@ namespace TKPCCC
         const double BT_TRUOC_CUA = 0.5;             // m: khoảng trước và sau tim ô cửa phải để trống
         const double BT_CUA = 1;                     // m: bề rộng lấy cho một cửa không đọc được cánh trong ô rộng
         const double BT_KHUON = 0.2;                 // m: ô rộng hơn cụm cánh không quá thế là khuôn cửa, không phải còn tấm kính bên cạnh
+        const double BT_CANH_HEP = 0.65;             // m: cánh lớn nhất hẹp hơn thế có khi là cửa sổ mở quay: chưa chắc là cửa đi
         const double BT_DAU_TUONG = 0.05;            // m: nửa bề ngang mảng tường, cột hẹp nhất còn gắn được thiết bị
 
         // ---------- trị số ----------
@@ -80,6 +81,7 @@ namespace TKPCCC
             public List<string> Bao = new List<string>();
             public CoVach Net;                         // nét vẽ trên layer tường, layer kính, và nét thường (BtGomNet)
             public CoVach To;                          // tường, cột có tô hatch
+            public CoVach Ngan;                        // nét của Net trên layer tường, kính, trừ cánh cửa đang mở: vách vẽ một nét chắn giữa hai chỗ
             public Dictionary<int, List<double[]>> Vien = new Dictionary<int, List<double[]>>();
             public double[] Wcs(double x, double y) { return new double[] { (x + Mb.GocX) / Mb.M, (y + Mb.GocY) / Mb.M }; }
             /// Toạ độ trả về trong kết quả: trừ "goc" của gói như mọi thao tác, tròn tới 1 mm.
@@ -123,6 +125,7 @@ namespace TKPCCC
                 BtGomChu(n);
                 // Cánh cửa đang mở: ký hiệu tránh như tránh chữ
                 n.Canh.AddRange(mb.Cua.SelectMany(BtCanhMo));
+                n.Ngan = new CoVach(n.Net.Ds.FindAll(v => (v.Loai == LoaiVach.Tuong || v.Loai == LoaiVach.Kinh) && !n.Canh.Exists(k => v.Vong[0].All(q => BtToiDoan(k.X, k.Y, k.Ux, k.Uy, k.A, q[0], q[1]) <= 0.12))));
                 kq.Add(n);
             }
             List<string> chuaTinh = MatBangMp.ChuaTinh(luuY);
@@ -149,7 +152,7 @@ namespace TKPCCC
             List<double[]> cum = new List<double[]>();
             foreach (double[] l in c.La.OrderBy(x => x.Min()))
                 if (cum.Count > 0 && l.Min() <= cum[cum.Count - 1][1] + 0.1) cum[cum.Count - 1][1] = Math.Max(cum[cum.Count - 1][1], l.Max()); else cum.Add(new double[] { l.Min(), l.Max() });
-            if (cum.Count == 0) c.Chac = false;
+            if (cum.Count == 0 || c.La.Max(l => Math.Abs(l[1] - l[0])) < BT_CANH_HEP) c.Chac = false;
             if (cum.Count == 0 || cum.Count == 1 && c.Rong - (cum[0][1] - cum[0][0]) <= BT_KHUON) { yield return c; yield break; }
             foreach (double[] k in cum)
             {
@@ -249,7 +252,8 @@ namespace TKPCCC
                         foreach (double g in new double[] { -0.7, 0, 0.7 })
                         {
                             double x = wx * Math.Cos(g) - wy * Math.Sin(g), y = wx * Math.Sin(g) + wy * Math.Cos(g);
-                            thoang = thoang && !mb.Vach.BiChan(c.X + 0.5 * wx, c.Y + 0.5 * wy, c.X + 0.5 * wx + 30 * x, c.Y + 0.5 * wy + 30 * y, LoaiVach.Tuong);
+                            thoang = thoang && !mb.Vach.BiChan(c.X + 0.5 * wx, c.Y + 0.5 * wy, c.X + 0.5 * wx + 30 * x, c.Y + 0.5 * wy + 30 * y, LoaiVach.Tuong)
+                                && !nen.Ngan.BiChan(c.X + 0.5 * wx, c.Y + 0.5 * wy, c.X + 0.5 * wx + 30 * x, c.Y + 0.5 * wy + 30 * y, LoaiVach.Kinh); // sảnh vây kính chưa có vùng
                         }
                         r.Loai = thoang ? "ra ngoài" : "chưa rõ"; r.Chac = r.Chac && thoang && nen.TangTret;
                         r.LyDo = o + " của " + mb.Phong[t].Ten + (thoang ? " mở ra chỗ trống ngoài nhà" + (nen.TangTret ? "" : (mb.Ten == "" ? ", không đọc được tên tầng" : ", tầng " + mb.Ten + " không chắc là tầng trệt") + ": có thể là ban công, sân thượng") : ", ngoài cửa còn tường: có thể là phòng, ban công chưa có vùng");
@@ -617,6 +621,18 @@ namespace TKPCCC
             return t;
         }
 
+        /// Từ ô (cửa, thiết bị đã đặt) tâm (x, y), phương u, nửa rộng nua tới trước mặt d không vướng tường, vách kính: một vùng gộp cả hai bên vách thì chỗ gần ô nhất có khi ở bên kia vách.
+        /// Xét sát tường, rồi xa tường hơn để vượt cột lồi ra.
+        static bool BtThong(BtNen n, double x, double y, double ux, double uy, double nua, BtDo d)
+        {
+            double px = d.Fx + d.Nx * 0.3 - x, py = d.Fy + d.Ny * 0.3 - y, s = py * ux - px * uy < 0 ? -1 : 1, le = Math.Max(0, nua - 0.1), a = Math.Max(-le, Math.Min(le, px * ux + py * uy));
+            return new double[] { 0.3, 0.8 }.Any(h =>
+            {
+                double ax = x + ux * a - uy * s * h, ay = y + uy * a + ux * s * h, bx = d.Fx + d.Nx * h, by = d.Fy + d.Ny * h;
+                return !n.Mb.Vach.BiChan(ax, ay, bx, by, LoaiVach.Tuong | LoaiVach.Kinh) && !n.Ngan.BiChan(ax, ay, bx, by);
+            });
+        }
+
         /// Các cạnh ranh phòng i: {x1, y1, x2, y2, số vòng, dài cộng dồn đầu cạnh, dài cả vòng}.
         static List<double[]> BtVien(BtNen n, int i)
         {
@@ -706,7 +722,7 @@ namespace TKPCCC
                             if (truoc != null) s += di * (truoc.A + c.A + BT_HO);
                             double[] q = BtTaiVien(n, i, vong, s); q0 = q0 ?? q;
                             BtDo b = q[2] * q0[2] + q[3] * q0[3] < 0.99 ? null : BtThu(n, i, q[0] + q[2] * 0.3, q[1] + q[3] * 0.3, q[2], q[3], c, 0.9, c == bo[0] ? trong : 0, ne == 2, hep);
-                            if (b == null || ne == 1 && n.Canh.Exists(k => BtCham(b.K, k, 0.02)) || c == bo[0] && BtToiDoan(x, y, ux, uy, nua, b.Fx, b.Fy) > toi + 1e-6) { day = null; break; }
+                            if (b == null || ne == 1 && n.Canh.Exists(k => BtCham(b.K, k, 0.02)) || c == bo[0] && BtToiDoan(x, y, ux, uy, nua, b.Fx, b.Fy) > toi + 1e-6 || !BtThong(n, x, y, ux, uy, nua, b)) { day = null; break; }
                             day.Add(b); truoc = c;
                         }
                         if (day == null) continue;
