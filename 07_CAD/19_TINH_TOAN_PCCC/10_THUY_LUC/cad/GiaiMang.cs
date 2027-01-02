@@ -165,7 +165,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (kc != null)
                         {
                             KetQuaMang thua = kc;
-                            if (NangHon(kc, chon)) { thua = chon; chon = kc; cb = cbC; }
+                            bool lay = NangHon(kc, chon);
+                            if (lay && kc.CachGiai == "b212" && chon.CachGiai == "b212") // PB của (c) hơn chỉ vì quy ước ½Q mỗi nửa vòng thì giữ đầu xa nhất (TCVN 7336:2021 3.11)
+                            {
+                                DoiChieuMang(kc); DoiChieuMang(chon);
+                                if (chon.PBMang >= kc.PBMang) { lay = false; dongC += "; giải mạng thật thì " + SoVn.Viet(kc.PBMang, 4) + " MPa, không hơn " + SoVn.Viet(chon.PBMang, 4) + " MPa của đầu đã chọn: giữ đầu đã chọn"; }
+                            }
+                            if (lay) { thua = chon; chon = kc; cb = cbC; }
                             LayQLonHon(chon, thua); dong.Add(dongC);
                         }
                         dong.Add("Chọn phương án PB lớn nhất; bơm lấy Qbom lớn nhất, PB lớn nhất [KBT:58].");

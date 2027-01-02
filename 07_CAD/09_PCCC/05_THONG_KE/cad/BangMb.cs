@@ -100,7 +100,10 @@ namespace TKPCCC
                     if (!kh.IsNull && (v == null || v.loai != "tuyen"))
                     {
                         t.Cells[r, c].BlockTableRecordId = kh;
-                        t.Cells[r, c].Contents[0].IsAutoScale = true;
+                        BlockTableRecord b = (BlockTableRecord)tr.GetObject(kh, OpenMode.ForRead); Extents3d? hop = null;
+                        foreach (ObjectId id in b) { Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity; Extents3d? x = e == null || e is AttributeDefinition ? null : HopBao(e); if (x.HasValue) { Extents3d y = x.Value; if (hop.HasValue) y.AddExtents(hop.Value); hop = y; } }
+                        double rongKh = hop.HasValue ? hop.Value.MaxPoint.X - hop.Value.MinPoint.X : 0, caoKh = hop.HasValue ? hop.Value.MaxPoint.Y - hop.Value.MinPoint.Y : 0;
+                        if (rongKh > 1e-6 && caoKh > 1e-6) { t.Cells[r, c].Contents[0].IsAutoScale = false; t.Cells[r, c].Contents[0].Scale = Math.Min(4.5 * h / rongKh, 1.6 * h / caoKh); } else t.Cells[r, c].Contents[0].IsAutoScale = true; // chừa khe giữa hai dòng
                     }
                     else
                     {

@@ -1,4 +1,4 @@
-// Thu10_HinhBom.cs — sơ đồ nguyên lý cụm bơm (HinhBom.cs, thuần): DN lấy từ bảng Về bơm / tự chọn theo vận tốc, số tuyến ra theo nguồn và họng,
+﻿// Thu10_HinhBom.cs — sơ đồ nguyên lý cụm bơm (HinhBom.cs, thuần): DN lấy từ bảng Về bơm / tự chọn theo vận tốc, số tuyến ra theo nguồn và họng,
 // đủ ký hiệu, ký hiệu không đè nhau, ống chạm mép ký hiệu, chữ không đè nét, không đè chữ, không đè ký hiệu. Đặt biến HINHBOM_PNG = đường dẫn ⇒ ghi thêm ảnh để xem bằng mắt.
 using System;
 using System.Collections.Generic;
@@ -17,7 +17,7 @@ public class Thu10_HinhBom
         k.Dung("HB ra trục sprinkler = DN đoạn sát nguồn", s.Ra.Count == 1 && s.Ra[0].Dn == 125 && !s.Ra[0].TuChon && s.Ra[0].BaoDong, Ra(s));
         k.Dung("HB DN hút tự chọn đạt 2,8 m/s, nhỏ hơn một cỡ thì vượt", s.HutTuChon && V(s.DnHut, 65) <= 2.8 && SoLieuBom.DnNho(65, V(s.DnHut, 65) - 0.01, dv) != s.DnHut && V(125, 65) > 2.8, "DN" + s.DnHut);
         k.Dung("HB ống đẩy tự chọn không nhỏ hơn ống ra trục", s.DayTuChon && s.DnDay == 125 && s.DnGop == 125, "DN" + s.DnDay + " góp DN" + s.DnGop);
-        k.Dung("HB bảng Về bơm rỗng: DN tự chọn có dấu *", Co(HinhBom.Tao(s), "DN" + s.DnHut + "*") && Co(HinhBom.Tao(s), "DN125*") && Co(HinhBom.Tao(s), "DN125"));
+        k.Dung("HB mọi tuyến ra qua van giám sát (5.1.15), hình không ghi dấu * hay câu DN máy tự chọn", Co(HinhBom.Tao(s), "DN" + s.DnHut) && Co(HinhBom.Tao(s), "DN125") && !HinhBom.Tao(s).Khoi.Exists(q => q.Ten == "VAN_CONG") && !HinhBom.Tao(s).Chu.Exists(q => q.Chu.Contains("*")));
         k.Dung("HB lưu lượng quá lớn: không bịa DN", SoLieuBom.DnNho(1e6, 2.8, dv) == 0);
         Hinh(k, "một trục", s, 1, 0);
 
@@ -88,9 +88,9 @@ public class Thu10_HinhBom
         HinhPhang h = HinhBom.Tao(s);
         string dem = "", sai = "";
         List<KhoiPhang> ve = h.Khoi.GetRange(0, h.Khoi.Count - BANG);
-        foreach (string l in new string[] { "RO_HUT", "Y_LOC", "KHOP_MEM", "VAN_1_CHIEU", "DONG_HO", "BOM", "BOM_BU", "CONG_TAC_AP", "BINH_TICH_AP", "HONG_TIEP_BOM", "HONG_LAY", "VAN_AN_TOAN", "VAN_PHAO", "TU_BOM", "VAN_KHOA", "VAN_BAO_DONG", "VAN_CONG", "VAN_GIAM_SAT" })
+        foreach (string l in new string[] { "RO_HUT", "Y_LOC", "KHOP_MEM", "VAN_1_CHIEU", "DONG_HO", "BOM", "BOM_BU", "CONG_TAC_AP", "BINH_TICH_AP", "HONG_TIEP_BOM", "HONG_LAY", "VAN_AN_TOAN", "VAN_PHAO", "TU_BOM", "VAN_KHOA", "VAN_BAO_DONG", "VAN_GIAM_SAT" })
             dem += ve.FindAll(delegate(KhoiPhang q) { return q.Ten == l; }).Count + " ";
-        k.Chu("HB " + ca + ": đủ ký hiệu", dem.Trim(), "3 3 6 4 6 2 1 3 1 1 1 1 1 1 7 " + baoDong + " " + vanCong + " " + (7 + baoDong));
+        k.Chu("HB " + ca + ": đủ ký hiệu", dem.Trim(), "3 3 6 4 6 2 1 3 1 1 1 0 1 1 7 " + baoDong + " " + (7 + baoDong + vanCong));
 
         List<RectangleF> kh = h.Khoi.ConvertAll<RectangleF>(HopKhoi);
         for (int i = 0; i < kh.Count; i++) for (int j = 0; j < i; j++) if (kh[i].IntersectsWith(kh[j])) sai += h.Khoi[i].Ten + " đè " + h.Khoi[j].Ten + "; ";

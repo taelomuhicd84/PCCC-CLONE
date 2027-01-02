@@ -665,9 +665,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
             List<KqDoan> het = new List<KqDoan>(cd); het.AddRange(kq.Doan.FindAll(delegate(KqDoan d) { return d.VeBom; }));
             int dem = 0, nhanh = 1, cuoiNhanh = -1; bool trongI = !kq.ChiHong; string cot0Truoc = ""; double qTai = kq.ChiHong ? kq.QVT : 0;
-            // Áp nút của bộ giải là số lớn hơn trong hai đường. Đường đầu phun quyết định cột áp ⇒ bảng đi theo đường đó: bu = phần áp họng nhỉnh hơn, trừ khỏi áp nút để áp cuối bảng = P_J đem cộng ra PB.
+            // Áp nút của bộ giải là số lớn hơn trong hai đường. Bảng luôn đi theo đường đầu phun (lưu lượng, Bp mới khớp với áp): bu = phần áp họng nhỉnh hơn, trừ khỏi áp nút.
+            // Họng quyết định cột áp thì nút cuối bảng mới lấy số lớn hơn, để áp cuối bảng = P_J đem cộng ra PB.
             // buVong: bu ở đầu khối vòng, dùng cho nửa kia (nửa không có tủ không mang phần nhỉnh hơn của nửa này)
-            double bu = !kq.HongThang && kq.DoiAp > 0 ? kq.DoiAp : 0, buVong = bu; bool daNoiHong = false;
+            double bu = !kq.ChiHong && kq.DoiAp > 0 ? kq.DoiAp : 0, buVong = bu; bool daNoiHong = false;
             for (int i = 0; i + 1 < cd.Count; i++) if (!giuaNua(i) && nut[NutGan(cd[i])].Loai != LoaiNut.DauPhun && nhap(NutGan(cd[i])).Exists(delegate(KqDoan x) { return laNhanh(x, cd[i], cd[i + 1]); })) cuoiNhanh = i;
             for (int i = 0; i < het.Count; i++)
             {
@@ -684,7 +685,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 string cot0 = trongI ? "I" : i <= cuoiNhanh ? LaMa(nhanh + 1) : d.VeBom ? "Về bơm" : "Ống cấp";
 
                 // khối cân bằng tại nút cuối đoạn
-                List<string> kh = new List<string>(); if (d == cd[0] && kq.HongThang && !kq.ChiHong && kq.DoiAp > 0) kh.Add("Áp suất trong bảng đã cộng ΔP_họng = " + V(kq.DoiAp, 5) + " MPa vì đường họng nước quyết định cột áp bơm; lưu lượng đầu phun giữ theo áp suất P1 tính riêng cho đầu phun");
+                List<string> kh = new List<string>(); if (d == cd[0] && kq.HongThang && !kq.ChiHong && kq.DoiAp > 0) kh.Add("Đường họng nước tính riêng (P_B2 ở bảng BƠM); áp suất dưới đây là của đường đầu phun, nút cuối bảng lấy số lớn hơn của hai đường");
                 double pDau = d.PDau - (d.VeBom ? 0 : bu), pCuoi = e.PCuoi - (d.VeBom ? 0 : bu), pg = pCuoi, qg = d.Q; bool cuoiOng = !d.VeBom && (sau == null || sau.VeBom);
                 if (d.VeBom) { }
                 else if (cuoiOng)
@@ -736,17 +737,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (sau.DuongVong > 0) kh.Add("Do mạng vòng nên lưu lượng chia 2: " + V(qg, 3) + "/2 = " + V(sau.Q, 3) + " l/s mỗi nửa vòng" + (hien.Exists(delegate(string t) { return t.EndsWith("'"); }) ? " (dấu ': nút đã qua, áp tính lại theo nửa vòng này)" : ""));
                         else if (qg - sau.Q > 1e-6) kh.Add("Nước chia theo nhiều đường của mạng (cân bằng nút): đường này " + V(sau.Q, 3) + " l/s");
                     }
-                    if (kq.HongThang && sau.PDau - pg > 1e-6) { kh.Add("Lấy áp suất lớn hơn: đường đầu phun " + V(pg, 5) + ", đường họng nước " + V(sau.PDau, 5) + " MPa (" + T + "B.2.11.3)"); pg = sau.PDau; }
                 }
-                if (!d.VeBom && !kq.HongThang)
+                if (!d.VeBom && !kq.ChiHong)
                 {
                     double pNut = cuoiOng ? e.PCuoi : sau.PDau;
                     if (bu > 0 || pNut - pg > 1e-6)
                     {
-                        if (!daNoiHong && (cuoiOng || pNut - pg > bu + 1e-6 || nut[gan].Nut == kq.NutRe))
+                        if (!daNoiHong && !(kq.HongThang && cuoiOng) && (cuoiOng || pNut - pg > bu + 1e-6 || nut[gan].Nut == kq.NutRe))
                         {
                             daNoiHong = true;
-                            kh.Add("Đường họng nước cần " + V(pNut, 5) + " MPa ở nút này, so riêng ở bảng BƠM; đường đầu phun quyết định cột áp bơm nên bảng này tính theo đường đầu phun");
+                            kh.Add("Đường họng nước cần " + V(pNut, 5) + " MPa ở nút này, so riêng ở bảng BƠM; " + (kq.HongThang ? "các đoạn dưới vẫn tính theo đường đầu phun" : "đường đầu phun quyết định cột áp bơm nên bảng này tính theo đường đầu phun"));
                         }
                         bu = pNut - pg;
                     }

@@ -33,6 +33,7 @@ namespace TKPCCC
             public double Gx, Gy;
             public int Ve, Xoa, Sua;
             public Extents3d? Hop;
+            public List<ObjectId> TuDat = new List<ObjectId>();   // tủ HVT_TU "dat" vừa đặt trong gói này: hong_nuoc được áp lại vào tường
             public List<object> Loi = new List<object>();
             public List<object> KqDoc = new List<object>();
             public Dictionary<string, object> Dem, DemLoai;
@@ -668,7 +669,7 @@ namespace TKPCCC
             double k = 0.001 / HeSoMet(g.Db), goc = LaySo(o, "goc", 0) * Math.PI / 180;
             foreach (Point3d p in DsP(g, Lay(o, "p"), "p"))
             {
-                ChenThietBi(g.Db, g.Tr, v, p, k, goc);
+                ObjectId id = ChenThietBi(g.Db, g.Tr, v, p, k, goc); if (v.ma == HN_TU) g.TuDat.Add(id);
                 g.Ve++;
                 MoHop(g, new Extents3d(p, p));
             }

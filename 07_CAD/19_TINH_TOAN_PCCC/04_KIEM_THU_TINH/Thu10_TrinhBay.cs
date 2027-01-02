@@ -462,7 +462,7 @@ public class Thu10_TrinhBay
             if (lech > 1e-4) { if (kq.HongThang) nguoc++; else if (veBom) sau1++; else sau0++; } if (!kq.HongThang && kq.DoiAp > 1e-4) trong++;
             if (Math.Abs(cuoi - kq.PJ) > 3e-5) l += "cuối bảng " + SoVn.Viet(cuoi, 5) + " khác P_J " + SoVn.Viet(kq.PJ, 5) + "; ";
             bool cau = s.Contains("Đường họng nước quyết định cột áp bơm"); if (cau && !kq.HongThang || !cau && kq.HongThang && lech > 1e-6) l += "câu đường quyết định sai; ";
-            if (!kq.HongThang && Math.Abs(dau - kq.P1) > 2e-5) l += "đầu bảng khác P1; "; if (!kq.HongThang && lech > 1e-4 && kieu < 4 && !s.Contains("so riêng ở bảng BƠM")) l += "không nói áp đường họng; ";
+            if (Math.Abs(dau - kq.P1) > 2e-5) l += "đầu bảng khác P1; "; if (!kq.HongThang && lech > 1e-4 && kieu < 4 && !s.Contains("so riêng ở bảng BƠM")) l += "không nói áp đường họng; ";
             if (l != "" && loi.Length < 900) loi += "[kiểu " + kieu + (giaiMang ? " giải mạng" : "") + ", q1 " + q1 + ", " + soTia + " tia, tủ " + daiTu + ", dài " + dai + (veBom ? ", về bơm" : "") + ": " + l + "] ";
         };
         foreach (bool veBom in new bool[] { false, true })

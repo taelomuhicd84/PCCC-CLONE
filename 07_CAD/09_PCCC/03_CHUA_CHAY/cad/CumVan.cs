@@ -7,6 +7,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using TKPCCC.TinhToan;
 using TKPCCC.TinhToan.DoRoi;
+using TKPCCC.TinhToan.MoPhong;
 using TKPCCC.TinhToan.ThuyLuc;
 
 namespace TKPCCC
@@ -56,12 +57,46 @@ namespace TKPCCC
             if (xc != null) HnThem(g, TaoPline(new List<Point3d> { k.W(xc.A[0], xc.A[1]), k.W(xc.B[0], xc.B[1]) }, false, DamBaoLopDay(g.Db, g.Tr, CaiDat.TenLop("ONG_DN" + xc.O.Dn))), CV_DAU, "1");
             List<CvMon> tat = duong.SelectMany(d => d.Mon).Concat(van).ToList(); if (tiep != null) { tat.Add(mc); tat.Add(tn); }
             BtKhoi kTiep = CvChen(g, k, tat, "1", dat); CvChen(g, k, cuoi, CV_O_DAU, dat);
+            List<BtKhoi> may = CvMay(k, duong, lop); CvCho(g, k, hop, duong, bao);
             if (tiep != null) HnChuCanh(k, kTiep, "HỌNG TIẾP NƯỚC", lop, CV_DAU, "1"); // bộ tính thủy lực nhận họng tiếp nước bằng chữ này
             if (xc != null) CvNgat(k, xc.B, xc.A, "DN" + xc.O.Dn + " XẢ VỀ HỐ GA", lop); // và ống xả bằng chữ này
             for (int i = 0; i < duong.Count; i++) CvNgat(k, duong[i].Di[0].A, duong[i].Di[0].B, i == 0 || TinhDoRoi.Cach(duong[0].Di[0].A, duong[i].Di[0].A) > 5 ? "KẾT NỐI CỤM BƠM PCCC" : "", lop);
+            foreach (BtKhoi b in may) HnChuXa(k, b, "CỤM VAN PCCC", lop, CV_DAU, "1");
             CvChuDau(k, lop);
             bao.Add("nhà có cả sprinkler và họng nước trong nhà phải có họng lấy nước cho xe chữa cháy (" + BtCanCu("cv_lay_nuoc") + "): đặt NUOC_LAY bằng thao tác dat");
             g.KqDoc.Add(new Dictionary<string, object> { { "op", "cum_van" }, { "dat", dat }, { "thay", thay }, { "xa", xa }, { "ong_xa", xc == null ? null : k.Ra(xc.A[0], xc.A[1]) }, { "canh_bao", bao.Distinct().ToList() } });
+        }
+
+        /// Mây khoanh cụm van, trả hộp từng mây để ghi chữ; hai đường ở gần nhau thì một mây.
+        static List<BtKhoi> CvMay(HnMb k, List<CvDuong> duong, ObjectId lop)
+        {
+            List<double[]> may = new List<double[]>();
+            foreach (CvDuong d in duong.Where(d => d.Mon.Count > 0))
+            {
+                double[] b = { d.Mon.Min(x => x.K.X - BtNua(x.K, true)) - 0.3, d.Mon.Min(x => x.K.Y - BtNua(x.K, false)) - 0.3, d.Mon.Max(x => x.K.X + BtNua(x.K, true)) + 0.3, d.Mon.Max(x => x.K.Y + BtNua(x.K, false)) + 0.3 };
+                double[] gan = may.Find(x => x[0] < b[2] + 1.5 && x[2] > b[0] - 1.5 && x[1] < b[3] + 1.5 && x[3] > b[1] - 1.5); if (gan == null) may.Add(b); else { gan[0] = Math.Min(gan[0], b[0]); gan[1] = Math.Min(gan[1], b[1]); gan[2] = Math.Max(gan[2], b[2]); gan[3] = Math.Max(gan[3], b[3]); }
+            }
+            foreach (double[] b in may)
+            {
+                double[][] g = { new double[] { b[0], b[1] }, new double[] { b[2], b[1] }, new double[] { b[2], b[3] }, new double[] { b[0], b[3] } }; Polyline p = new Polyline();
+                for (int i = 0; i < 4; i++)
+                {
+                    double[] a = g[i], e = g[(i + 1) % 4]; double l = TinhDoRoi.Cach(a, e); int n = Math.Max(1, (int)Math.Round(l / 0.4));
+                    for (int j = 0; j < n; j++) { Point3d q = k.W(a[0] + (e[0] - a[0]) * j / n, a[1] + (e[1] - a[1]) * j / n); p.AddVertexAt(p.NumberOfVertices, new Point2d(q.X, q.Y), 0.5, 0, 0); }
+                    k.Chu.Add(HnKhoi(new HnOng { X1 = a[0], Y1 = a[1], X2 = e[0], Y2 = e[1] }));
+                }
+                p.Closed = true; p.LayerId = lop; HnThem(k.G, p, CV_DAU, "1");
+            }
+            return may.ConvertAll(b => new BtKhoi { X = (b[0] + b[2]) / 2, Y = (b[1] + b[3]) / 2, Ux = 1, A = (b[2] - b[0]) / 2, B = (b[3] - b[1]) / 2 });
+        }
+        static double BtNua(BtKhoi k, bool ngang) { return ngang ? k.A * Math.Abs(k.Ux) + k.B * Math.Abs(k.Uy) : k.A * Math.Abs(k.Uy) + k.B * Math.Abs(k.Ux); }
+
+        /// Cụm van nằm trong vùng bảo vệ (PCCC_VUNG): nhắc điều kiện đặt bộ điều khiển.
+        static void CvCho(GoiSpec g, HnMb k, double[] hop, List<CvDuong> duong, List<string> bao)
+        {
+            List<List<double[]>> vung = TT_MpDocVung(g.Db, hop).Select(v => v.Select(p => new double[] { p.X, p.Y }).ToList()).ToList();
+            CvMon x = duong.SelectMany(d => d.Mon).FirstOrDefault(y => { Point3d p = k.W(y.X, y.Y); return vung.Exists(v => PhongMp.TrongDaGiac(v, p.X, p.Y)); });
+            if (x != null) bao.Add("cụm van " + k.O(x.X, x.Y) + " nằm trong khu được bảo vệ: phải có tường, vách EI 45, cửa EI 30 bao quanh hoặc đặt trong tủ bảo vệ cách chất cháy từ 2 m, và lối tới để bảo dưỡng (" + BtCanCu("cv_cho") + "); không có thì dời \"nguon\" ra ngoài nhà, vào phòng trực hoặc trạm bơm");
         }
 
         /// Chèn ký hiệu, ghi dấu. Trả khối của cái cuối.
@@ -79,7 +114,7 @@ namespace TKPCCC
         /// Tên đồng hồ áp, van xả khí vừa đặt cạnh đầu phun chủ đạo.
         static void CvChuDau(HnMb k, ObjectId lop)
         {
-            foreach (HnTb t in k.Tb.Where(t => (t.Ma == CV_AP || t.Ma == CV_XK) && !k.CoChu.Contains(t)).ToList()) { k.CoChu.Add(t); HnChuCanh(k, t.K, t.Ma == CV_AP ? "ĐỒNG HỒ ÁP" : "VAN XẢ KHÍ", lop, CV_DAU, CV_O_DAU); }
+            foreach (HnTb t in k.Tb.Where(t => (t.Ma == CV_AP || t.Ma == CV_XK) && !k.CoChu.Contains(t)).ToList()) { k.CoChu.Add(t); HnChuXa(k, t.K, t.Ma == CV_AP ? "ĐỒNG HỒ ÁP" : "VAN XẢ KHÍ", lop, CV_DAU, CV_O_DAU); }
         }
 
         /// Dấu ngắt ống ở p (ống đi từ q tới p rồi ra ngoài phạm vi mặt bằng), kèm chữ đi tiếp về đâu.
@@ -95,7 +130,10 @@ namespace TKPCCC
         {
             KetQuaMang kq = PhienThuyLuc.KetQua; MangOng m = PhienThuyLuc.Mang; if (kq == null || kq.Loi.Count > 0 || kq.ChiHong || kq.DauChuDao < 0) return;
             NutMang x = m.Nut[kq.DauChuDao]; TangQuet t = TT_TangChuDao(); double he = HeSoMet(g.Db); double[] d1 = VungTinh.KhoangCachDuongOng(m, m.NutNguon); if (d1[x.Id] >= 1e6 || CvNhip(m, d1, x) == null || HnXoa(g, t.Khung, CV_DAU, v => v == CV_O_DAU) == 0) return;
-            BtNapDuLieu(); HnMb k = HnGom(g, t.Khung, t.GocX * he, t.GocY * he, ""); k.CoChu.UnionWith(k.Tb); List<CvMon> ra = new List<CvMon>(); CvCuoi(g, k, m, d1, x, t.Chi, ra, bao); CvChen(g, k, ra, CV_O_DAU, new List<object>()); CvChuDau(k, DamBaoLayer(g.Db, g.Tr, LAYER_NHAN, 7));
+            BtNapDuLieu(); HnMb k = HnGom(g, t.Khung, t.GocX * he, t.GocY * he, ""); k.CoChu.UnionWith(k.Tb); List<CvMon> ra = new List<CvMon>();
+            HinhPhang may = TT_HinhMatBang(g.Db, PhienThuyLuc.CaoChuSoDo()); double f = GocNgang(), u = Math.Cos(f), v1 = Math.Sin(f); // chữ tránh cả mây khu vực tính toán sắp vẽ
+            if (may != null) foreach (NetPhang n in may.Net) if (n.Kin && !n.To) for (int i = 0; i < n.Dinh.Count; i++) { double[] p = n.Dinh[i], q = n.Dinh[(i + 1) % n.Dinh.Count]; HnOng o = new HnOng { X1 = p[0] * u - p[1] * v1, Y1 = p[0] * v1 + p[1] * u, X2 = q[0] * u - q[1] * v1, Y2 = q[0] * v1 + q[1] * u }; if (o.L > 1e-6) { BtKhoi b = HnKhoi(o); b.B = 0.12; k.Chu.Add(b); } }
+            CvCuoi(g, k, m, d1, x, t.Chi, ra, bao); List<double[]> mb = PhienThuyLuc.DuLieu.VanMb; mb.RemoveAll(y => y[3] > 0 && (int)y[2] == t.Chi); mb.AddRange(ra.Select(y => new double[] { y.X, y.Y, t.Chi, y.Ma == CV_XK ? 1 : 2 })); CvChen(g, k, ra, CV_O_DAU, new List<object>()); CvChuDau(k, DamBaoLayer(g.Db, g.Tr, LAYER_NHAN, 7));
         }
 
         static CvMon CvMonOng(GoiSpec g, string ma)

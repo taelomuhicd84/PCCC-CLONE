@@ -1,4 +1,4 @@
-// Thu10_HinhTang.cs — sơ đồ nguyên lý chữa cháy nước phân tầng (HinhTang.cs, thuần): mọi tổ hợp số trục, van báo động, cỡ vòng, tủ, giảm áp, trạm bơm, hướng đầu phun
+﻿// Thu10_HinhTang.cs — sơ đồ nguyên lý chữa cháy nước phân tầng (HinhTang.cs, thuần): mọi tổ hợp số trục, van báo động, cỡ vòng, tủ, giảm áp, trạm bơm, hướng đầu phun
 // đều không có ký hiệu, chữ, ống đè nhau. Đặt biến HINHTANG_PNG = thư mục ⇒ ghi ảnh vài ca để xem bằng mắt.
 using System;
 using System.Collections.Generic;
@@ -30,6 +30,12 @@ public class Thu10_HinhTang
         HinhPhang h = Anh("hai_tang", a);
         // kể cả một ký hiệu trong bảng ký hiệu
         k.Chu("HT đủ ký hiệu: 2 công tắc dòng chảy, 4 đầu lên, 3 đầu xuống, 3 + 1 tủ, 2 van xả khí, 2 van báo động", Dem(h, "CONG_TAC_DONG", "DAU_LEN", "DAU_XUONG", "TU_1", "VAN_XA_KHI", "VAN_BAO_DONG"), "3 5 4 5 3 3");
+        // mặt bằng có họng tiếp nước vào vòng, van xả khí, đồng hồ áp ở cuối vòng, van cổng thứ hai sau van báo động: hình vẽ đúng chỗ đó
+        KhoiPhang xa = h.Khoi.Find(q => q.Ten == "VAN_KHOA" && Math.Abs(q.V - HinhBom.GocY - 9) < 1e-6); int gs = h.Khoi.FindAll(q => q.Ten == "VAN_GIAM_SAT").Count;
+        a.Tang[0].Bd = 2; a.Tang[0].Osy = 4; a.Tang[0].Xk = a.Tang[0].DhAp = a.Tang[0].Tiep = 1; a.Bom = Bom(2, false, 0); HinhPhang mb = Anh("theo_mat_bang", a); SortedDictionary<string, int> de = new SortedDictionary<string, int>(); Kiem(mb, de);
+        k.Dung("HT ống xả ở cuối vòng (5.5.7)", xa != null && xa.U > 390);
+        k.Dung("HT theo mặt bằng: họng tiếp nước vào vòng, một van xả khí, đồng hồ áp, thêm hai van cổng sau van báo động, không đè", de.Count == 0 && mb.Khoi.FindAll(q => q.Ten == "VAN_GIAM_SAT").Count == gs + 2 && mb.Khoi.Exists(q => q.Ten == "HONG_TIEP_TU" && q.U > HinhBom.GocX + 32) && mb.Khoi.Exists(q => q.Ten == "VAN_XA_KHI" && q.U > 390) && mb.Khoi.Exists(q => q.Ten == "DONG_HO" && q.U > 390), string.Join("; ", new List<string>(de.Keys)) + " " + mb.Khoi.FindAll(q => q.Ten == "VAN_GIAM_SAT").Count + " " + gs);
+        a.Tang[0].Bd = a.Tang[0].Osy = a.Tang[0].Xk = a.Tang[0].DhAp = a.Tang[0].Tiep = 0;
         k.Dung("HT cao độ, số lượng, họng tiếp nước", Co(h, "±0.000") && Co(h, "+4.200") && Co(h, "ĐẦU PHUN HƯỚNG LÊN: 12") && Co(h, "TỦ CHỮA CHÁY: 5") && Co(h, "HỌNG TIẾP NƯỚC CHO XE CHỮA CHÁY"));
         a.Tang[0].Bd = 2; a.Bom = Bom(2, false, 0); h = Anh("van_bao_dong_tang", a);
         k.Chu("HT mọi tầng có đầu phun có van báo động: vẽ ở tầng, không công tắc dòng chảy", Dem(h, "CONG_TAC_DONG", "VAN_BAO_DONG"), "0 3");
@@ -40,7 +46,7 @@ public class Thu10_HinhTang
         a.Bom = null; a.Tang[0].Bd = 0; a.BdTram = 1; h = Anh("khong_bom", a);
         k.Dung("HT không có trạm bơm: chân trục ghi TỪ TRẠM BƠM, trục hai van một chiều", Co(h, "TỪ TRẠM BƠM") && !Co(h, "BỂ NƯỚC NGẦM PCCC") && Dem(h, "VAN_BAO_DONG") == "2", Dem(h, "VAN_BAO_DONG"));
         a.Tang.RemoveAt(0); a.Truc = new int[] { 65 }; h = Anh("chi_tu", a);
-        k.Chu("HT chỉ có tủ: không vòng, không xả, không van báo động", Dem(h, "VAN_BAO_DONG", "CONG_TAC_DONG", "TU_1") + (Co(h, "XẢ VỀ HỐ GA GẦN NHẤT") ? " xả" : ""), "0 0 2");
+        k.Chu("HT chỉ có tủ: không vòng, không xả, không van báo động", Dem(h, "VAN_BAO_DONG", "CONG_TAC_DONG", "TU_1") + (Co(h, "DN50 XẢ VỀ HỐ GA GẦN NHẤT") ? " xả" : ""), "0 0 2");
 
         // H.2.11: nhà chỉ có tủ, hai trục: tủ chia cho cả hai, hai trục lên cùng tầng cao nhất; H.2.17: số tủ một nhánh cụt
         SoDoCc c = new SoDoCc(); c.Truc = new int[] { 80, 80 }; c.Bom = Bom(2, false, 0);
@@ -76,7 +82,7 @@ public class Thu10_HinhTang
     static void Sai(SortedDictionary<string, int> d, string s) { int c; d.TryGetValue(s, out c); d[s] = c + 1; }
     static void Kiem(HinhPhang h, SortedDictionary<string, int> sai)
     {
-        List<RectangleF> kh = h.Khoi.ConvertAll<RectangleF>(HopKhoi), ch = h.Chu.ConvertAll<RectangleF>(HopChu);
+        List<RectangleF> kh = h.Khoi.ConvertAll<RectangleF>(x => HopKhoi(x, false)), ch = h.Chu.ConvertAll<RectangleF>(HopChu);
         for (int i = 0; i < kh.Count; i++) for (int j = 0; j < i; j++) if (kh[i].IntersectsWith(kh[j])) Sai(sai, h.Khoi[i].Ten + " đè " + h.Khoi[j].Ten);
         for (int i = 0; i < ch.Count; i++)
         {
@@ -86,7 +92,7 @@ public class Thu10_HinhTang
         }
         for (int j = 0; j < kh.Count; j++)
         {
-            RectangleF r = kh[j]; r.Inflate(-0.25f, -0.25f);
+            RectangleF r = HopKhoi(h.Khoi[j], true); r.Inflate(-0.25f, -0.25f);
             foreach (NetPhang n in h.Net) if (!(n.Lop.Contains("_BOM_") && h.Khoi[j].Lop.Contains("_BOM_")) && CatNet(r, n)) Sai(sai, h.Khoi[j].Ten + " bị nét đè " + n.Lop); // trạm bơm đã soát ở Thu10_HinhBom
         }
         List<double[]> ong = new List<double[]>(); // ống cắt ống phải có nét cầu
@@ -95,9 +101,9 @@ public class Thu10_HinhTang
             if (Phia(ong[i], ong[j][0], ong[j][1]) * Phia(ong[i], ong[j][2], ong[j][3]) < -1e-9 && Phia(ong[j], ong[i][0], ong[i][1]) * Phia(ong[j], ong[i][2], ong[i][3]) < -1e-9) Sai(sai, "ống cắt ống không có nét cầu");
     }
 
-    static RectangleF HopKhoi(KhoiPhang k)
+    static RectangleF HopKhoi(KhoiPhang k, bool than) // than: van báo động chỉ tính tới mặt bích trên, ống phụ cao hơn nằm cạnh ống chính
     {
-        double[] b = KyHieuSd.Lay(k.Ten).Hop, p = KyHieuSd.Dat(k, b[0], b[1]), q = KyHieuSd.Dat(k, b[2], b[3]);
+        double[] b = (double[])KyHieuSd.Lay(k.Ten).Hop.Clone(); if (than && k.Ten == "VAN_BAO_DONG") b[3] = 9.714; double[] p = KyHieuSd.Dat(k, b[0], b[1]), q = KyHieuSd.Dat(k, b[2], b[3]);
         return RectangleF.FromLTRB((float)Math.Min(p[0], q[0]), (float)Math.Min(p[1], q[1]), (float)Math.Max(p[0], q[0]), (float)Math.Max(p[1], q[1]));
     }
     static RectangleF HopChu(ChuPhang c)

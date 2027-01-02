@@ -40,6 +40,7 @@ namespace TKPCCC
                 Func<string, double> n = ma => sl.ContainsKey(ma) ? sl[ma] : 0;
                 TangCc c = new TangCc(); c.Ten = t.Ten; c.Cot = t.Cot; s.Tang.Add(c);
                 c.Len = CcSo(n("SPR_DAU_UP")); c.Xuong = CcSo(n("SPR_DAU_DOWN")); c.Ngang = CcSo(n("SPR_DAU_SIDE")); c.Tu = CcSo(n(CC_TU)); c.Bd = CcSo(n("SPR_VAN_BD")); c.Fs = CcSo(n("SPR_CTDC"));
+                c.Osy = CcSo(sl.Where(x => x.Key.StartsWith(CC_OSY)).Sum(x => x.Value)); c.Xk = CcSo(n("SPR_VAN_XK")); c.DhAp = CcSo(n("DH_AP")); c.Tiep = CcSo(n("NUOC_TIEP"));
                 foreach (string ma in CC_DAU.Concat(new string[] { CC_DRENCHER })) if (n(ma) > 0) Cong(tong, ma, n(ma));
                 foreach (string ma in CC_CHUA_VE) if (n(ma) > 0) Cong(chuaVe, ma, n(ma));
                 giamAp |= n("HVT_GIAM_AP") > 0;
@@ -118,6 +119,7 @@ namespace TKPCCC
             {
                 TT_DamBaoApp(g.Db, tr);
                 g.Xoa += TT_XoaTheoDau(g.Db, tr, "phang", khoa);
+                if (nguon == "phien") g.Xoa += TT_XoaTheoDau(g.Db, tr, "sodo", "bom"); // hình này đã gồm trạm bơm, bảng bơm của so_do_chua_chay: giữ một
                 Extents3d hop; double m = tl * HeSoMet(g.Db);
                 g.Ve += TT_VeHinhPhang(g.Db, tr, hinh, p0, cao, dauX, out hop, new double[] { HinhBom.GocX * m, HinhBom.GocY * m });
                 MoHop(g, hop);

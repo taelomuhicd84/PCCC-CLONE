@@ -50,6 +50,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double[] Nguon;                 // {x, y, tang} hệ chung; null = tự chọn
         public List<double[]> NguonThem = new List<double[]>(); // {x, y, tang} chỗ nước vào thứ 2, 3… của mạng sprinkler (hai trục cấp từ một ống góp): cùng áp với Nguon
         public double[] NguonHong;             // {x, y, tang} nguồn mạch họng RIÊNG; null = tự chọn (PB tieu-chuan N17)
+        public List<double[]> VanMb = new List<double[]>();        // như MangOng.VanMb
         public List<double[]> UngVienNguon = new List<double[]>(); // {x, y, tang[, 1 = SPR_CTDC]}: tâm block cụm van SPR_VAN_BD / công tắc dòng chảy SPR_CTDC (PB day-du G5)
         public string CachVung = "TuDong";     // "TuDong" | "DaGiac" | "Chon"
         public List<double[]> DaGiac;          // {x,y} hệ chung; null khi TuDong
@@ -94,6 +95,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public List<string> DauLe = new List<string>();      // handle đầu phun không nối ống
         public int SoThanhPhanRoi;                           // thành phần không nối nguồn
         public List<double[]> VanBaoDong = new List<double[]>(); // {x, y, tang}: SPR_VAN_BD trên mặt bằng, chỉ để vẽ cụm van ở sơ đồ không gian
+        public List<double[]> VanMb = new List<double[]>(); // {x, y, tang, loại}: 0 van cổng SPR_VAN_OSY_*, 1 van xả khí SPR_VAN_XK, 2 đồng hồ áp DH_AP trên mặt bằng; chỉ để sơ đồ vẽ đúng chỗ đó
         public List<int> TiepNuoc = new List<int>();         // nút đầu ống của họng tiếp nước xe chữa cháy (theo chữ trên bản vẽ)
         public List<int> Xa = new List<int>();               // nút đầu ống xả về hố ga (theo chữ trên bản vẽ)
         public Dictionary<string, List<string>> KyHieuDung = new Dictionary<string, List<string>>(); // "dung:<tên trục>" ⇒ handle các ký hiệu của trục (PhienThuyLuc.SuaDn)
