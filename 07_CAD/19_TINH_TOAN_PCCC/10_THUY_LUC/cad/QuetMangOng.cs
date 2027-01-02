@@ -584,7 +584,7 @@ namespace TKPCCC
 
         static bool TT_LaDung(string layer, Dictionary<string, string> xd, string ten, TT_QuyUoc qu)
         {
-            return string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase) || xd.ContainsKey("dung") || NhanDang.TenKhop(ten, qu.KhoiDung);
+            return string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase) || xd.ContainsKey("dung") || ten == "NUOC_TRUC_DUNG" || NhanDang.TenKhop(ten, qu.KhoiDung);
         }
 
         /// Đối tượng nhận K (PCCC_TT_GAN, lúc quét): 1 = đầu phun; 0 = block lạ, có XData k thì quét là đầu phun; -1 = không nhận: không phải block, Xref,

@@ -206,4 +206,4 @@ function DcVan($ds) {
   (([Security.Cryptography.MD5]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($dong))) | ForEach-Object { $_.ToString('x2') }) -join ''
 }
 $dcCu = "$($dcb.ve) $($dxb.Count) $(DcVan $dxb) / $($dcp.ve) $($dxp.Count) $(DcVan $dxp)"
-Kiem ($dcCu -eq '376 376 bfe0d66a4c5c7db822e503a9f76e35b9 / 48 48 e7a9f9bc3f7b5276631bce7ee9d82776') "so_do he bc, spr cu khong doi: ve, doi tuong, van tay noi dung ($dcCu)"
+Kiem ($dcCu -eq '376 376 54c541271131f9d8872107e1a607b7e6 / 48 48 e7a9f9bc3f7b5276631bce7ee9d82776') "so_do he bc, spr cu khong doi: ve, doi tuong, van tay noi dung ($dcCu)"

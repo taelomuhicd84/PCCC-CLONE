@@ -433,6 +433,8 @@ namespace TKPCCC
                 if (bc.OngGio != null && bc.OngGio(br, tf, lap)) return;
                 NguonMa nk;
                 string ma = MaKhoi(br, bc, out nk);
+                VatTu ct = ma == null ? null : TimMa(bc.Dm, ma);
+                if (ct != null && ct.chu_thich) return;
                 Point3d p = br.Position.TransformBy(tf);
                 if (ma == null || ma == BoDuLieu.BO_QUA) BaoMon(bc, br, tf, ma, lap, p, bc.NhanMon == null ? null : ChungLoai(br), nk);
                 if (ma == BoDuLieu.BO_QUA) { bc.Kq.KhongDem += lap; return; }

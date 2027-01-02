@@ -95,7 +95,11 @@ namespace TKPCCC.TinhToan
 
             Action<string, string, bool> tenTb = delegate(string chu, string ma, bool nhan) { GoiY g = n.TenThietBi(chu); k.Dung("tên " + chu, g.Ma == ma && (g.Loai == "thiet_bi") == nhan, Viet(g)); };
             tenTb("ÑAÀU PHUN SPRINKLER HÖÔÙNG LEÂN", "SPR_DAU_UP", true); tenTb("VAN GIÁM SÁT TRẠNG THÁI DN100", "SPR_VAN_OSY_DN100", true); tenTb("VAN GIÁM SÁT TRẠNG THÁI", "", true);
-            tenTb("LOA ÂM TRẦN", "BC_LOA_TRAN", true); tenTb("ĐẦU PHUN FOAM", "FOAM_DAU", true); tenTb("ĐÈN BÁO VỊ TRÍ HỌNG NƯỚC", "DEN_FIRE", true); tenTb("ĐÈN CHỈ VỊ TRÍ TRỤ NƯỚC CHỮA CHÁY", "DEN_FIRE", true); tenTb("THIẾT BỊ CHỈ THỊ BÊN NGOÀI NHÀ (CHỮ FIRE)", "BC_CHI_THI_NGOAI", true); tenTb("TRỤ NƯỚC CHỮA CHÁY", "NUOC_TRU", true); tenTb("KHỐI LƯỢNG THÉP", "", false); tenTb("FS", "", false); tenTb("EM", "", false);
+            tenTb("LOA ÂM TRẦN", "BC_LOA_TRAN", true); tenTb("ĐẦU PHUN FOAM", "FOAM_DAU", true); tenTb("ĐÈN BÁO VỊ TRÍ HỌNG NƯỚC", "DEN_FIRE", true); tenTb("ĐÈN CHỈ VỊ TRÍ TRỤ NƯỚC CHỮA CHÁY", "DEN_FIRE", true); tenTb("THIẾT BỊ CHỈ THỊ BÊN NGOÀI NHÀ (CHỮ FIRE)", "BC_CHI_THI_NGOAI", true); tenTb("TRỤ NƯỚC CHỮA CHÁY", "NUOC_TRU", true);
+            foreach (string[] c in new[] { new[] { "VAN ĐIỆN TỪ", "VAN_DIEN_TU" }, new[] { "VAN CỔNG ĐỘNG CƠ ĐIỆN", "VAN_DONG_CO" }, new[] { "VAN CHẶN THƯỜNG ĐÓNG", "VAN_THUONG_DONG" }, new[] { "KÍNH QUAN SÁT DÒNG CHẢY", "KINH_QUAN_SAT" }, new[] { "RẮC CO DN50", "PK_RAC_CO" },
+                new[] { "CÔN THU DN100x80", "PK_CON_THU" }, new[] { "BỒN NƯỚC MỒI", "NUOC_BON_MOI" }, new[] { "TỦ HIỂN THỊ TRẠNG THÁI BƠM", "NUOC_TU_HT" }, new[] { "HỌNG KHÔ DN65", "HVT_HONG_KHO" }, new[] { "VAN CHẶN LỬA ĐỘNG CƠ ĐIỆN", "VAN_MFD" }, new[] { "TỦ ĐIỀU KHIỂN BƠM", "NUOC_TU_DK" } }) tenTb(c[0], c[1], true);
+            k.Chu("van gió động cơ, côn thu ống gió: không phải van, côn của ống nước", n.LuatTen("VAN GIO DONG CO") + "|" + n.LuatTen("CON THU ONG GIO"), "|");
+            tenTb("KHỐI LƯỢNG THÉP", "", false); tenTb("FS", "", false); tenTb("EM", "", false);
 
             // đường kính ngoài: 42,4 ⇒ DN32; 114,3 ⇒ DN100; 76,1 ⇒ DN65. Ø16, D20, C10 là thép
             foreach (string[] c in new[] { new[] { "SP-DN80", "80" }, new[] { "STKD42", "32" }, new[] { "Þ114", "100" }, new[] { "%%C76", "65" }, new[] { "ỐNG D100", "100" }, new[] { "DN70", "65" }, new[] { "Þ16", "0" }, new[] { "D20", "0" }, new[] { "%%C10", "0" }, new[] { "DN1000", "0" }, new[] { "", "0" } })

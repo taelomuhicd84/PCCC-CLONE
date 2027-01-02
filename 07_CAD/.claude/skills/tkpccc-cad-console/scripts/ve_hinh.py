@@ -105,17 +105,26 @@ def CHAN(h, x, y, k): return doi(h, x, y - k * min(q[1] for e in h for q in e.ge
 def TRU(): return C(0, 0, 150) + C(0, 0, 75) + [e for k in (1, -1) for e in L(106 * k, 106, 205 * k, 205) + L(152 * k, 258, 258 * k, 152)]
 def BINH_TG(): return P((-240, -115), (240, -115), (0, 300), kin=True)
 
+# ---- cụm chữa cháy bằng nước ----
+def BANH(r, ri, n):  # vành răng vuông khép kín
+    return P(*[q for i in range(n) for a, b in ((r, -.27), (r, .27), (ri, .27), (ri, .73)) for q in cung(0, 0, a, 90 + 360 / n * (i + b), 90 + 360 / n * (i + b), n=1)[:1]], kin=True)
+def CANH_TAN(r1, r2, n, w): return [e for i in range(n) for e in P(*cung(0, 0, r2, 90 + 360 * i / n - w, 90 + 360 * i / n + w, n=4), *cung(0, 0, r1, 90 + 360 * i / n + w, 90 + 360 * i / n - w, n=4), kin=True)]  # cánh tán rời
+def DAU_SD(k): return L(0, 0, 0, 170 * k) + P((-85, 170 * k), (85, 170 * k), (0, 400 * k), kin=True) + L(-110, 400 * k, 110, 400 * k)  # đầu phun trên sơ đồ: gốc ở đầu ống, k = 1 lên, -1 xuống
+def HONG(): return C(0, 250, 130) + L(0, 0, 0, 120)  # thân họng nhìn đứng, gốc ở chân chạm ống
+
 def xoay(h):  # quay 90 độ trái, chỉ nét
     return [dict(e, **{q: [[-y, x] for x, y in e[q]] for q in ('pl', 'to') if q in e}) for e in h]
 
 H = {}
 # ---- mã cũ còn vòng tròn + chữ, có hình trong ky_hieu_sodo.json ----
-H['SPR_DAU_UP'] = C(0, 0, 200) + SDO_('DAU_LEN', 52)
-H['SPR_DAU_DOWN'] = C(0, 0, 200) + SDO_('DAU_XUONG', 52)
+H['SPR_DAU_UP'] = BANH(200, 168, 16) + C(0, 0, 55)  # mặt bằng: tán nhìn từ trên
+H['SPR_DAU_UP_SD'] = DAU_SD(1)  # _SD = hình trên sơ đồ (KhoiSoDo trong SoDo.cs)
+H['SPR_DAU_DOWN'] = C(0, 0, 125) + CANH_TAN(125, 200, 8, 12) + CHAM(0, 0, 45)
+H['SPR_DAU_DOWN_SD'] = DAU_SD(-1)
 H['SPR_DAU_SIDE'] = C(0, 0, 200) + SDO_('DAU_NGANG', 52)
-H['SPR_VAN_XK'] = doi(SDO_('VAN_XA_KHI', 40), -85, 0) + T('AAV', 145, -30, 80)
+H['SPR_VAN_XK'] = L(0, 0, 0, 70) + P((-50, 70), (50, 70), (-50, 210), (50, 210), kin=True) + L(0, 210, 0, 270) + P((-65, 270), (65, 270), (0, 430), kin=True) + L(-75, 345, 75, 345) + T('AAV', 180, 220, 80)  # gốc ở chân, chạm đỉnh ống đứng
 H['HVT_TU'] = SDO_('MB_TU_1', 75)
-H['HVT_VAN_CHAN'] = SDO_('VAN_KHOA', 110, giua=False)
+H['HVT_VAN_CHAN'] = NO(0, 0)
 H['HVT_VAN_1C'] = SDO_('VAN_1_CHIEU', 95, giua=False)
 H['NUOC_TIEP'] = doi(SDO_('HONG_TIEP_BOM', 62), 0, 60) + T('TN', 0, -190, 90)
 H['NUOC_BOM_DIEN'] = doi(SDO_('BOM', 65), 0, 50) + T('BE', 0, -215, 90)
@@ -167,27 +176,39 @@ H['SPR_VAN_BUOM_TH'] = L(-200, -120, -200, 120) + L(200, -120, 200, 120) + L(-20
 H['SPR_VAN_XA'] = VAN(SDO_('VAN_KHOA', 110, giua=False), 'VX')
 H['SPR_VAN_TRAN'] = doi(SDO_('VAN_BAO_DONG', 42), 0, 10) + T('DV', 95, -190, 80)
 H['SPR_NUT_XA'] = NUT('NX', TO((0, 75), (-42, -15), (-30, -48), (0, -62), (30, -48), (42, -15)))
-H['HVT_GIAM_AP'] = P((0, 0), (-200, 100), (-200, -100), kin=True) + P((0, 0), (-100, -200), (100, -200), kin=True) + P((0, 0), (0, 60), (-40, 75), (40, 100), (-40, 125), (40, 150), (0, 165), (0, 200)) + L(-60, 200, 60, 200) + T('PRA', 145, 0, 80)
+H['HVT_GIAM_AP'] = xoay(SDO_('VAN_GIAM_AP', 72, giua=False)) + T('PRA', 0, -210, 90)  # cùng hình VAN_GIAM_AP, khác chữ
 H['HVT_NUT_BOM'] = NUT('NB', TO((75, 0), (-42, 65), (-42, -65)))
 H['VAN_CONG'] = VAN(SDO_('VAN_CONG', 95, giua=False), 'VC')
 H['VAN_BUOM'] = L(-200, -120, -200, 120) + L(200, -120, 200, 120) + L(-200, -120, 200, 120) + C(0, 0, 30) + L(0, 30, 0, 190) + L(0, 190, 130, 190) + T('VB', 0, -205, 90)
 H['VAN_BI'] = P((-200, -120), (-200, 120), (-52.2, 31.3), (-52.2, -31.3), kin=True) + P((200, -120), (200, 120), (52.2, 31.3), (52.2, -31.3), kin=True) + C(0, 0, 60.9) + L(0, 60.9, 0, 190) + L(0, 190, 130, 190) + T('BV', 0, -205, 90)
 H['VAN_GIAM_AP'] = xoay(SDO_('VAN_GIAM_AP', 72, giua=False)) + T('PRV', 0, -210, 90)
-H['VAN_AN_TOAN'] = doi(SDO_('VAN_AN_TOAN', 90), -60, 0) + T('SV', 110, 90, 90)
+H['VAN_AN_TOAN'] = L(0, 0, 0, 80) + P((-75, 80), (75, 80), (0, 220), kin=True) + P((-140, 145), (-140, 295), (0, 220), kin=True) + L(-140, 220, -215, 220) + P((0, 220), (0, 250), (-45, 268), (45, 303), (-45, 338), (45, 373), (0, 391), (0, 425)) + L(-55, 425, 55, 425) + T('SV', 150, 330, 90)  # van góc có lò xo, gốc ở chân vào
 H['VAN_PHAO'] = doi(SDO_('VAN_PHAO', 80), 0, 50) + T('VP', 0, -100, 90)
 H['Y_LOC'] = VAN(SDO_('Y_LOC', 95, giua=False), '')[:-1] + T('YL', -90, -210, 90)
-H['KHOP_MEM'] = SDO_('KHOP_MEM', 90) + T('KM', 0, 0, 85)
+H['KHOP_MEM'] = [e for k in (1, -1) for e in L(200 * k, -150, 200 * k, 150) + P(*[(x, k * (80 + 60 * math.sin(math.pi * x / 200) ** 2)) for x in range(-200, 201, 10)])]  # hai mặt bích, thân cao su hai múi
 H['RO_HUT'] = doi(SDO_('RO_HUT', 130), -75, 0) + T('RH', 165, 0, 90)
 H['DH_AP'] = doi(SDO_('DONG_HO', 75), -110, 0) + T('DHA', 85, -60, 85)
 H['DH_LUU_LUONG'] = C(0, 0, 160) + L(-280, 0, -160, 0) + MT(160, 0, 280, 0) + T('FM', 0, 0, 120)
 H['CT_AP'] = SDO_('CONG_TAC_AP', 105)
 for e in H['CT_AP']:
     if 't' in e: e['t'] = 'PS'
-H['NUOC_BAO_MUC'] = P((-220, 180), (-220, -110), (220, -110), (220, 180)) + L(-220, 40, 60, 40) + L(140, 40, 220, 40) + C(100, 40, 40) + L(100, 80, 100, 210) + TO((-100, 45), (-140, 110), (-60, 110)) + L(-150, 5, -50, 5) + L(-125, -30, -75, -30) + T('LS', 0, -185, 90)
-H['NUOC_LAY'] = SDO_('HONG_LAY', 50) + T('LN2', 155, -140, 80)
+H['NUOC_BAO_MUC'] = R(-130, 60, 130, 210) + T('LS', 0, 135, 100) + L(0, 210, 0, 250) + L(-80, 60, -80, -50) + L(0, 60, 0, -130) + L(80, 60, 80, -210)
+H['NUOC_LAY'] = HONG() + [e for k in (1, -1) for e in L(130 * k, 250, 215 * k, 250) + L(215 * k, 180, 215 * k, 320)] + T('LN2', 0, 250, 80)
 H['NUOC_HOP_VOI'] = R(-260, -180, 260, 180) + C(-110, 0, 110) + C(-110, 0, 75) + C(-110, 0, 40) + P((0, 0), (0, -140), (60, -140)) + TO((60, -120), (60, -160), (150, -150), (150, -130)) + T('HV', 130, 50, 100)
 H['NUOC_HO_VAN'] = R(-240, -240, 240, 240) + R(-200, -200, 200, 200) + doi(NO(0, 0, 130, 75) + L(0, 0, 0, 90) + L(-45, 90, 45, 90), 0, 55) + T('HVN', 0, -110, 90)
 H['NUOC_TRU'] = TRU() + T('TR', 0, -235, 110)  # có chữ vì bản vẽ mẫu dùng cùng hình này cho cả họng tiếp nước (NUOC_TIEP, chữ TN)
+H['SPR_CTDC'] = L(0, 0, 0, 150) + C(0, 285, 135) + T('FS', 0, 285, 120)  # gốc ở chân cần, chạm ống
+H['HVT_HONG_KHO'] = HONG() + L(0, 380, 0, 450) + L(-65, 450, 65, 450) + L(130, 250, 200, 250) + L(200, 185, 200, 315) + T('HK', 0, 250, 110)
+H['NUOC_TRUC_DUNG'] = C(0, 0, 200) + C(0, 0, 130)
+H['NUOC_BON_MOI'] = P((-150, 90), (-150, -190), (150, -190), (150, 90), *cung(0, 90, 150, 0, 180, ry=70)[1:-1], kin=True) + SONG(-150, 150, 55, 14, 3) + T('BM', 0, -70, 120) + L(0, 160, 0, 210) + L(0, -190, 0, -240)  # không có mẫu
+H['NUOC_TU_HT'] = TU('HTB', R(-150, -65, 150, 65) + doi(bom, -75, 0, .6) + L(0, 25, 115, 25) + L(0, -20, 80, -20))
+H['NUOC_MUI_TEN'] = P((-120, -38), (60, -38), (60, -95), (240, 0), (60, 95), (60, 38), (-120, 38), kin=True) + T('1', -200, 0, 170)
+H['VAN_THUONG_DONG'] = TO((-200, -120), (-200, 120), (0, 0)) + TO((200, -120), (200, 120), (0, 0)) + L(0, 0, 0, 190) + L(-90, 190, 90, 190) + T('NC', 0, -205, 90)
+H['VAN_DIEN_TU'] = NO(0, 0) + L(0, 0, 0, 130) + R(-75, 130, 75, 280) + T('S', 0, 205, 110)
+H['VAN_DONG_CO'] = NO(0, 0) + L(0, 0, 0, 120) + C(0, 205, 85) + T('M', 0, 205, 85)
+H['KINH_QUAN_SAT'] = L(-250, 0, -130, 0) + C(0, 0, 130) + A(-65, 0, 65, 180, 0) + A(65, 0, 65, 180, 360) + L(130, 0, 250, 0) + T('KQS', 0, -178, 75)
+H['PK_RAC_CO'] = L(0, -150, 0, 150) + [e for k in (1, -1) for e in L(65 * k, -95, 65 * k, 95) + L(65 * k, 0, 200 * k, 0)]
+H['PK_CON_THU'] = P((-120, -140), (-120, 140), (120, 60), (120, -60), kin=True) + L(-200, 0, -120, 0) + L(120, 0, 200, 0)
 H['SPR_VAN_KT'] = L(-290, 60, -230, 60) + TO((-230, -5), (-230, 125), (-130, 60)) + TO((-30, -5), (-30, 125), (-130, 60)) + L(-130, 60, -130, 160) + L(-180, 160, -80, 160) + L(-30, 60, 20, 60) + C(100, 60, 80) + A(60, 60, 40, 0, 180) + A(140, 60, 40, 180, 360) + P((180, 60), (250, 60), (250, 0)) + MT(250, 0, 250, -150, 80, 32) + T('KT', 0, -125, 120)  # van, mắt kính, miệng xả
 H['FOAM_DAU'] = C(0, 0, 150) + L(-230, -230, 230, 230) + L(-230, 230, 230, -230) + T('FOAM', 0, -257, 85)
 # ---- chữa cháy khí ----
@@ -209,7 +230,7 @@ H['MIENG_HUT'] = KHUNG_MG() + [e for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1)
 H['MIENG_CAP'] = KHUNG_MG() + [e for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1)) for e in MT(85 * a, 85 * b, 190 * a, 190 * b, 65, 26)] + T('MC', 0, 0, 90)
 H['MIENG_BU'] = R(-260, 60, 260, 200) + [e for x in range(-200, 201, 50) for e in L(x, 60, x, 200)] + [e for x in (-180, 0, 180) for e in MT(x, 45, x, -90)] + T('MBK', 0, -170, 95)
 H['LOUVER'] = R(-70, -200, 70, 200) + [e for y in range(-150, 151, 60) for e in L(-55, y - 25, 55, y + 25)] + MT(-90, 0, -260, 0) + MT(90, 0, 260, 0) + T('LV', 170, -130, 95)
-H['VAN_MFD'] = VG('MFD', L(-80, -150, 80, 150) + L(0, 150, 0, 170) + C(0, 225, 55) + T('M', 0, 225, 60))
+H['VAN_MFD'] = VG('MFD', [e for y in (-112, -37, 38, 113) for e in L(-42, y - 28, 42, y + 28) + C(0, y, 9)] + L(0, 150, 0, 175) + R(-60, 175, 60, 285) + T('M', 0, 230, 75), 55)
 H['VAN_FD'] = VG('FD', TO((-80, -150), (80, 150), (80, -150)))
 H['VAN_OBD'] = VG('OBD', [e for i, y in enumerate((-112, -37, 38, 113)) for e in L(-50, y - (30 if i % 2 else -30), 50, y + (30 if i % 2 else -30))])
 H['VAN_VCD'] = VG('VCD', L(-50, -110, 50, 110) + C(0, 0, 18) + L(0, 150, 0, 200) + L(0, 200, 90, 235) + A(0, 200, 100, 0, 60))
@@ -268,15 +289,17 @@ def cat(a, b, h, le=6):
         else: t1 = min(t1, q / p)
     return t0 <= t1
 def quat(p): return [(a[0] - p[0][0]) * (b[1] - p[0][1]) - (b[0] - p[0][0]) * (a[1] - p[0][1]) for a, b in zip(p[1:], p[2:])]  # diện tích có dấu từng tam giác mà ThuVien.cs tô
+NEO = ('SPR_DAU_UP_SD', 'SPR_DAU_DOWN_SD', 'SPR_CTDC', 'SPR_VAN_XK', 'VAN_AN_TOAN', 'NUOC_LAY', 'HVT_HONG_KHO')  # gốc ở chân chạm ống, không ở giữa hình
 def kiem():
     n = 0
     for m, h in H.items():
         ds = [q for e in h for d in doan(e) for q in d]; hc = [hopchu(e) for e in h if 't' in e]
         x = [q[0] for q in ds] + [v for c in hc for v in (c[0], c[2])]; y = [q[1] for q in ds] + [v for c in hc for v in (c[1], c[3])]
         w, c = max(x) - min(x), max(y) - min(y); mx, my = (max(x) + min(x)) / 2, (max(y) + min(y)) / 2; loi = []
-        if m not in VT or VT[m]['loai'] != 'block': loi.append('ma la')
+        g = m[:-3] if m[-3:] == '_SD' else m
+        if g not in VT or VT[g]['loai'] != 'block': loi.append('ma la')
         if not 390 <= max(w, c) <= 610: loi.append('co %d x %d' % (w, c))
-        if abs(mx) > 45 or abs(my) > (90 if m[:4] == 'VAN_' or m == 'Y_LOC' else 45):  # van: gốc nằm trên trục ống, chữ ở dưới
+        if m not in NEO and (abs(mx) > 45 or abs(my) > (90 if m[:4] == 'VAN_' or m in ('Y_LOC', 'HVT_GIAM_AP') else 45)):  # van: gốc nằm trên trục ống, chữ ở dưới
             loi.append('lech %d,%d' % (mx, my))
         for k in hc:
             if any(cat(a, b, k) for e in h for a, b in doan(e)): loi.append('chu dinh net')
@@ -292,7 +315,7 @@ if 'ghi' in sys.argv:
 # ảnh xem nháp
 O, K, Q = 170, 10, 190; ds = list(H); doc = fitz.open(); p = doc.new_page(width=O * K, height=Q * ((len(ds) + K - 1) // K)); p.draw_rect(p.rect, fill=(.16, .17, .2), color=None)
 for i, m in enumerate(ds):
-    cx, cy, k = i % K * O + O / 2, i // K * Q + 82, .25; X = lambda q: fitz.Point(cx + q[0] * k, cy - q[1] * k)
+    cx, cy, k = i % K * O + O / 2, i // K * Q + 82 + (0 if m not in NEO else -52 if m == 'SPR_DAU_DOWN_SD' else 54), .25; X = lambda q: fitz.Point(cx + q[0] * k, cy - q[1] * k)
     for e in H[m]:
         if 'pl' in e: p.draw_polyline([X(q) for q in e['pl']] + ([X(e['pl'][0])] if e.get('kin') else []), color=(0, 1, 1), width=.8)
         if 'c' in e: p.draw_circle(X(e['c']), e['c'][2] * k, color=(0, 1, 1), width=.8)

@@ -270,7 +270,9 @@ Nguồn duy nhất: `03_DU_LIEU/vat_tu.json`.
 | Báo cháy thường | `BC_KHOI`, `BC_NHIET`, `BC_HON_HOP`, `BC_LUA`, `BC_BEAM`, `BC_KHI_GAS`, `BC_HUT`, `BC_CAP_NHIET`, `BC_TOHOP` (nút ấn + chuông + đèn), `BC_NUTAN`, `BC_CHUONG`, `BC_COI_DEN`, `BC_DEN`, `BC_CHI_THI` (đèn báo phòng), `BC_CHI_THI_NGOAI` (chỉ thị ngoài nhà, chữ FIRE), `BC_DTCD` (điện trở cuối dây), `BC_TT` (tủ) |
 | Báo cháy địa chỉ | `BC_KHOI_DC`, `BC_NHIET_DC`, `BC_HON_HOP_DC`, `BC_LUA_DC`, `BC_BEAM_DC`, `BC_NUTAN_DC`, `BC_CHUONG_DC`, `BC_COI_DEN_DC`, `BC_TOHOP_DC`; module `BC_MODULE`, `BC_ZM`, `BC_CM`, `BC_IO`, `BC_R2ML`, `BC_ISO` (cách ly); dây loop `DAY_LOOP`, `DAY_LOOP_FR` |
 | Sprinkler | `SPR_DAU_UP`, `SPR_DAU_DOWN`, `SPR_DAU_SIDE`, `SPR_VAN_OSY_DN65`…`DN150`, `SPR_CTDC`, `SPR_VAN_KT`, `SPR_VAN_XK`, `SPR_VAN_BD` |
-| Họng nước | `HVT_TU`, `HVT_VAN_CHAN`, `HVT_VAN_1C` |
+| Họng nước | `HVT_TU`, `HVT_VAN_CHAN`, `HVT_VAN_1C`, `HVT_GIAM_AP`, `HVT_HONG_KHO` (họng khô DN65) |
+| Van, trạm bơm | `VAN_CONG`, `VAN_BUOM`, `VAN_BI`, `VAN_GIAM_AP`, `VAN_AN_TOAN`, `VAN_THUONG_DONG`, `VAN_DIEN_TU`, `VAN_DONG_CO`, `KHOP_MEM`, `KINH_QUAN_SAT`, `PK_CON_THU`, `PK_RAC_CO`, `NUOC_BAO_MUC`, `NUOC_BON_MOI` (bồn nước mồi), `NUOC_TU_DK`, `NUOC_TU_HT` (tủ hiển thị bơm ở phòng trực), `NUOC_LAY` |
+| Chú thích, không đếm khối lượng | `NUOC_MUI_TEN` (chiều nước, có số), `NUOC_TRUC_DUNG` (trục ống đứng; bộ tính thủy lực nhận là ống đứng) |
 | Ống | `ONG_DN25` … `ONG_DN150` |
 | Dây | `DAY_BC` (2x1,5 chống cháy), `DAY_BC_10` (2x1,0), `DAY_BC_10_FR`, `DAY_NGUON_15`, `DAY_NGUON_15_FR`, `ONG_LUON` |
 | Thoát nạn | `DEN_EXIT`, `DEN_SUCO` |

@@ -121,6 +121,15 @@ Kiem ($chC.Count -eq 9 -and $chC[5][0] -eq $chC[6][0] -and $chC[7][0] -eq $chC[8
 Kiem ($chH.dem.BC_NHIET -eq 2 -and $chH.dem.SPR_DAU_SIDE -eq 2) "dem chen chung voi dat: BC_NHIET=$($chH.dem.BC_NHIET) SPR_DAU_SIDE=$($chH.dem.SPR_DAU_SIDE)"
 "Anh: $($chH.anh)"
 
+# --- dau phun hai hinh: mat bang block theo ma, so do block <ma>_SD; MA_VT nhu nhau; mui ten chieu nuoc, truc ong dung khong dem ---
+ChGoi 'chsd' @(@{ op = 'dat'; ma = 'SPR_DAU_UP'; p = @(0, 0) }, @{ op = 'dat'; ma = 'NUOC_MUI_TEN'; p = @(0, 2000) }, @{ op = 'dat'; ma = 'NUOC_TRUC_DUNG'; p = @(0, 4000) }, @{ op = 'dat'; ma = 'VAN_DIEN_TU'; p = @(0, 6000) },
+  @{ op = 'so_do'; he = 'bc'; toi_da = 25; p = @(60000, 0); zone = @(@{ dem = @{ SPR_DAU_UP = 5; SPR_DAU_DOWN = 7; SPR_CTDC = 1 } }, @{ dem = @{ BC_KHOI = 3 } }) }, @{ op = 'dem' }, @{ op = 'boc' })
+$chRa = ChayKb 'chsdb' @('PCCC_SPEC', "$T\chsd.json", '(progn (setq ss (ssget "X" (list (cons 0 "INSERT") (cons 2 "SPR_DAU_*"))) i 0) (repeat (sslength ss) (setq e (ssname ss i) i (1+ i)) (princ (strcat "\nCHSD;" (cdr (assoc 2 (entget e))) "=" (cdr (assoc 1 (entget (entnext e)))) ";"))) (princ))')
+$chH = DocKq 'chsd'; $chBa = ChBoc $chH
+$chTen = (@([regex]::Matches($chRa, 'CHSD;(SPR_[^;]*);') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique) -join ',')
+Kiem ($chH.ok -and $chTen -eq 'SPR_DAU_DOWN_SD=SPR_DAU_DOWN,SPR_DAU_UP_SD=SPR_DAU_UP,SPR_DAU_UP=SPR_DAU_UP') "dau phun tren so do lay hinh _SD, mat bang giu hinh nhin tu tren, MA_VT la ma goc ($chTen)"
+Kiem ((ChKhoa $chH.dem) -eq 'SPR_DAU_UP,VAN_DIEN_TU' -and -not ($chBa -match 'MUI_TEN|TRUC_DUNG')) "mui ten chieu nuoc, truc ong dung khong vao khoi luong (dem: $(ChKhoa $chH.dem))"
+
 # --- trung ten: tu chon tep; ban ve da co dinh nghia thi giu ---
 ChGoi 'chtu' @(@{ op = 'chen'; ten = 'BC_KHOI'; tu = 'PCCC_SUU_TAM'; p = @(0, 0) })
 ChGoi 'chmd' @(@{ op = 'chen'; ten = 'BC_KHOI'; p = @(0, 0) })
