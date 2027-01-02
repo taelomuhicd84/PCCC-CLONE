@@ -185,6 +185,12 @@ public class Thu13_Tuyen
         List<double[]> dinh = vong == null ? new List<double[]>() : vong.Ong.SelectMany(o => o).ToList();
         double ganNhat = dinh.SelectMany(p1 => dinh.Select(p2 => Math.Sqrt((p1[0] - p2[0]) * (p1[0] - p2[0]) + (p1[1] - p2[1]) * (p1[1] - p2[1])))).Where(x => x > 1e-3).DefaultIfEmpty(0).Min();
         k.Dung("HK-DX ống 850 trong hành lang vòng: hai chỗ rẽ cách nhau từ 1 m, đủ chỗ cho hai phụ kiện", ganNhat >= 0.99, ganNhat.ToString("0.###"));
+        // Quạt ở tường bên nhánh đứng hành lang chữ L, trục ống chỉ cách quạt 0,9 m: miệng từng nằm ngay dưới hộp quạt
+        VungHk canh = Vung("HÀNH LANG", 4, D(0, 0, 19.2, 0, 19.2, 14, 17.4, 14, 17.4, 1.8, 0, 1.8));
+        ThoHk sat = DeXuatHk.Tao(new List<VungHk> { canh }, new double[] { 17.4, 7.5 }, 1.05, new List<string>(), new List<string>());
+        List<double[]> dinhSat = sat == null ? new List<double[]>() : sat.Ong.SelectMany(o => o).Concat(sat.Mieng.Select(m => new double[] { m.X, m.Y })).ToList();
+        k.Dung("HK-DX miệng cách quạt từ 2,5 m, không nút nào cách nhau dưới 0,75 m", sat != null && sat.Mieng.Count == 4 && sat.Mieng.TrueForAll(m => Math.Sqrt((m.X - 17.4) * (m.X - 17.4) + (m.Y - 7.5) * (m.Y - 7.5)) >= 2.49)
+            && dinhSat.SelectMany(p1 => dinhSat.Select(p2 => Math.Sqrt((p1[0] - p2[0]) * (p1[0] - p2[0]) + (p1[1] - p2[1]) * (p1[1] - p2[1])))).Where(x => x > 1e-3).Min() >= 0.74, string.Join(" ", dinhSat.Select(x => x[0].ToString("0.00") + ";" + x[1].ToString("0.00")).ToArray()));
         NhanhHep(k);
         NgauNhien(k);
 

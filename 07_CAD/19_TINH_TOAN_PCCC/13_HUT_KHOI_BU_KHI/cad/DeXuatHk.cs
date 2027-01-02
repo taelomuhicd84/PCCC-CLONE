@@ -14,6 +14,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         const int GIA_SAT = 3, GIA_NGOAI = 10;                          // giá một ô: sát tường hoặc sát ống khác; ngoài vùng
         const int TI_LE = 8, XA_QUAT = 2;                               // giá tính theo 1/8 ô; điểm rẽ nhánh xa quạt thêm 1 ô ống thì đắt thêm 2/8 ô
         const double RE = 3.0, GAN_MIENG = 1.0, TUONG = 2.0;            // m: một lần rẽ đổi được bấy nhiêu ống; miệng cách co, tê; ống cách tường khi đủ chỗ
+        const double XA_MIENG_QUAT = 2.5;                               // m: miệng cách quạt khi trục còn chỗ, đủ cho côn, nối mềm, thân quạt, thêm 300 mm hở
         const double THANG_HANG = 1.18;                                 // ưu tiên trục thẳng hàng với quạt, trục khác: lệch tâm dải tới 1/10 bề rộng thì đi thẳng, khỏi thêm hai co
         const double DAI_RONG = 40;                                     // m: kho, xưởng (vùng có ô HK_VAM): một hàng miệng lo dải rộng tới đây; mẫu đi một hàng ở dải 36 m
         const double SOT_MIN = 8, SOT_XA = 5;                           // m²; m: phần vùng không trục nào phủ, rộng từng ấy và có chỗ cách mọi trục ống xa hơn thế thì phải báo
@@ -327,11 +328,20 @@ namespace TKPCCC.TinhToan.HutKhoi
                 }
             }
 
-            /// Miệng rơi vào chỗ trục cũ đi qua: dời dọc trục ra cách 1 m. Không còn chỗ ⇒ -1.
+            /// Miệng rơi vào chỗ trục cũ đi qua: dời dọc trục ra cách 1 m; sát quạt thì dời ra cách XA_MIENG_QUAT. Không còn chỗ ⇒ -1.
             int Tranh(Truc t, int p)
             {
                 int xa = (int)Math.Round(GAN_MIENG / o);
+                Func<int, double> toiQuat = q => { int i = O(t.D, t.Hang, q), dx = i % nx - oQuat % nx, dy = i / nx - oQuat / nx; return Math.Sqrt((double)dx * dx + (double)dy * dy) * o; };
                 Func<int, bool> trong = q => q >= t.A && q <= t.B && Enumerable.Range(q - xa + 1, 2 * xa - 1).All(i => i < t.A || i > t.B || manhO[O(t.D, t.Hang, i)] == 0);
+                if (toiQuat(p) < XA_MIENG_QUAT)
+                {
+                    // Về phía phần lớn vùng trước: các miệng còn lại ở phía đó thì ống vào quạt chỉ rẽ một co, không thành chạc ba
+                    int v = vungO[O(t.D, t.Hang, t.A)], dem = 0; double tam = 0;
+                    for (int i = 0; i < n; i++) if (vungO[i] == v) { tam += t.D == 0 ? i % nx : i / nx; dem++; }
+                    int dau1 = tam / dem >= p ? 1 : -1;
+                    for (int k = 0; k <= 4 * xa; k++) foreach (int q in new int[] { p + dau1 * k, p - dau1 * k }) if (trong(q) && toiQuat(q) >= XA_MIENG_QUAT) return q;
+                }
                 for (int k = 0; k <= 4 * xa; k++) { if (trong(p + k)) return p + k; if (trong(p - k)) return p - k; }
                 return -1;
             }
