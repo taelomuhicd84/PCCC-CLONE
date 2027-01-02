@@ -983,6 +983,31 @@ $d41 = Chay 'tak' @('OSMODE', '0', 'THU_TT_DUNG', 'TAK', '_.ZOOM', '_E', 'PCCC_T
 $c = DongThu $d41 'TACUA'; $c = @($c | Where-Object { $_ -match 'BuongThang ' })
 Kiem (@($c | Where-Object { $_ -match ' tang=1 loai=0 rong=1 ' }).Count -eq 1 -and @($c | Where-Object { $_ -match ' tang=2-10 loai=3 rong=1 ' }).Count -eq 1) "TA cua thang tu phong khong ten la cua vao, tu phong ky thuat la cua phong phu" ($c -join ' | ')
 }
+# tamb: thao tac spec tang_ap tren chinh hai mat bang do: tang ap hai tang, hut khoi, roi bu khi; goi lai thay dung cai no ve; cua so mot tang
+if (Can 'ta') {
+'{"ops":[{"op":"tang_ap","cua_so":[-3000,-5000,56000,11000]},{"op":"hut_khoi","cua_so":[-3000,-5000,56000,11000]},{"op":"tang_ap","cua_so":[-3000,-5000,56000,11000]},{"op":"doc","gi":"chu","l":"PCCC_TT_TA*","hop":[-60000,-60000,160000,60000]},{"op":"doc","gi":"chu","hop":[-60000,-60000,160000,60000]},{"op":"tang_ap","cua_so":[-3000,-5000,56000,11000]},{"op":"doc","gi":"chu","hop":[-60000,-60000,160000,60000]}]}' | Set-Content -Encoding ascii "$T\tamb1.json"
+'{"ops":[{"op":"hut_khoi","cua_so":[-3000,-5000,56000,11000]},{"op":"doc","gi":"chu","hop":[-60000,-60000,160000,60000]},{"op":"tang_ap","cua_so":[-3000,-5000,56000,11000]},{"op":"tang_ap","cua_so":[-3000,-5000,20000,11000],"dat":{"TA_TANG":1}},{"op":"doc","gi":"chu","l":"PCCC_TT_TA*","hop":[-3000,-5000,20000,11000]}]}' | Set-Content -Encoding ascii "$T\tamb2.json"
+'{"ops":[{"op":"tang_ap","cua_so":[-3000,-5000,56000,11000],"dat":{"TA_KHONGCO":1}}]}' | Set-Content -Encoding ascii "$T\tamb3.json"
+$d42 = Chay 'tamb' @('OSMODE', '0', 'THU_TT_DUNG', 'TA', '_.ZOOM', '_E', 'PCCC_SPEC', "$T\tamb1.json", 'PCCC_SPEC', "$T\tamb2.json", 'PCCC_SPEC', "$T\tamb3.json")
+if ((Test-Path "$T\tamb1.kq.json") -and (Test-Path "$T\tamb2.kq.json") -and (Test-Path "$T\tamb3.kq.json")) {
+  $m1 = Get-Content -Raw -Encoding UTF8 "$T\tamb1.kq.json" | ConvertFrom-Json; $m2 = Get-Content -Raw -Encoding UTF8 "$T\tamb2.kq.json" | ConvertFrom-Json; $m3 = Get-Content -Raw -Encoding UTF8 "$T\tamb3.kq.json" | ConvertFrom-Json
+  $t1 = @($m1.doc | Where-Object { $_.op -eq 'tang_ap' }); $t2 = @($m2.doc | Where-Object { $_.op -eq 'tang_ap' }); $c1 = @($m1.doc | Where-Object { $_.gi -eq 'chu' }); $c2 = @($m2.doc | Where-Object { $_.gi -eq 'chu' })
+  function Dem($c, $mau) { @($c.ds | Where-Object { $_.t -match $mau }).Count }
+  $mo = { param($x) "ve=$($x.ve) xoa=$($x.xoa) " + ($x.he | ConvertTo-Json -Depth 6 -Compress) + ' ' + ($x.luu_y -join ' / ') }
+  Kiem ($m1.ok -and $m2.ok -and $t1.Count -eq 3 -and $t2.Count -eq 2) "TAMB goi spec chay het" "$($m1.loi | ConvertTo-Json -Compress) $($m2.loi | ConvertTo-Json -Compress)"
+  $dm = @($t1[0].he | Where-Object { $_.loai -eq 'KhoangDem' })
+  Kiem ($dm.Count -eq 1 -and @($dm[0].hinh | Where-Object { $_.tai }).Count -eq 2) "TAMB khoang dem: ve truc, mieng o ca hai mat bang" (& $mo $t1[0])
+  if ($dm.Count -eq 1 -and @($dm[0].hinh).Count -eq 2) { $p0 = $dm[0].hinh[0].tai -split ','; $p1 = $dm[0].hinh[1].tai -split ','
+    Kiem ([math]::Abs([double]$p1[0] - [double]$p0[0] - 40000) -lt 2 -and [math]::Abs([double]$p1[1] - [double]$p0[1] - 3000) -lt 2) "TAMB truc tang tren chong dung truc tang duoi (hai mat bang lech 40000, 3000)" "$p0 / $p1" }
+  Kiem ((Dem $c1[0] '^MFD \d+x\d+ EI\d+$') -ge 2 -and (Dem $c1[0] '^20Pa~50Pa$') -eq 2) "TAMB he nhieu khoang dem: MFD tung tang (D.13 e), chu 20Pa~50Pa trong dem" "$((@($c1[0].ds) | ForEach-Object { $_.t }) -join ' | ')"
+  $bk = @($t1[1].he | Where-Object { $_.loai -eq 'BuKhi' })
+  Kiem ($bk.Count -ge 1 -and $bk[0].q -gt 0 -and @($t1[0].he | Where-Object { $_.loai -eq 'BuKhi' }).Count -eq 0) "TAMB co he hut khoi thi them bu khi" (& $mo $t1[1])
+  Kiem ($t1[2].xoa -eq $t1[1].ve -and $t1[2].ve -eq $t1[1].ve -and $c1[2].n -eq $c1[1].n) "TAMB goi lai: thay dung cai no ve, hut khoi con nguyen" "$($t1[1].ve) / $($t1[2].xoa) $($t1[2].ve), chu $($c1[1].n) $($c1[2].n)"
+  Kiem ($c2[0].n -eq $c1[2].n -and $t2[0].xoa -eq $t1[2].ve) "TAMB goi lai hut_khoi: khong xoa net cua tang_ap" "chu $($c1[2].n) $($c2[0].n), xoa $($t2[0].xoa) / $($t1[2].ve)"
+  Kiem ($t2[1].xoa -gt 0 -and $t2[1].xoa -lt $t2[0].ve -and @($t2[1].he | Where-Object { $_.loai -eq 'KhoangDem' -and @($_.hinh | Where-Object { $_.tai }).Count -eq 1 }).Count -eq 1 -and (Dem $c2[1] '^MFD') -eq @($t2[1].he | Where-Object { $_.loai -eq 'BuKhi' } | ForEach-Object { $_.hinh } | Where-Object { $_.truc }).Count) "TAMB cua so mot tang, he mot khoang dem: khong MFD tang ap, chi thay hinh trong cua so" "$((@($c2[1].ds) | ForEach-Object { $_.t }) -join ' | ') $(& $mo $t2[1])"
+  Kiem (-not $m3.ok -and ($m3.loi | ConvertTo-Json -Compress) -match 'TA_KHONGCO') "TAMB ma o sai trong dat: bao loi" ($m3.loi | ConvertTo-Json -Compress)
+} else { Kiem $false "TAMB" "khong co ket qua spec: $T\tamb.out.txt" }
+}
 # ===== dr: phep tinh 17 (QuetDr.cs, VeDr.cs, LenhDr.cs, BanDoDr.cs): quet, tinh, de xuat den, ve hai lan, quet lai =====
 if (Can 'dr') {
 $env:TKPCCC_CAI_DAT = "$T\cai_dat_dr.json"

@@ -47,6 +47,7 @@ namespace TKPCCC
         static NenKhoi DungNenKhoi(Database db, Transaction tr, bool xem, double[] khung) { return new NenKhoi(); }
         static double[] HopWcs(Extents3d e, Matrix3d m) { return new double[4]; }
         static void KiemEsc() { }
+        const string LAYER_VUNG = "PCCC_VUNG"; static string ToaDoGon(Point2d p) { return p.X + "," + p.Y; }
         static bool TT_HkTrong(double[] h, Point2d p) { return p.X >= h[0] && p.X <= h[2] && p.Y >= h[1] && p.Y <= h[3]; }
 
         static MatBangMp QMb(string ten, string chu, int soTang, double gx) { return new MatBangMp { Ten = ten, Chu = chu, SoTang = soTang, GocX = gx, GocY = 0, M = 1, H = new double[] { gx - 1, -1, gx + 30, 20 } }; }
@@ -113,6 +114,12 @@ namespace TKPCCC
             // nhãn áp dư 20-50PA mới là vùng tăng áp; 400-500PA là cột áp quạt
             QXoa(); MatBangMp q1 = QTang("T1", "MẶT BẰNG TẦNG 1", 1, 0, "SẢNH"); int fan = QPh(q1, "QUẠT HÚT KHÓI 25000M3/H, 400-500PA", 14.2, 0, 17, 3, ""); QCua(q1, fan, 2, 14.1, 4, 0.9, true, fan); he = QChay(q1);
             k.Dung("TA-Q nhãn quạt 400-500PA: thang vẫn thành hệ, phòng quạt thì không", he.Exists(h => h.Loai == LoaiHe.BuongThang) && !he.Exists(h => h.Loai == LoaiHe.KhoangDem), QMoTa(he));
+            // nhãn áp dư trong vùng 100 m²: vùng gộp, không phải khoang đệm
+            foreach (double rong in new double[] { 3, 20 })
+            {
+                QXoa(); MatBangMp q3 = QTang("T1", "MẶT BẰNG TẦNG 1", 1, 0, "SẢNH"); int ap = QPh(q3, "20PA~50PA", 14.2, 0, 14.2 + rong, 5, ""); QCua(q3, ap, 2, 14.1, 4, 0.9, true, ap); he = QChay(q3);
+                k.Dung("TA-Q nhãn 20-50PA trong vùng " + 5 * rong + " m²", he.Exists(h => h.Loai == LoaiHe.KhoangDem) == (rong < 10) && qLuuY.Exists(x => x.Contains("gộp cả khoang đệm")) == (rong > 10), QMoTa(he));
+            }
             // giếng 26 m²
             QXoa(); MatBangMp q2 = QTang("T1", "MẶT BẰNG TẦNG 1", 1, 0, "SẢNH"); int cum = QPh(q2, "THANG MÁY", 14.2, 0, 19.2, 5.2, ""); QCua(q2, cum, 2, 14.1, 4, 1.1, true, -9); QChay(q2);
             k.Dung("TA-Q ô thang máy 26 m²: kể ra, mời bấm", qKe.Exists(s => s.Contains("ô thang máy từ 25 m²") && s.Contains("bấm vào trong buồng")), string.Join(" / ", qKe));

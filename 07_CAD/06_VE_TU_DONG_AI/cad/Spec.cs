@@ -524,6 +524,7 @@ namespace TKPCCC
                 case "kt_chuoi": OpKtChuoi(g, o); break;    // 07_CAD/07_KIEN_TRUC/cad/KienTruc.cs (lõi Dim.cs)
                 case "bang": OpBang(g, o); break;           // 07_CAD/09_PCCC/05_THONG_KE/cad/BangMb.cs (bảng ký hiệu, bảng quy định lắp đặt)
                 case "hut_khoi": OpHutKhoi(g, o); break;    // 07_CAD/19_TINH_TOAN_PCCC/13_HUT_KHOI_BU_KHI/cad/TuDongHk.cs
+                case "tang_ap": OpTangAp(g, o); break;      // 07_CAD/19_TINH_TOAN_PCCC/14_TANG_AP_BU_KHI/cad/MatBangTa.cs
                 case "boc": OpBoc(g, o); break;             // 07_CAD/09_PCCC/07_BOC_KHOI_LUONG/cad/LenhKl.cs (bóc khối lượng đủ hệ)
                 case "chuong_nut_den": OpChuongNutDen(g, o); break; // 07_CAD/09_PCCC/02_BAO_CHAY/cad/ChuongNutDen.cs
                 case "hong_nuoc": OpHongNuoc(g, o); break;  // 07_CAD/09_PCCC/03_CHUA_CHAY/cad/HongNuoc.cs
