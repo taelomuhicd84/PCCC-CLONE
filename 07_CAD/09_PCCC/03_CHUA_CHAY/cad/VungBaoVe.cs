@@ -97,10 +97,10 @@ namespace TKPCCC
             return vong;
         }
 
-        const string VB_DAU = "vong_bv"; // khoá XData của cung, bán kính, chữ R; giá trị là tâm vòng
+        const string VB_DAU = "vong_bv"; // khoá XData của cung, bán kính, chữ R; giá trị là tâm vòng, ghi theo HnNeo
         static bool VbTam(Entity e, Func<Point3d, bool> trong)
         {
-            string v; if (!TT_DocXData(e).TryGetValue(VB_DAU, out v)) return false;
+            string v; if (!TT_DocXData(e).TryGetValue(VB_DAU, out v)) return false; v = HnDoi(v, HnNeo(e), 1, "R");
             string[] p = v.Split(','); double x, y; return p.Length == 2 && double.TryParse(p[0], NumberStyles.Float, CultureInfo.InvariantCulture, out x) && double.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out y) && trong(new Point3d(x, y, 0));
         }
 
@@ -114,20 +114,21 @@ namespace TKPCCC
                 Point3d t = c.Center; double r = c.Radius; int n = (int)Math.Ceiling(2 * Math.PI * rM / 0.1); string tam = t.X.ToString("R", CultureInfo.InvariantCulture) + "," + t.Y.ToString("R", CultureInfo.InvariantCulture);
                 Func<double, Point2d> tai = a => new Point2d(t.X + r * Math.Cos(a), t.Y + r * Math.Sin(a)); Func<int, double> goc = i => 2 * Math.PI * i / n;
                 bool[] giu = Enumerable.Range(0, n).Select(i => vung.Count == 0 || vung.Exists(v => VbTrong(v, tai(goc(i)), 0.6 / m))).ToArray();
-                Action<Entity> them = e => { e.LayerId = c.LayerId; ms.AppendEntity(e); g.Tr.AddNewlyCreatedDBObject(e, true); TT_GhiXData(g.Db, g.Tr, e, new Dictionary<string, string> { { VB_DAU, tam } }); g.Ve++; MoHop(g, e.GeometricExtents); };
+                Action<Entity> them = e => { e.LayerId = c.LayerId; ms.AppendEntity(e); g.Tr.AddNewlyCreatedDBObject(e, true); TT_GhiXData(g.Db, g.Tr, e, new Dictionary<string, string> { { VB_DAU, HnDoi(tam, HnNeo(e), -1, "R") } }); g.Ve++; MoHop(g, e.GeometricExtents); };
                 // Bán kính: đầu ngoài ở trên cung còn giữ, không có thì trong nhà; chữ đè ít nhất; gần 45 độ nhất
-                double rong = 0.75 * cao * chu.Length, da = -1; BtKhoi kc = null; int de = int.MaxValue;
+                double rong = 0.75 * cao * chu.Length, da = -1, dl = r; BtKhoi kc = null; int de = int.MaxValue;
                 foreach (int i in Enumerable.Range(0, 24).Select(x => (x + 3) % 24))
                 {
                     double a = 2 * Math.PI * i / 24, h = a; if (Math.Cos(a) < -0.01 || Math.Abs(Math.Cos(a)) <= 0.01 && Math.Sin(a) < 0) h += Math.PI; Point2d p = tai(a); int ngoai = vung.Count == 0 ? 0 : vung.Exists(v => TrongDaGiac(v, p) && VbTrong(v, new Point2d(t.X, t.Y), 0.6 / m)) ? 0 : vung.Exists(v => TrongDaGiac(v, p)) ? 50 : 1000;
-                    BtKhoi net = new BtKhoi { X = (t.X + p.X) / 2, Y = (t.Y + p.Y) / 2, Ux = Math.Cos(a), Uy = Math.Sin(a), A = r / 2, B = 0 }; int duoi = tranh.Count(x => BtCham(net, x, 0));
+                    double l = r; if (ngoai == 1000) { for (l = 0; l + 0.1 / m < r && vung.Exists(v => VbTrong(v, new Point2d(t.X + (l + 0.1 / m) * Math.Cos(a), t.Y + (l + 0.1 / m) * Math.Sin(a)), 0.6 / m)); ) l += 0.1 / m; ngoai += (int)((r - l) * m * 10); } // cung nằm ngoài nhà: kẻ tới mép nhà thì dừng, lấy hướng dài nhất
+                    BtKhoi net = new BtKhoi { X = t.X + l / 2 * Math.Cos(a), Y = t.Y + l / 2 * Math.Sin(a), Ux = Math.Cos(a), Uy = Math.Sin(a), A = l / 2, B = 0 }; int duoi = tranh.Count(x => BtCham(net, x, 0));
                     foreach (double s in new double[] { 0.5, 0.35, 0.65, 0.8 })
                     {
-                        BtKhoi q = new BtKhoi { X = t.X + r * s * Math.Cos(a) - Math.Sin(h) * cao * 0.9, Y = t.Y + r * s * Math.Sin(a) + Math.Cos(h) * cao * 0.9, Ux = Math.Cos(h), Uy = Math.Sin(h), A = rong / 2, B = cao / 2 };
-                        int d = ngoai + (vung.Count == 0 || vung.Exists(v => TrongDaGiac(v, new Point2d(q.X, q.Y))) ? 0 : 100) + duoi + 5 * tranh.Count(x => BtCham(q, x, 0)); if (d < de) { de = d; da = a; kc = q; }
+                        BtKhoi q = new BtKhoi { X = t.X + l * s * Math.Cos(a) - Math.Sin(h) * cao * 0.9, Y = t.Y + l * s * Math.Sin(a) + Math.Cos(h) * cao * 0.9, Ux = Math.Cos(h), Uy = Math.Sin(h), A = rong / 2, B = cao / 2 };
+                        int d = ngoai + (vung.Count == 0 || vung.Exists(v => TrongDaGiac(v, new Point2d(q.X, q.Y))) ? 0 : 100) + duoi + 5 * tranh.Count(x => BtCham(q, x, 0)); if (d < de) { de = d; da = a; dl = l; kc = q; }
                     }
                 }
-                Point2d cuoi = tai(da); them(new Line(t, new Point3d(cuoi.X, cuoi.Y, 0))); tranh.Add(kc);
+                them(new Line(t, new Point3d(t.X + dl * Math.Cos(da), t.Y + dl * Math.Sin(da), 0))); tranh.Add(kc);
                 them(TaoChu(g, new Point3d(kc.X, kc.Y, 0), chu, cao, Math.Atan2(kc.Uy, kc.Ux) * 180 / Math.PI, true, c.LayerId));
                 if (giu.All(x => x)) { g.Ve++; MoHop(g, c.GeometricExtents); continue; }
                 int dau = Array.IndexOf(giu, false); // đi một vòng từ chỗ đã cắt để cung qua góc 0 không bị chẻ đôi

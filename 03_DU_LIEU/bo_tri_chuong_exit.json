@@ -38,7 +38,7 @@
  "hn_voi_max": { "tri": 40, "can_cu": "QCVN 10:2025/BCA H.2.11 CHÚ THÍCH 3", "tep": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:230", "ghi_chu": "m, tổng chiều dài vòi nối sẵn" },
  "hn_tia_dac": { "tri": 6, "can_cu": "QCVN 10:2025/BCA H.2.7", "tep": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:215", "ghi_chu": "m, chiều cao tia nước đặc nhỏ nhất, nhà đến 50 m" },
  "hn_tia_ngang": { "tri": 0.7, "de_xuat": "phần tia đặc tính theo phương ngang (cos 45 độ, theo một hồ sơ mẫu); muốn chặt thì đặt 0" },
- "hn_nhanh": { "tri": 50, "can_cu": "QCVN 10:2025/BCA H.2.7 CHÚ THÍCH 2", "tep": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:220", "ghi_chu": "DN nhánh vào tủ, tia đến 4 L/s; trên mức đó là 65" },
+ "hn_nhanh": { "tri": 50, "can_cu": "QCVN 10:2025/BCA H.2.7 CHÚ THÍCH 2", "tep": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:220", "ghi_chu": "chỉ cho tia đến 4 L/s, tia lớn hơn phải DN65, trừ khi có luận chứng" },
  "hn_gan_nhat": { "tri": 5, "de_xuat": "m, hai tủ trong cùng một phòng không gần hơn thế, trừ tủ cặp ở hành lang ngắn; mẫu 5 tới 33 m" },
  "hn_cach_cua": { "tri": 0.5, "de_xuat": "m, giữa tủ cách mép ô cửa lối ra, như nút ấn" },
  "cv_bat": { "tri": 1, "de_xuat": "m, điểm nguon cách đầu ống không quá thế thì nhận là đầu ống đó" },
