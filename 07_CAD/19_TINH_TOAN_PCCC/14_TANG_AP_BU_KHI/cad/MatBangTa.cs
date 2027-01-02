@@ -184,7 +184,7 @@ namespace TKPCCC
             v.Can = v.Nk.Khoi.SelectMany(k => k.Vong).Concat(v.Nk.Cau).Concat(v.Ds.Select(d => d.D)).SelectMany(d => d.Select((p, i) => new Point2d[] { p, d[(i + 1) % d.Count] })).Concat(v.Nk.DsCua).ToList(); // như TT_HkVungTang
             v.Hop = v.Nk.Khoi.Where(k => k.Nguon == "hop" && Math.Min(k.X1 - k.X0, k.Y1 - k.Y0) * m >= TT_HK_HOP_MIN).Select(k => cb(k.X0, k.Y0, k.X1, k.Y1)).ToList();
             v.Hop.AddRange(mb.Phong.Where(p => TT_TaLaHop(p)).Select(p => TimChoTa.Hop(p.Bien)));
-            foreach (KhoiRan k in v.Nk.Khoi.Where(k => Math.Min(k.X1 - k.X0, k.Y1 - k.Y0) * m < 0.6)) v.Chan.Add(cb(k.X0, k.Y0, k.X1, k.Y1).Concat(new double[] { 1 }).ToArray());
+            foreach (KhoiRan k in v.Nk.Khoi.Where(k => Math.Min(k.X1 - k.X0, k.Y1 - k.Y0) * m < 0.6)) v.Chan.Add(cb(k.X0, k.Y0, k.X1, k.Y1).Concat(new double[] { 0.3 }).ToArray());
             foreach (KeyValuePair<Point2d, string> c in v.Nk.Chu) { double w = HinhPhang.RongChu(c.Value, v.Cao) / 2, x = c.Key.X * m - mb.GocX, y = c.Key.Y * m - mb.GocY; v.Chan.Add(new double[] { x - w, y - v.Cao, x + w, y + v.Cao, 6 }); }
             foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
             {
@@ -198,7 +198,7 @@ namespace TKPCCC
                 if (hk && br != null) v.Ban.Add(b);
             }
             List<Extents3d> kt = new List<Extents3d>(); TT_TaKichThuoc((BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead), tr, Matrix3d.Identity, 0, kt);
-            foreach (Extents3d k in kt) if (TT_HkTrong(mb.H, new Point2d(k.MinPoint.X, k.MinPoint.Y))) v.Chan.Add(cb(k.MinPoint.X, k.MinPoint.Y, k.MaxPoint.X, k.MaxPoint.Y).Concat(new double[] { 1.5 }).ToArray());
+            foreach (Extents3d k in kt) if (TT_HkTrong(mb.H, new Point2d(k.MinPoint.X, k.MinPoint.Y))) v.Chan.Add(cb(k.MinPoint.X, k.MinPoint.Y, k.MaxPoint.X, k.MaxPoint.Y).Concat(new double[] { 0.6 }).ToArray());
             return v;
         }
         static bool TT_TaLaHop(PhongMp p) { return p.LyDoBo.Contains("hộp") || p.Ten != "" && TT_HK_TRUC.IsMatch(ChuVn.BoDau(p.Ten).ToUpperInvariant()); }
@@ -270,7 +270,7 @@ namespace TKPCCC
             TT_TaThem(v, pl, lop);
         }
 
-        /// Khối chữ quanh hình; dan: nét dẫn tới hình và gạch chân; khung: kẻ ô từng dòng.
+        /// Khối chữ quanh hình; dan: luôn có nét dẫn tới hình và gạch chân; khung: kẻ ô từng dòng.
         static void TT_TaNhan(TT_VeTa v, double[] hinh, List<string> dong, bool dan, bool khung)
         {
             string he = v.He; double[] neo = v.Neo;
@@ -282,7 +282,7 @@ namespace TKPCCC
                 for (int i = 0; i < dong.Count; i++) TT_TaChu(v, p[0], y1 - (i + 0.5) * hang, dong[i], TT_TA_NHAN);
                 v.Chan.Add(new double[] { p[0] - w / 2 - cao / 2, y0 - cao / 2, p[0] + w / 2 + cao / 2, y1 + cao / 2, 10 });
                 if (khung) for (int i = 0; i < dong.Count; i++) TT_TaNet(v, TT_TA_NHAN, true, new double[][] { new double[] { p[0] - w / 2, y1 - i * hang }, new double[] { p[0] + w / 2, y1 - i * hang }, new double[] { p[0] + w / 2, y1 - (i + 1) * hang }, new double[] { p[0] - w / 2, y1 - (i + 1) * hang } });
-                if (!dan) return;
+                if (!dan && TimChoTa.De(hinh, new double[] { p[0] - w / 2, y0, p[0] + w / 2, y1 }, 3 * cao)) return; // nhãn nằm xa hình thì phải có nét dẫn
                 double cx = (hinh[0] + hinh[2]) / 2, cy = (hinh[1] + hinh[3]) / 2, gan = cx > p[0] ? p[0] + w / 2 : p[0] - w / 2, xa = cx > p[0] ? p[0] - w / 2 : p[0] + w / 2;
                 TT_TaNet(v, TT_TA_NHAN, false, new double[][] { new double[] { cx, cy }, new double[] { gan, y0 }, new double[] { xa, y0 } });
             });
