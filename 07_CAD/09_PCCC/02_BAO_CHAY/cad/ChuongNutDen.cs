@@ -58,7 +58,7 @@ namespace TKPCCC
             double cach = BtSo("nut_cach_cua"), gop = BtSo("gop_loi_ra"), trong = BtSo("nut_trong_truoc"), tim = BtSo("tim_cho_trong"), max = BtSo("nut_quang_duong");
             BtCo[] bo = coC == null ? new BtCo[] { coN } : new BtCo[] { coN, coC };
             List<double[]> nut = new List<double[]>(); List<BtLoiRa> da = new List<BtLoiRa>(), hong = new List<BtLoiRa>(); // da: lối ra đã có nút
-            Func<BtLoiRa, bool> chung = r => da.Exists(x => x.Trong == r.Trong && TinhToan.DoRoi.TinhDoRoi.Cach(x.P, r.P) < gop);
+            Func<BtLoiRa, bool> chung = r => da.Exists(x => x.Trong == r.Trong && TinhToan.DoRoi.TinhDoRoi.Cach(x.P, r.P) < gop && n.Duong.Tu(BtDiemTuong(n, r.Trong, x.P[0], x.P[1]))(BtDiemTuong(n, r.Trong, r.P[0], r.P[1])) < 2 * gop); // hai bên một vách thì mỗi lối ra một nút
             foreach (BtLoiRa r in n.Ra)
             {
                 CuaMp c = BtCuaRa(r); string noi = r.Noi + " " + n.O(c.X, c.Y);
@@ -85,7 +85,9 @@ namespace TKPCCC
 
             // Quãng đường tới nút, khoảng cách giữa hai nút
             double lon = BtSo("phong_lon_m2"); Dictionary<BtDo, List<BtDo>> cap = new Dictionary<BtDo, List<BtDo>>();
-            List<double[]> can = Enumerable.Range(0, n.Mb.Phong.Count).Where(i => n.Mb.Phong[i].LyDoBo == "" && BtDiDuoc(n.Mb.Phong[i]) && (BtLoiDi(n.Mb.Phong[i]) || n.Mb.Phong[i].A() >= lon)).SelectMany(i => BtMau(n, i)).ToList();
+            List<double[]> can = Enumerable.Range(0, n.Mb.Phong.Count).Where(i => BtLoiDi(n.Mb.Phong[i]) || n.Mb.Phong[i].LyDoBo == "" && BtDiDuoc(n.Mb.Phong[i]) && n.Mb.Phong[i].A() >= lon).SelectMany(i => BtMau(n, i)).ToList();
+            // Khu trong phòng không có đường ra (phòng kính, ô thông tầng vẽ một nét) trong khi phần còn lại của phòng thì có: không đặt, chỉ báo
+            List<Func<double[], double>> tuRa = n.Ra.Select(r => n.Duong.Tu(r.P)).ToList(); List<double[]> kin = can.Where(p => !BtLoiDi(n.Mb.Phong[(int)p[2]])).GroupBy(p => p[2]).SelectMany(x => { List<double[]> k = x.Where(p => tuRa.All(f => f(p) == double.MaxValue)).ToList(); return k.Count < x.Count() ? k : new List<double[]>(); }).ToList();
             Func<double[], BtDo> dat = p =>
             {
                 double[] q; n.Mb.Phong[(int)p[2]].ToiRanh(p[0], p[1], out q);
@@ -94,7 +96,7 @@ namespace TKPCCC
                 BtGhi(d[0], "để quãng đường tới nút, giữa hai nút không quá " + SoVn.VietGon(max, 1) + " m", BtCanCu("nut_quang_duong"));
                 cap[d[0]] = d; return d[0];
             };
-            List<double[]> con = BtPhu(n, nut, can, max, gop, dat);
+            List<double[]> con = BtPhu(n, nut, can.Except(kin).ToList(), max, gop, dat); con.AddRange(kin.Where(p => nut.All(q => n.Duong.Tu(q)(p) > max + 1e-6)));
             if (con.Count > 0)
             {
                 List<Func<double[], double>> tu = nut.Select(n.Duong.Tu).ToList(); var xa = con.Select(p => new { P = p, D = tu.Select(f => f(p)).DefaultIfEmpty(double.MaxValue).Min() }).OrderByDescending(x => x.D).First();
@@ -191,20 +193,20 @@ namespace TKPCCC
         /// Đèn báo phòng ngoài cửa phòng có đầu báo mà tủ không biết vị trí từng cái: đầu báo thường, kể cả sau module ZM. moi: người gọi đòi đèn cả cho phòng chỉ có đầu báo địa chỉ.
         static void CnDenPhong(BtNen n, BtCo co, List<Point3d[]> tia, bool moi)
         {
-            int mien = 0; List<Tuple<PhongMp, CuaMp, int, List<TbMp>>> can = new List<Tuple<PhongMp, CuaMp, int, List<TbMp>>>(); // phòng, cửa, phía ngoài cửa, đầu báo
+            int mien = 0; List<Tuple<PhongMp, CuaMp, int, List<TbMp>>> can = new List<Tuple<PhongMp, CuaMp, int, List<TbMp>>>(), giu = new List<Tuple<PhongMp, CuaMp, int, List<TbMp>>>(); // phòng, cửa, phía ngoài cửa, đầu báo; giu: phòng được miễn, chỉ để nhận đèn có sẵn ở cửa nó
             for (int i = 0; i < n.Mb.Phong.Count; i++)
             {
                 PhongMp p = n.Mb.Phong[i]; List<TbMp> bao = n.Mb.Tb.FindAll(t => t.Phong == i && BtDauBao(t.Ma));
                 if (bao.Count == 0 || BtLoiDi(p) || BtLaThang(p)) continue;
-                if (!moi) { bao.RemoveAll(t => CnDiaChi(t.Ma)); if (bao.Count == 0) { mien++; continue; } }
                 CuaMp c = CnCuaPhong(n, i); int j = c == null ? -1 : c.A == i ? c.B : c.A;
+                if (!moi) { bao.RemoveAll(t => CnDiaChi(t.Ma)); if (bao.Count == 0) { mien++; if (j >= 0) giu.Add(Tuple.Create(p, c, j, bao)); continue; } }
                 if (!moi && (j < 0 || !BtLoiDi(n.Mb.Phong[j])) && CnGiapLoiDi(n, i, true) >= CN_LOI_DI) { n.Bao.Add(p.Ten + ": không đọc thấy tường, cửa ngăn với lối đi nên không đặt đèn báo phòng; thông thật thì từ lối đi nhìn thấy đèn trên đầu báo (TCVN 7568-14:2025 5.8.2.4.3 a), có vách và cửa thì vẽ thêm cửa rồi gọi lại"); continue; }
                 if (j < 0) { n.Bao.Add(p.Ten + (c == null ? ": có đầu báo mà không đọc được cửa" : ": cửa mở thẳng ra ngoài nhà") + ", không đặt đèn báo phòng"); continue; }
                 if (CnNhacCua(n, i, c)) can.Add(Tuple.Create(p, c, j, bao)); else n.Bao.Add(p.Ten + ": không chắc cửa ra lối đi nên không đặt đèn báo phòng, tự đặt bằng thao tác dat");
             }
             // Đèn có sẵn là của cửa gần nó nhất, mỗi phòng một đèn. Đo từ chân đèn trên ranh như lúc đặt, cộng phần điểm chèn lệch giữa ký hiệu
             double tim = BtSo("tim_cho_trong"); Dictionary<PhongMp, TbMp> san = new Dictionary<PhongMp, TbMp>();
-            foreach (var x in can.SelectMany(r => n.Mb.Tb.Where(t => t.Phong == r.Item3 && t.Ma.StartsWith("BC_CHI_THI", StringComparison.OrdinalIgnoreCase) && !t.Ma.Equals("BC_CHI_THI_NGOAI", StringComparison.OrdinalIgnoreCase)).Select(t => new { P = r.Item1, T = t, D = CnToi(n, r.Item2, t.X, t.Y, t.Phong) })).Where(x => x.D <= tim + CnLech(co)).OrderBy(x => x.D))
+            foreach (var x in can.Concat(giu).SelectMany(r => n.Mb.Tb.Where(t => t.Phong == r.Item3 && t.Ma.StartsWith("BC_CHI_THI", StringComparison.OrdinalIgnoreCase) && !t.Ma.Equals("BC_CHI_THI_NGOAI", StringComparison.OrdinalIgnoreCase)).Select(t => new { P = r.Item1, T = t, D = CnToi(n, r.Item2, t.X, t.Y, t.Phong) })).Where(x => x.D <= tim + CnLech(co)).OrderBy(x => x.D))
                 if (!san.ContainsKey(x.P) && !san.ContainsValue(x.T)) san[x.P] = x.T;
             foreach (Tuple<PhongMp, CuaMp, int, List<TbMp>> r in can)
             {

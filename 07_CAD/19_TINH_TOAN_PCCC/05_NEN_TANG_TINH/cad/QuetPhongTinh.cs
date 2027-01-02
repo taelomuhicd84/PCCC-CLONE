@@ -175,7 +175,7 @@ namespace TKPCCC
             Func<LoaiVach, KhoiRan, Vach> khoiVach = (l, k) => new Vach { Loai = l, Kin = true, To = k.Nguon == "hatch", Vong = k.Vong.ConvertAll(v => TT_HkCucBo(v, g, m)) }; Func<KhoiRan, Vach> vach = k => khoiVach(LoaiVach.Tuong, k);
             // Hình nhỏ không tô (polyline kín cỡ cột, cặp hai nét ngắn), đứng rời giữa phòng: trên bản vẽ thật là bàn ghế. Cột có tô thì khối hatch trùng chỗ vẫn chắn tia
             List<KhoiRan> ngo = new List<KhoiRan>(); HashSet<KhoiRan> bac = TT_MpBac(nk, ngo); bac.RemoveWhere(k => k.Nguon == "hatch" || TT_MpDocVe(nk, k) || TT_MpNganPhong(nk, k, mb, g, ngo.Contains(k))); // bậc thang là sàn; vách giữa hai vế, khối ngăn hai phòng vẫn là tường
-            ngo = ngo.FindAll(bac.Contains);
+            ngo = ngo.FindAll(bac.Contains); mb.Bac = new CoVach(TT_MpNetBac(nk, TT_MpBac(nk)).ConvertAll(s => new Vach(LoaiVach.LoMo, false, TT_HkCucBo(s.ToList(), g, m).ToArray())));
             if (ngo.Count > 0) mb.LuuY.Add(o + ngo.Count + " khối kề bậc thang, dày bằng bậc, máy đang coi là bậc nên ánh sáng và âm đi qua, ở " + string.Join("; ", ngo.Take(6).Select(k => ToaDoGon(new Point2d((k.X0 + k.X1) / 2, (k.Y0 + k.Y1) / 2)))) + (ngo.Count > 6 ? "..." : "") + ". Khối nào là tường thì tô hatch rồi quét lại.");
             mo.AddRange(bac.Select(k => khoiVach(LoaiVach.LoMo, k))); // ranh phòng nằm trên mép bậc: lối đi mở, không phải ranh hở
             List<KhoiRan> khoi = nk.Khoi.FindAll(k => !bac.Contains(k)), roi = khoi.FindAll(k => k.Loai == 2 && k.Nguon == "pl" || k.Nguon == "2net" && Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * m <= KC_COT_MAX_M);
@@ -370,7 +370,9 @@ namespace TKPCCC
                     k.La.Add(s.Select(p => (p - c).DotProduct(u) * m).ToArray());
                 }
                 // Cung cánh vẽ rời: tâm cung là bản lề, đầu cung nằm dọc ô là đầu cánh khi đóng. Chỉ đầu đó có nét cánh thì cánh đang mở áp dọc ô: cửa của tường vuông góc
-                foreach (CungNet q in nk.Cung.Where(q => q.Hop != null && !q.Tuong && Math.Abs((q.C - c).DotProduct(w)) * m <= 0.4))
+                // Ô đã có cánh thì cung không có nét cánh chỉ là bồn cây, quầy bo góc
+                List<CungNet> cung = nk.Cung.FindAll(q => q.Hop != null && !q.Tuong && Math.Abs((q.C - c).DotProduct(w)) * m <= 0.4 && Math.Abs((q.C - c).DotProduct(u)) <= dai / 2 + 0.1 / m), coNet = cung.FindAll(q => TT_MpNetCanh(nk, new Point2d[] { q.C, q.Diem(0) }) || TT_MpNetCanh(nk, new Point2d[] { q.C, q.Diem(q.Quet) }));
+                foreach (CungNet q in coNet.Count > 0 || k.La.Count > 0 ? coNet : cung)
                     foreach (double t in new double[] { 0, q.Quet })
                     {
                         Point2d[] s = { q.C, q.Diem(t) }; Vector2d d = s[1] - s[0];

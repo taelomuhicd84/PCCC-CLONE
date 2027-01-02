@@ -11,10 +11,11 @@ Phần thói quen rút từ hồ sơ mẫu là ĐỀ XUẤT, người dùng chư
 
 ## Cách máy chọn
 - Mọi quãng đường (mũi tên, chỗ cần biển, khoảng cách giữa các biển, các nút) đọc từ một lưới ô chung của cả tầng. Hai vùng hành lang, sảnh giáp nhau không có tường, cửa, kính chắn thì coi là thông nhau. Đi, nhìn biển và chiều mũi tên đều hỏi cùng lưới này.
-- Nét đơn trên layer tường, vách, kính, lan can là vách, không đi qua, không nhìn qua. Nét đơn trên layer khác (kể cả layer 0) chỉ là vách khi chạy dọc giữa hai vùng hành lang, sảnh. Nền, trần, dầm, trục, thang, nội thất, nét đứt thì không. Nét đơn chắn ngang hành lang có cảnh báo kèm toạ độ: thật ra đi qua được thì đổi nét sang layer `NEN`.
+- Nét đơn trên layer tường, vách, kính, lan can là vách, không đi qua, không nhìn qua. Nét đơn trên layer khác (kể cả layer 0) chỉ là vách khi chạy dọc giữa hai vùng hành lang, sảnh. Nền, trần, dầm, trục, thang, nội thất, nét đứt thì không. Nét đơn chắn ngang hành lang có cảnh báo kèm toạ độ: thật ra đi qua được thì đổi nét sang layer `NEN`. Layer của xref (`tệp$0$layer`, `tệp|layer`) chỉ xét phần tên sau tiền tố.
 - Ô giữa hai đầu tường chỉ có vách kính hay một nét chắn suốt, không có ký hiệu cánh cửa: là vách cố định, không phải cửa, có cảnh báo. Là cửa thì vẽ cánh.
 - Hành lang bên (bộ nhận vùng bỏ vì không rải đầu báo) vẫn là đường thoát nạn.
 - Cánh cửa đọc từ cung + nét cánh, cung vẽ bằng nét gãy cũng nhận: khe giữa hai đoạn vách mà có cánh thì là cửa, đi qua được nhưng không nhìn qua. Thiết bị không gắn lên cánh đang mở; cửa sát tường bên mà bộ quét bỏ sót thì lấy theo ký hiệu này.
+- Mép bậc thang không phải mặt tường: trong 0,36 m sau mặt chạm còn nét bậc thì không gắn thiết bị. Tường không tô hatch mà có bậc sát ngay sau lưng cũng bị loại, máy dời sang chỗ khác; tô hatch thì vẫn gắn được.
 - Đường tới lối ra chỉ đi trong hành lang, sảnh. Chỉ khi từ chỗ đó mọi lối ra đều phải xuyên phòng thường thì mới tính xuyên phòng, kèm cảnh báo tên phòng.
 - Mọi chỗ đứng trong hành lang phải thấy một biển chỉ đúng đường: trong cự ly 5.2.6, không nhìn quá xiên (`exit_goc_nhin`), và mũi tên không đưa người đứng đó qua lối ra rồi vào đầu cụt. Máy chọn dần chỗ gắn được nhiều chỗ đứng nhìn thấy nhất, thường là tường đối diện đầu hành lang ở chỗ rẽ; ngã ba có thể cần mỗi nhánh một biển. Xét mỗi 0,5 m một chỗ đứng; cách chỗ nhìn thấy biển 1,25 m trở xuống thì coi như thấy.
 - Mũi tên: từ chân biển đi 1 m, 2 m theo chiều đó đều phải gần lối ra hẳn lên. Chỗ nào không chắc thì không đặt biển; chỗ đứng còn lại không thấy biển thì cảnh báo kèm toạ độ.
