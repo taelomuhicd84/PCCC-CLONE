@@ -107,9 +107,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             C(d, "TL_PP_VONG", ONG, "Cách tính mạng vòng", PP_VONG, PP_VONG[0], NguonSo.MacDinh, T7336 + "B.2.12", "");
             O(d, "TL_P_CB1", ONG, "ΣP_CB1 phụ kiện", "ΣP_CB1", "MPa", "", NguonSo.MacDinh, P_MIN, P_MAX, T7336 + "B.3.12", "B.3.12 tính ra m ⇒ nhập m/100");
             O(d, "TL_P_CB2", ONG, "P_CB2 bộ điều khiển", "P_CB2", "MPa", "", NguonSo.MacDinh, P_MIN, P_MAX, T7336 + "B.3.12", "Hệ số catalogue tự quy đổi");
-            double zSan = 0; bool coTang = false;
-            if (dq != null) foreach (TangQuet t in dq.Tang) if (!coTang || t.CaoSan < zSan) { zSan = t.CaoSan; coTang = true; }
-            O(d, "TL_Z_BOM", BOM, "Cao độ trục bơm", "z_B", "m", V(zSan), NguonSo.MacDinh, CAO_MIN, CAO_MAX, T7336 + "B.3.9", "Mặc định = cao độ sàn thấp nhất đã quét");
+            double zSan = 0; // trạm bơm ở mặt đất hoặc ngầm: chỉ quét tầng trên thì không lấy cốt tầng đó
+            if (dq != null) foreach (TangQuet t in dq.Tang) zSan = Math.Min(zSan, t.CaoSan);
+            O(d, "TL_Z_BOM", BOM, "Cao độ trục bơm", "z_B", "m", V(zSan), NguonSo.MacDinh, CAO_MIN, CAO_MAX, T7336 + "B.3.9", "Mặc định = ±0.000; đã quét tầng thấp hơn thì lấy sàn thấp nhất");
             O(d, "TL_Z_NUOC", BOM, "Mực nước thấp nhất", "z_n", "m", "", NguonSo.MacDinh, CAO_MIN, CAO_MAX, T7336 + "B.3.9", "Trống = z_B (P_H = 0)");
             C(d, "TL_NGOAI_DIEN", BOM, "Thuộc diện cấp nước chữa cháy ngoài nhà", CO_KHONG, "Không", NguonSo.MacDinh, "QCVN 10:2025/BCA 2.3.1, 2.3.2, Bảng C.1",
                 "Có = loại nhà, quy mô có trong Bảng C.1 và không được miễn theo 2.3.2 (trụ / bến lấy nước trong 400 m đủ lưu lượng) ⇒ cộng Q ngoài vào Q bơm");

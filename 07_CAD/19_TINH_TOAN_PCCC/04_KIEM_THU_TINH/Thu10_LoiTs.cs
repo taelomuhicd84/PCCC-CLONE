@@ -560,6 +560,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static string Noi(List<string> ds) { return string.Join(" | ", ds.ToArray()); }
         static void ThamSoTlThu(ThuKiem k)
         {
+            DuLieuQuet dz = new DuLieuQuet(); TangQuet tz = new TangQuet(); tz.CaoSan = 5; dz.Tang.Add(tz); string zb = ThamSoTl.Tim(ThamSoTl.TaoMacDinh(dz), "TL_Z_BOM").GiaTri; tz = new TangQuet(); tz.Chi = 1; tz.CaoSan = -3.3; dz.Tang.Add(tz);
+            k.Chu("P-TL trục bơm mặc định: chỉ quét tầng +5,0 thì ±0.000, có hầm thì sàn hầm", zb + " " + ThamSoTl.Tim(ThamSoTl.TaoMacDinh(dz), "TL_Z_BOM").GiaTri, "0 -3,3");
             DuLieuQuet dq = new DuLieuQuet();
             List<ThamSo> ds = ThamSoTl.TaoMacDinh(dq);
             HashSet<string> ma = new HashSet<string>();
