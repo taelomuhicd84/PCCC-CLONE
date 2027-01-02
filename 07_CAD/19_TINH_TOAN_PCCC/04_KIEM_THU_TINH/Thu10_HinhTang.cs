@@ -11,13 +11,14 @@ public class Thu10_HinhTang
     public static void Chay(ThuKiem k)
     {
         int so = 0; SortedDictionary<string, int> sai = new SortedDictionary<string, int>();
-        foreach (int n in new int[] { 1, 2 }) foreach (int bd in new int[] { 0, 1, 2 }) foreach (int dn in new int[] { 0, 50, 100 }) foreach (int tu in new int[] { 0, 1, 9 })
+        foreach (int n in new int[] { 1, 2 }) foreach (int bd in new int[] { 0, 1, 2 }) foreach (int dn in new int[] { 0, 50, 100 }) foreach (int tu in new int[] { 0, 1, 2, 9 }) foreach (int fs in new int[] { 0, 1 })
             foreach (bool ga in new bool[] { false, true }) foreach (int them in new int[] { -1, 0, 2 }) foreach (int kieu in new int[] { 0, 1, 2, 3, 4, 7 }) for (int mot = 0; mot < (n == 2 && bd == 0 ? 2 : 1); mot++)
             {
-                if (bd > n || kieu + tu == 0) continue;
+                if (bd > n || kieu + tu == 0 || fs > 0 && bd == 0) continue;
                 SoDoCc s = new SoDoCc(); s.BdTram = mot; s.Truc = n == 1 ? new int[] { 150 } : new int[] { 150, 125 }; s.GiamAp = ga; if (them >= 0) s.Bom = Bom(n, bd == 0 && kieu > 0, them);
                 if (mot == 1 && them >= 0) { s.Bom.Ra[1].BaoDong = false; s.Bom.Ra[1].MotChieu = true; }
                 for (int i = 0; i < 2; i++) s.Tang.Add(Tang("TẦNG " + (i + 1), i * 4200, (kieu & 1) > 0 ? 1200 : 0, (kieu & 2) > 0 ? 300 : 0, (kieu & 4) > 0 ? 7 : 0, tu, dn, bd));
+                foreach (TangCc q in s.Tang) q.Fs = fs;
                 s.Tang.Add(Tang("TẦNG KỸ THUẬT MÁI", 8400, 0, 0, 0, 0, 0, 0)); so++;
                 Kiem(HinhBom.Phang(s), sai);
             }
@@ -32,12 +33,22 @@ public class Thu10_HinhTang
         k.Dung("HT cao độ, số lượng, họng tiếp nước", Co(h, "±0.000") && Co(h, "+4.200") && Co(h, "ĐẦU PHUN HƯỚNG LÊN: 12") && Co(h, "TỦ CHỮA CHÁY: 5") && Co(h, "HỌNG TIẾP NƯỚC CHO XE CHỮA CHÁY"));
         a.Tang[0].Bd = 2; a.Bom = Bom(2, false, 0); h = Anh("van_bao_dong_tang", a);
         k.Chu("HT mọi tầng có đầu phun có van báo động: vẽ ở tầng, không công tắc dòng chảy", Dem(h, "CONG_TAC_DONG", "VAN_BAO_DONG"), "0 3");
+        a.Tang[0].Fs = 1; h = Anh("van_bao_dong_cong_tac", a);
+        k.Chu("HT tầng có cả van báo động và công tắc dòng chảy: vẽ cả hai", Dem(h, "CONG_TAC_DONG", "VAN_BAO_DONG"), "3 3"); a.Tang[0].Fs = 0;
         a.Tang[0].DnVong = 50; h = HinhBom.Phang(a); int treo50 = TuTreo(h); a.Tang[0].DnVong = 65; h = HinhBom.Phang(a);
         k.Dung("HT tủ treo dưới vòng từ DN65, vòng nhỏ hơn thì lấy nước từ trục (H.2.15)", treo50 == 0 && TuTreo(h) == 3, treo50 + " " + TuTreo(h));
         a.Bom = null; a.Tang[0].Bd = 0; a.BdTram = 1; h = Anh("khong_bom", a);
         k.Dung("HT không có trạm bơm: chân trục ghi TỪ TRẠM BƠM, trục hai van một chiều", Co(h, "TỪ TRẠM BƠM") && !Co(h, "BỂ NƯỚC NGẦM PCCC") && Dem(h, "VAN_BAO_DONG") == "2", Dem(h, "VAN_BAO_DONG"));
         a.Tang.RemoveAt(0); a.Truc = new int[] { 65 }; h = Anh("chi_tu", a);
         k.Chu("HT chỉ có tủ: không vòng, không xả, không van báo động", Dem(h, "VAN_BAO_DONG", "CONG_TAC_DONG", "TU_1") + (Co(h, "XẢ VỀ HỐ GA GẦN NHẤT") ? " xả" : ""), "0 0 2");
+
+        // H.2.11: nhà chỉ có tủ, hai trục: tủ chia cho cả hai, hai trục lên cùng tầng cao nhất; H.2.17: số tủ một nhánh cụt
+        SoDoCc c = new SoDoCc(); c.Truc = new int[] { 80, 80 }; c.Bom = Bom(2, false, 0);
+        c.Tang.Add(Tang("TẦNG 1", 0, 0, 0, 0, 3, 0, 0)); c.Tang.Add(Tang("TẦNG 2", 4200, 0, 0, 0, 2, 0, 0)); h = Anh("chi_tu_hai_truc", c);
+        List<KhoiPhang> xk = h.Khoi.FindAll(q => q.Ten == "VAN_XA_KHI"); int vanTang = h.Khoi.FindAll(q => q.Ten == "VAN_KHOA" && q.V > HinhBom.GocY).Count;
+        k.Dung("HT chỉ có tủ, hai trục: mỗi tầng hai nhánh có van khoá, hai trục cùng lên tầng trên", vanTang == 4 && xk.Count == 3 && xk[0].V == xk[1].V && xk[0].V > HinhBom.GocY + c.Buoc, vanTang + " " + xk.Count + " " + xk[0].V + " " + xk[1].V);
+        TangCc nhieu = Tang("T", 0, 0, 0, 0, 12, 0, 0), treo = Tang("T", 0, 9, 0, 0, 12, 65, 0);
+        k.Chu("HT số tủ trên một nhánh cụt: hai trục chia đôi, treo dưới vòng thì không có nhánh cụt", c.TuMotNhanh(nhieu) + " " + c.TuMotNhanh(treo), "6 0");
     }
 
     static HinhPhang Anh(string ten, SoDoCc s)

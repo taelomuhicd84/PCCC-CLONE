@@ -4,12 +4,12 @@ using System.Globalization;
 
 namespace TKPCCC.TinhToan.ThuyLuc
 {
-    /// Một tầng của sơ đồ nguyên lý: số đầu phun theo hướng, tủ, van báo động đếm trên mặt bằng; DnVong = cỡ mạch vòng (0 = chưa biết, ghi "DN?").
+    /// Một tầng của sơ đồ nguyên lý: số đầu phun theo hướng, tủ, van báo động, công tắc dòng chảy đếm trên mặt bằng; DnVong = cỡ mạch vòng (0 = chưa biết, ghi "DN?").
     public class TangCc
     {
         public string Ten = "";
         public double Cot; // cao độ sàn, mm
-        public int Len, Xuong, Ngang, Tu, Bd, DnVong;
+        public int Len, Xuong, Ngang, Tu, Bd, Fs, DnVong;
         public int Dau { get { return Len + Xuong + Ngang; } }
     }
 
@@ -26,6 +26,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         /// Mọi tầng có đầu phun đều có van báo động riêng: van báo động vẽ ở nhánh tầng, không vẽ ở trạm.
         public bool BdTang { get { return Tang.Exists(t => t.Dau > 0) && !Tang.Exists(t => t.Dau > 0 && t.Bd == 0); } }
+
+        /// Tủ treo dưới mạch vòng; số tủ nhiều nhất trên một nhánh cụt (0 = không có nhánh cụt). Hai trục, tầng chỉ có tủ: chia cho cả hai trục, QCVN 10:2025/BCA H.2.11.
+        public bool Treo(TangCc t) { return t.Dau > 0 && t.DnVong >= DnTreo; }
+        public bool HaiNhanh(TangCc t) { return Truc.Length == 2 && t.Dau == 0 && t.Tu > 1; }
+        public int TuMotNhanh(TangCc t) { return Treo(t) ? 0 : HaiNhanh(t) ? (t.Tu + 1) / 2 : t.Tu; }
 
         /// Thay các tuyến lên trục của trạm bơm bằng Truc (van báo động ở trạm theo BdTang, BdTram); tuyến khác giữ nguyên. DN đẩy, góp máy tự chọn không nhỏ hơn trục.
         public void DatTruc(SoLieuBom s)
@@ -45,7 +50,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
     {
         public const double GocX = 300, GocY = 50;
         const double X_XA = 292, BUOC_TRUC = 6, X_VAN = 316, X_CONG = 323, X1 = 332, X2 = 396, X_CHU = 401; // trục xả; khoảng hai trục; van, công tắc dòng chảy của nhánh; hai mép mạch vòng; cột số lượng
-        const double Y_TREN = 20.5, Y_DUOI = 14.5, Y_XA = 10.5, Y_TU = 8.5, Y_TU_TRUC = 5.6, Y_TU_VONG = 9; // trên vạch sàn: cạnh trên, cạnh dưới mạch vòng, nhánh xả, nhánh tủ từ trục, đầu tủ lấy nước từ trục, từ vòng
+        const double Y_TREN = 20.5, Y_DUOI = 14.5, Y_XA = 10.5, Y_TU = 8.5, Y_TU_1 = 11.7, Y_TU_TRUC = 5.6, Y_TU_VONG = 9; // trên vạch sàn: cạnh trên, cạnh dưới mạch vòng, nhánh xả, nhánh tủ từ trục cuối, từ trục 1, đầu tủ lấy nước từ trục, từ vòng
         const string SD = "PCCC_TT_SD_";
 
         // tỉ lệ ký hiệu ở phần phân tầng (trạm bơm dùng TI_LE)
@@ -74,7 +79,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 b.Chu("NHAN", xl + 5.5, y + 2.2, (t.Cot == 0 ? "±" : t.Cot > 0 ? "+" : "-") + Math.Abs(t.Cot / 1000).ToString("0.000", CultureInfo.InvariantCulture), -1);
                 b.Chu("NHAN", xl, y - 2.4, t.Ten, -1);
                 if (t.Dau > 0) { b.VongTang(s, t, y); for (int j = 0; j < n; j++) dinh[j] = i; if (s.DnXa > 0) xaO = i; }
-                if (t.Tu > 0 && !b.TuTang(s, t, y)) dinh[n - 1] = i;
+                if (t.Tu > 0 && !b.TuTang(s, t, y)) for (int j = s.HaiNhanh(t) ? 0 : n - 1; j < n; j++) dinh[j] = i;
                 List<string> dem = DongDem(t);
                 for (int q = 0; q < dem.Count; q++) b.Chu("GHI_CHU", X_CHU, y + Y_TREN - 4.2 * q, dem[q], -1);
             }
@@ -113,8 +118,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             for (int j = 0; j < n; j++)
             {
                 List<double> qua = new List<double>(); for (int q = j + 1; q < n; q++) qua.Add(XTruc(q));
-                string cong = !s.BdTang ? "CONG_TAC_DONG" : j < t.Bd ? "VAN_BAO_DONG" : "VAN_1_CHIEU";
-                Ngang(s.Truc[j], XTruc(j), X1, y + (j == 0 ? Y_TREN : Y_DUOI), qua.ToArray(), "VAN_GIAM_SAT", X_VAN, cong, cong == "VAN_BAO_DONG" ? X_CONG - 2.5 : X_CONG);
+                string cong = !s.BdTang ? "CONG_TAC_DONG" : j < t.Bd ? "VAN_BAO_DONG" : "VAN_1_CHIEU"; double yn = y + (j == 0 ? Y_TREN : Y_DUOI);
+                if (s.BdTang && t.Fs > 0) Ngang(s.Truc[j], XTruc(j), X1, yn, qua.ToArray(), "VAN_GIAM_SAT", X_VAN - 3.5, cong, cong == "VAN_BAO_DONG" ? X_CONG - 7.1 : X_CONG - 4.6, "CONG_TAC_DONG", X_CONG); // tầng có cả hai: công tắc sau van
+                else Ngang(s.Truc[j], XTruc(j), X1, yn, qua.ToArray(), "VAN_GIAM_SAT", X_VAN, cong, cong == "VAN_BAO_DONG" ? X_CONG - 2.5 : X_CONG);
             }
             Ong(t.DnVong, X1, y + Y_TREN, X2, y + Y_TREN);
             if (kin) { Ong(t.DnVong, X2, y + Y_TREN, X2, y + Y_DUOI, X1, y + Y_DUOI); if (n == 1) Ong(t.DnVong, X1, y + Y_DUOI, X1, y + Y_TREN); }
@@ -136,20 +142,22 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Ong(s.DnXa, 328.5, y + (n == 2 ? Y_DUOI : Y_TREN), 328.5, y + Y_XA); Ngang(s.DnXa, 328.5, X_XA, y + Y_XA, truc.ToArray(), "VAN_KHOA", 314.0);
         }
 
-        /// Tủ chữa cháy (vẽ tối đa ba). Trả true khi tủ lấy nước từ mạch vòng của tầng, không thì từ trục cuối.
+        /// Tủ chữa cháy (vẽ tối đa ba). Trả true khi tủ lấy nước từ mạch vòng của tầng, không thì từ trục cuối, hai trục mà tầng chỉ có tủ thì mỗi trục một nhánh.
         bool TuTang(SoDoCc s, TangCc t, double y)
         {
-            bool treo = t.Dau > 0 && t.DnVong >= s.DnTreo; int so = Math.Min(t.Tu, 3); double[] xs = { 378, 384, 390 };
+            bool treo = s.Treo(t); int so = Math.Min(t.Tu, 3), cuoi = s.HaiNhanh(t) ? (so + 1) / 2 : so; double[] xs = { 378, 384, 390 };
             double yo = y + (treo ? Y_DUOI : Y_TU), yt = y + (treo ? Y_TU_VONG : Y_TU_TRUC);
-            if (!treo) Ngang(50, XTruc(s.Truc.Length - 1), xs[so - 1], yo, new double[0], "VAN_KHOA", 322.0);
+            if (!treo) Ngang(50, XTruc(s.Truc.Length - 1), xs[cuoi - 1], yo, new double[0], "VAN_KHOA", 322.0);
+            if (cuoi < so) Ngang(50, XTruc(0), xs[so - 1], y + Y_TU_1, new double[] { XTruc(1) }, "VAN_KHOA", 322.0);
             for (int q = 0; q < so; q++)
             {
+                double yn = q < cuoi ? yo : y + Y_TU_1;
                 if (s.GiamAp)
                 {
                     double yg = (yo + yt) / 2, nua = 2.475 * TI_LE_TANG["VAN_GIAM_AP"];
-                    Ky("VAN_GIAM_AP", xs[q], yg, 0); Ong(50, xs[q], yo, xs[q], yg + nua); Ong(50, xs[q], yg - nua, xs[q], yt);
+                    Ky("VAN_GIAM_AP", xs[q], yg, 0); Ong(50, xs[q], yn, xs[q], yg + nua); Ong(50, xs[q], yg - nua, xs[q], yt);
                 }
-                else Ong(50, xs[q], yo, xs[q], yt);
+                else Ong(50, xs[q], yn, xs[q], yt);
                 Ky("TU_1", xs[q], yt, 0);
             }
             return treo;

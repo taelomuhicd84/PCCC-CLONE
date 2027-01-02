@@ -33,6 +33,7 @@ namespace TKPCCC
                 List<Khu> khu = new List<Khu>();
                 if (hop != null) khu.Add(new Khu { Ten = "0", Dinh = new List<Point2d> { new Point2d(hop[0], hop[1]), new Point2d(hop[2], hop[1]), new Point2d(hop[2], hop[3]), new Point2d(hop[0], hop[3]) } });
                 KetQua kq = DemTrongVung(g.Db, g.Tr, g.Ms.Cast<ObjectId>(), g.Dm, khu);
+                if (hop == null) bao.Add("Đếm cả bản vẽ, mỗi mặt bằng một lần: có tầng điển hình thì ghi bang cùng gói, sau so_do.");
                 dem = hop == null ? kq.Tong : kq.TheoKhu.ContainsKey("0") ? kq.TheoKhu["0"] : new Dictionary<string, double>();
             }
             List<string> ma = CC_DAU.Concat(new string[] { CC_DRENCHER }).Where(m => dem.ContainsKey(m)).ToList();
@@ -43,7 +44,10 @@ namespace TKPCCC
             {
                 double nTinh = LaySo(o, "n_tinh", 0);
                 if (nTinh < 0) throw new System.Exception("\"n_tinh\" là số đầu phun trên diện tích tính toán, phải > 0");
-                if (nTinh == 0 && TT_CungBanVe(g.Doc) && PhienThuyLuc.KetQua != null && PhienThuyLuc.KetQua.Loi.Count == 0 && !PhienThuyLuc.KetQua.ChiHong) nTinh = PhienThuyLuc.KetQua.N;
+                if (nTinh == 0 && TT_CungBanVe(g.Doc) && PhienThuyLuc.KetQua != null && PhienThuyLuc.KetQua.Loi.Count == 0 && !PhienThuyLuc.KetQua.ChiHong) {
+                    nTinh = PhienThuyLuc.KetQua.N;
+                    if (hop != null && !CcTrongPhien(new double[][] { hop })) bao.Add("Số đầu phun tính toán " + So(nTinh) + " lấy của so_do_chua_chay tính ở khung khác: không phải của mặt bằng này thì ghi \"n_tinh\".");
+                }
                 if (nTinh == 0) bao.Add("Chưa biết số đầu phun trên diện tích tính toán: dự phòng mới theo bậc số lượng, chưa xét vế không ít hơn " + BtSo("cc_dp_lan") + " lần (" + BtCanCu("cc_dp_lan") + "). Ghi \"n_tinh\".");
                 canSpr = Math.Max(DuPhongTheoBac("cc_dp_spr", tongSpr), BtSo("cc_dp_lan") * nTinh);
                 if (tongSpr > BtSo("cc_cum")) bao.Add(So(tongSpr) + " đầu phun sprinkler: nếu chung một cụm van báo động thì quá " + BtSo("cc_cum") + " (" + BtSo("cc_cum_ctdc") + " khi có công tắc dòng chảy từng vùng), " + BtCanCu("cc_cum") + ".");
@@ -54,7 +58,10 @@ namespace TKPCCC
                 tk[m] = (int)Math.Round(dem[m]);
                 dp[m] = m == CC_DRENCHER ? (int)DuPhongTheoBac("cc_dp_drencher", dem[m]) : (int)Math.Ceiling(dem[m] * canSpr / tongSpr - 1e-9);
             }
-            Table bang = CcDungBang(g, ma, tk, dp, p, h); Them(g, bang); BangTranh(g, bang, h, "BẢNG THỐNG KÊ ĐẦU PHUN");
+            double mm = HeSoMet(g.Db) * 1000; string khoa = Math.Round(p.X * mm).ToString("0", CultureInfo.InvariantCulture) + ";" + Math.Round(p.Y * mm).ToString("0", CultureInfo.InvariantCulture);
+            g.Xoa += TT_XoaTheoDau(g.Db, g.Tr, "bang_dp", khoa); // gọi lại cùng p thì thay, như so_do
+            Table bang = CcDungBang(g, ma, tk, dp, p, h); Them(g, bang);
+            foreach (Entity e in new Entity[] { bang, BangTranh(g, bang, h, "BẢNG THỐNG KÊ ĐẦU PHUN") }) TT_GhiXData(g.Db, g.Tr, e, TT_KemHandle(e, new Dictionary<string, string> { { "bang_dp", khoa } }));
             Dictionary<string, object> ra = new Dictionary<string, object> { { "op", "bang" }, { "loai", "dau_phun" }, { "thiet_ke", tk }, { "du_phong", dp } };
             if (bao.Count > 0) ra["canh_bao"] = bao;
             g.KqDoc.Add(ra);

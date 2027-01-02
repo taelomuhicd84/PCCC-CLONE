@@ -39,7 +39,7 @@ namespace TKPCCC
                 Dictionary<string, double> sl = tuHop ? CcGop(khuTang[i].Select(x => dem.TheoKhu.ContainsKey(x) ? dem.TheoKhu[x] : new Dictionary<string, double>())) : CcDem(g, t);
                 Func<string, double> n = ma => sl.ContainsKey(ma) ? sl[ma] : 0;
                 TangCc c = new TangCc(); c.Ten = t.Ten; c.Cot = t.Cot; s.Tang.Add(c);
-                c.Len = CcSo(n("SPR_DAU_UP")); c.Xuong = CcSo(n("SPR_DAU_DOWN")); c.Ngang = CcSo(n("SPR_DAU_SIDE")); c.Tu = CcSo(n(CC_TU)); c.Bd = CcSo(n("SPR_VAN_BD"));
+                c.Len = CcSo(n("SPR_DAU_UP")); c.Xuong = CcSo(n("SPR_DAU_DOWN")); c.Ngang = CcSo(n("SPR_DAU_SIDE")); c.Tu = CcSo(n(CC_TU)); c.Bd = CcSo(n("SPR_VAN_BD")); c.Fs = CcSo(n("SPR_CTDC"));
                 foreach (string ma in CC_DAU.Concat(new string[] { CC_DRENCHER })) if (n(ma) > 0) Cong(tong, ma, n(ma));
                 foreach (string ma in CC_CHUA_VE) if (n(ma) > 0) Cong(chuaVe, ma, n(ma));
                 giamAp |= n("HVT_GIAM_AP") > 0;
@@ -58,7 +58,7 @@ namespace TKPCCC
                 if (th.Count > 0) thieu.Add(t.Ten + ": " + string.Join(", ", th));
             }
             Dictionary<string, double> ngoai; string chuNgoai = "";
-            if (dem != null && dem.TheoKhu.TryGetValue(KHU_NGOAI, out ngoai)) chuNgoai = string.Join(",", CC_DAU.Concat(new string[] { CC_TU }).Where(m => ngoai.ContainsKey(m)).Select(m => " " + So(ngoai[m]) + " " + m));
+            if (dem != null && dem.TheoKhu.TryGetValue(KHU_NGOAI, out ngoai)) chuNgoai = string.Join(",", CC_DAU.Concat(new string[] { CC_TU, "SPR_VAN_BD" }).Where(m => ngoai.ContainsKey(m)).Select(m => " " + So(ngoai[m]) + " " + m));
             int dau = s.Tang.Sum(t => t.Dau), tu = s.Tang.Sum(t => t.Tu);
             if (dau + tu == 0) throw new System.Exception("không tầng nào có đầu phun (SPR_DAU_*) hay tủ (HVT_TU): kiểm \"hop\", \"dem\"" + (chuNgoai != "" ? "; ngoài mọi khung tầng có" + chuNgoai : "") + CcChuaVe(g, chuaVe));
             if (trong.Count > 0) bao.Add("Khung không có đầu phun, tủ nào: " + string.Join(", ", trong) + " (chỉ vẽ vạch tầng).");
@@ -70,6 +70,7 @@ namespace TKPCCC
             // --- trạm bơm, trục ---
             string nguon; SoLieuBom bom = CcBom(g, o, out nguon);
             s.Truc = CcTruc(g, o, bom, bao);
+            if (nguon == "phien" && !CcTrongPhien(khu.Select(CcHopKhu))) bao.Add("Số liệu bơm" + (Lay(o, "truc") == null ? ", trục cấp" : "") + " lấy của so_do_chua_chay tính ở khung khác (Q " + So(bom.Bom.Q) + " l/s, H " + So(bom.Bom.H) + " m, bể " + So(bom.Bom.VBe) + " m³): không chung trạm bơm thì ghi \"bom\", \"truc\".");
             string xa = LayChu(o, "xa", "ONG_DN50").ToUpperInvariant();
             if (xa != "" && (TimMa(g.Dm, xa) == null || !xa.StartsWith(CC_ONG))) throw new System.Exception("\"xa\": " + xa + " không phải mã ống ONG_DN...");
             s.DnXa = xa == "" ? 0 : CcDn(xa);
@@ -81,9 +82,18 @@ namespace TKPCCC
 
             // --- cảnh báo theo tiêu chuẩn ---
             int cum = s.BdTang ? s.Tang.Max(t => t.Dau) : dau; double gioiHan = BtSo(ctdc ? "cc_cum_ctdc" : "cc_cum");
-            if (cum > gioiHan) bao.Add("Một cụm van báo động đang cấp " + cum + " đầu phun, quá " + gioiHan + " (" + BtCanCu("cc_cum") + (ctdc ? ", đã có công tắc dòng chảy" : ", chưa đủ công tắc dòng chảy") + "): chia thêm cụm, mỗi cụm một so_do.");
+            int vanMb = s.Tang.Sum(t => t.Dau > 0 ? t.Bd : 0); List<string> lech = new List<string>();
+            foreach (TangCc t in s.Tang) if (t.Dau > 0 && (s.BdTang ? t.Bd > s.Truc.Length : vanMb > 0 && vanMb != s.BdTram)) lech.Add(t.Ten + ": " + t.Bd);
+            if (lech.Count > 0) bao.Add("Số van báo động trên mặt bằng (" + string.Join(", ", lech) + ") khác sơ đồ: " + (s.BdTang ? "mỗi tầng vẽ tối đa một van một trục" : "chưa đủ van ở mọi tầng có đầu phun nên vẽ " + s.BdTram + " van ở trạm bơm") + ". Kiểm lại mặt bằng hoặc sửa tay.");
+            int vanCum = s.BdTang ? s.Tang.Where(t => t.Dau == cum).Min(t => t.Bd) : vanMb;
+            if (cum > gioiHan && vanCum > 1) bao.Add(cum + " đầu phun, " + vanCum + " van báo động: kiểm từng cụm không quá " + gioiHan + " (" + BtCanCu("cc_cum") + ").");
+            else if (cum > gioiHan) bao.Add("Một cụm van báo động đang cấp " + cum + " đầu phun, quá " + gioiHan + " (" + BtCanCu("cc_cum") + (ctdc ? ", đã có công tắc dòng chảy" : ", chưa đủ công tắc dòng chảy") + "): chia thêm cụm, mỗi cụm một so_do.");
             if (dau > 0 && s.Truc.Length == 1) bao.Add("Hệ đầu phun vẽ một trục cấp: TCVN 7336:2021 5.2.24 yêu cầu hai đường cấp, ghi \"truc\" hai mã ống.");
             if (s.Tang.Count(t => t.Tu > 0) >= BtSo("cc_tang_vung")) bao.Add("Nhà từ " + BtSo("cc_tang_vung") + " tầng: họng chờ tiếp nước chia vùng theo chiều cao, mỗi vùng không quá 50 m (" + BtCanCu("cc_tang_vung") + "), sơ đồ vẽ một vùng.");
+
+            List<string> cut = s.Tang.Where(t => s.TuMotNhanh(t) > BtSo("cc_tu_nhanh")).Select(t => t.Ten + ": " + s.TuMotNhanh(t)).ToList();
+            if (cut.Count > 0) bao.Add("Số tủ trên một nhánh cụt quá " + BtSo("cc_tu_nhanh") + " (" + BtCanCu("cc_tu_nhanh") + "): " + string.Join(", ", cut) + ". Chia nhánh hoặc nối vòng có van khoá phân đoạn, sơ đồ chỉ vẽ một van.");
+            if (dau == 0 && s.Truc.Length == 2 && !s.Tang.Exists(s.HaiNhanh)) bao.Add("Hai trục mà mỗi tầng chỉ một tủ: trục 1 không cấp tủ nào, ghi \"truc\" một mã ống hoặc kiểm số tủ.");
 
             // --- vẽ ---
             TT_NapMau();
@@ -100,6 +110,7 @@ namespace TKPCCC
             }
             double[] dm = CcDeSoDo(g, hv, khoa);
             if (dm != null) throw new System.Exception("sơ đồ (" + CcChuHop(g, hv) + ") đè sơ đồ, bảng tính đã vẽ (" + CcChuHop(g, dm) + "): đặt \"p\" ở [" + CcTron(dm[2] + p0.X - hv[0] + 20 * cao - g.Gx) + "," + CcTron(p0.Y - g.Gy) + "]");
+            int de = CcDemDe(g, hv, khoa); if (de > 0) bao.Add("Sơ đồ (" + CcChuHop(g, hv) + ") đè lên " + de + " đối tượng có sẵn: đổi \"p\".");
             TT_ChepMau(g.Db, hinh);
             hinh.PhongTo(tl * HeSoMet(g.Db));
             Dictionary<string, string> dauX = new Dictionary<string, string> { { "sodo", "phang" }, { "phang", khoa } };
@@ -115,6 +126,7 @@ namespace TKPCCC
             if (g.DauSpr == null) g.DauSpr = new Dictionary<string, double>();
             foreach (KeyValuePair<string, double> x in tong) Cong(g.DauSpr, x.Key, x.Value);
             Dictionary<string, object> kq = new Dictionary<string, object> { { "op", "so_do" }, { "he", "spr" }, { "dau", dau }, { "tu", tu }, { "cum", cum }, { "bom", nguon } };
+            if (nguon == "phien") { kq["q_ls"] = Math.Round(bom.Bom.Q, 2); kq["h_m"] = Math.Round(bom.Bom.H, 2); kq["be_m3"] = Math.Round(bom.Bom.VBe, 1); }
             if (bao.Count > 0) kq["canh_bao"] = bao;
             g.KqDoc.Add(kq);
         }
@@ -156,12 +168,25 @@ namespace TKPCCC
             foreach (ObjectId id in g.Ms)
             {
                 Entity e = g.Tr.GetObject(id, OpenMode.ForRead) as Entity; if (e == null) continue;
-                Dictionary<string, string> xd = TT_DocXData(e); string s, k; if (!xd.TryGetValue("sodo", out s) || s == TT_DAU_MB || xd.TryGetValue("phang", out k) && k == khoa) continue;
+                Dictionary<string, string> xd = TT_DocXData(e); string s, k; if (!xd.TryGetValue("sodo", out s) || s == TT_DAU_MB || xd.TryGetValue("phang", out k) && k == khoa && !TT_LaBanChep(e, xd)) continue;
                 Extents3d? x = HopBao(e); if (!x.HasValue) continue;
                 double[] h = { x.Value.MinPoint.X, x.Value.MinPoint.Y, x.Value.MaxPoint.X, x.Value.MaxPoint.Y }; cham |= CcCat(hv, h);
                 ra = ra == null ? h : new double[] { Math.Min(ra[0], h[0]), Math.Min(ra[1], h[1]), Math.Max(ra[2], h[2]), Math.Max(ra[3], h[3]) };
             }
             return cham ? ra : null;
+        }
+
+        /// Số đối tượng có sẵn chạm hộp h, trừ hình cũ cùng khoá (sắp thay) và khung bao trọn hộp (khung tên).
+        static int CcDemDe(GoiSpec g, double[] h, string khoa)
+        {
+            int n = 0;
+            foreach (ObjectId id in g.Ms)
+            {
+                Entity e = g.Tr.GetObject(id, OpenMode.ForRead) as Entity; string v; double[] x; if (e == null) continue; Dictionary<string, string> xd = TT_DocXData(e);
+                try { Extents3d b = e.GeometricExtents; x = new double[] { b.MinPoint.X, b.MinPoint.Y, b.MaxPoint.X, b.MaxPoint.Y }; } catch (System.Exception) { continue; } // đường vô hạn, chữ trống
+                if (CcCat(h, x) && !(x[0] <= h[0] && x[1] <= h[1] && x[2] >= h[2] && x[3] >= h[3]) && !(xd.TryGetValue("phang", out v) && v == khoa && !TT_LaBanChep(e, xd))) n++;
+            }
+            return n;
         }
 
         /// Khung khác nhau mà đè nhau: đầu phun ở phần chung không biết của tầng nào.
@@ -218,6 +243,9 @@ namespace TKPCCC
             if (!TT_CungBanVe(g.Doc) || PhienThuyLuc.Mang == null || PhienThuyLuc.DauVao == null || PhienThuyLuc.KetQua == null || PhienThuyLuc.KetQua.Loi.Count > 0) return null;
             nguon = "phien"; return SoLieuBom.Tu(PhienThuyLuc.Mang, PhienThuyLuc.KetQua, PhienThuyLuc.DauVao);
         }
+
+        /// Khung đã tính của phiên thủy lực chạm ít nhất một khung trong hop; phiên tính cả bản vẽ hoặc không có khung để so thì coi là có.
+        static bool CcTrongPhien(IEnumerable<double[]> hop) { List<double[]> h = hop.ToList(); return h.Count == 0 || PhienThuyLuc.DuLieu.Tang.Exists(t => t.Khung == null || h.Exists(x => CcCat(x, t.Khung))); }
 
         /// DN từng trục cấp: "truc", không có thì các tuyến ra trục của phiên, không nữa thì một trục DN100 kèm cảnh báo.
         static int[] CcTruc(GoiSpec g, Dictionary<string, object> o, SoLieuBom bom, List<string> bao)
