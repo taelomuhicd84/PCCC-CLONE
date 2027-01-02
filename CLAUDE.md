@@ -2,6 +2,7 @@
 
 Bộ công cụ thiết kế PCCC: plugin AutoCAD 2021 + runner Node + web nội bộ + skill Claude. Người dùng là kỹ sư PCCC, giao tiếp **tiếng Việt**.
 **Phiên mới: đọc `00_QUAN_LY_DU_AN/TIEN_DO.md` trước** (việc đang làm, việc tiếp theo). Cấu trúc thư mục: `00_QUAN_LY_DU_AN/STRUCTURE.md`. Các pha: `00_QUAN_LY_DU_AN/ROADMAP.md`. Nhật ký: `00_QUAN_LY_DU_AN/LICH_SU.md`.
+Người dùng nói "chạy tiếp cad PCCC" (dặn 02/01/2027): làm ngay mục "CHẠY TIẾP: học bản vẽ mẫu" ở đầu `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`, không hỏi lại.
 **Cây gốc đánh số** (người dùng giao 2026-11-25, theo mẫu danh mục công việc DA-GT-2026-01), xem `00_QUAN_LY_DU_AN/STRUCTURE.md`: mảng mới lấy số kế tiếp, không chèn giữa.
 Gốc chỉ giữ file công cụ bắt buộc (`CLAUDE.md`, `README.md`, `.claude/`, `.mcp.json`, `package.json`, `vitest.config.ts`, `chay.bat`).
 Trong `.claude/skills/<skill>/` vẫn là `scripts/`, `data/`, `test/` riêng của skill.

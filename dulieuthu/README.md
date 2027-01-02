@@ -37,6 +37,7 @@ Lệnh không xoá gì, nên thư mục đã xong việc (`tkpccc_*`, bản ché
 | `canh/` | chương trình canh máy, xếp hàng việc nặng (có mã nguồn `.cs`) |
 | `DANH_SACH.tsv` | mã băm, dung lượng các tệp của `canh/`, `moc_T3/` |
 | `hocmau/` | học bản vẽ mẫu (skill `tkpccc-hoc-ban-ve`): `boc/` kết quả bóc từng bản vẽ, `anh/` hình block, `to/` bảng hình, `ds.txt`, `hong.txt` |
+| `goi_0201/` | 6 gói nén đồ đang thử của việc học bản vẽ mẫu, dừng 02/01/2027. Mở ra máy khác: `python dulieuthu/goi_0201/goi.py mo`; lưu lại trước khi rời máy: `goi.py dong` |
 | `hk2/bd/` | nơi làm việc của block động (skill `tkpccc-block-dong`) |
 | `pd/`, `fitting/`, `mau/` | dựng thử `PCCC_DONG.dwg`; bảng tra phụ kiện ống gió ASHRAE; bản vẽ mẫu lấy màu, kiểu nét |
 | `Temp/` | bản chép mã đang sửa dở của các phiên |

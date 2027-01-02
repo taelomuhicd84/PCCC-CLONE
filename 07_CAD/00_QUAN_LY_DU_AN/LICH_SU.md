@@ -2018,3 +2018,10 @@ Người dùng giao một thư mục OneDrive hồ sơ thẩm duyệt: học cá
 - Đổi cách bóc so với kế hoạch: đọc DWG bằng `Database.ReadDwgFile` trong một accoreconsole rồi vẽ ảnh block bằng GDI+, không xuất DXF cho Python. Thử 8 bản (0,1 tới 82 MB): 0 hỏng, 2.483 ảnh block, 68 giây. Nhanh hơn ước lượng cũ 2–3 giờ cho trọn bộ.
 - Ghép ký hiệu với dòng chữ cùng hàng bên phải: 8 bản ra 175 hình có chú thích; đã nhìn bảng hình hệ báo cháy, chú thích khớp hình.
 - Sau đó người dùng cho xoá 596 tệp ngoài 5 nhóm (3,22 GB, đã xoá, mục lục còn đủ 1.126 tệp) và dặn mọi dữ liệu thử phải lưu trong dự án: `hocmau` nay lưu ở `dulieuthu/hocmau`. `BocMau.cs` tự chép từng bản vẽ một ra chỗ tạm rồi xoá, không còn thư mục `dwg` 3,2 GB chép sẵn; `gom.py chep` đổi thành `gom.py ds`.
+
+## 2027-01-02 — Học bản vẽ mẫu, Bước 2 tới 5; tạm dừng để sang máy công ty (máy ADMIN)
+- Bóc 1.052/1.060 bản vẽ của 64 công trình; thư viện thêm 39 hình chốt, 10 mã mới, kho sưu tầm 94 hình; hai bài học đủ 64 công trình; đọc trước 46 tờ chữa cháy nước của 25 công trình.
+- Viết 9 thao tác spec và lệnh `PCCC_NAPBLOCK`, mỗi phần một nhánh, gộp ở `hoc-ban-ve-b5`. Soát chéo hai vòng cho `chuong_nut_den`, `den_exit`: vòng 1 sửa 13 điểm, vòng 2 ra 29 điểm (17 chặn).
+- Thử trọn một tầng văn phòng thật: lần đầu lộ dây nối xiên khi thiết bị lệch hàng dưới 0,3 m và bảng ký hiệu vẽ mọi dây cùng màu; lần cuối lộ `day_bc` coi đèn báo phòng `BC_CHI_THI` là đầu báo vì tên vật tư có chữ "đầu báo" (ca cũ không thấy vì vùng chọn né cái đèn). Đã sửa, ca mới đỏ với mã cũ.
+- 07:22 người dùng bảo dừng, lưu hết vào dự án để sang máy công ty. Workflow sửa vòng 2 dừng khi cả hai agent đã viết xong mã và ca thử đạt, commit dở ở `hoc-ban-ve-b5-nut`, `hoc-ban-ve-b5-exit`.
+- Lưu dữ liệu thử: chép nguyên bằng `chep.py vao` là 60 nghìn tệp, 6,7 GB, Google Drive tải hàng giờ; thay bằng `dulieuthu/goi_0201/goi.py` nén phần cần làm tiếp thành 6 gói, 0,76 GB, và mở lại bằng một lệnh. Đã mở thử sang thư mục khác: trùng từng byte, ba cây mã dựng lại từ GitHub, plugin dựng được.

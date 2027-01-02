@@ -1,6 +1,7 @@
 # Tiến độ TKPCCC
 
 File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phiên mới đọc mục "ĐANG LÀM / VIỆC TIẾP THEO" trước.
+**Người dùng nói "chạy tiếp cad PCCC" (dặn 02/01/2027) ⇒ việc học bản vẽ mẫu: mục "CHẠY TIẾP: học bản vẽ mẫu" ở đầu `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`, chi tiết `12_KET_QUA/HOC_BAN_VE_MAU/BAN_GIAO_0201.md`. Máy chưa có dữ liệu thử: `python dulieuthu/goi_0201/goi.py mo`.**
 **Người dùng nói "chạy tiếp" (không kèm tên việc) hoặc "chạy tiếp báo cháy" ⇒ việc báo cháy: đọc skill `07_CAD/.claude/skills/tkpccc-bao-chay/SKILL.md`, rồi làm theo mục "CHẠY TIẾP" ở đầu `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md` (31/12/2026 tối: đang dở việc chặn lăn chuột, có VIỆC KẾ).** Nói kèm tên việc thì theo việc đó, vd "chạy tiếp tính toán" ⇒ skill `tkpccc-tinh-toan-pccc`. Các mục ĐANG LÀM dưới đây là của việc khác.
 
 ## VIỆC MỘT LẦN Ở MÁY HQP-MRTIEN (người dùng dặn 01/01/2027: mọi dữ liệu lưu trong thư mục dự án)
