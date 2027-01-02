@@ -119,7 +119,7 @@ namespace TKPCCC
                 double rong = 0.75 * cao * chu.Length, da = -1; BtKhoi kc = null; int de = int.MaxValue;
                 foreach (int i in Enumerable.Range(0, 24).Select(x => (x + 3) % 24))
                 {
-                    double a = 2 * Math.PI * i / 24, h = GocDoc(a); Point2d p = tai(a); int ngoai = vung.Count == 0 ? 0 : vung.Exists(v => TrongDaGiac(v, p) && VbTrong(v, new Point2d(t.X, t.Y), 0.6 / m)) ? 0 : vung.Exists(v => TrongDaGiac(v, p)) ? 50 : 1000;
+                    double a = 2 * Math.PI * i / 24, h = GocDoc(a); Point2d p = tai(a); int ngoai = vung.Count == 0 ? 0 : vung.Exists(v => TrongDaGiac(v, p) && VbTrong(v, new Point2d(t.X, t.Y), 0.6 / m)) ? 0 : vung.Exists(v => TrongDaGiac(v, p)) ? 50 : 1000; if (i % 6 == 0) ngoai += 20; // phương ngang, đứng trùng nhánh ống vào tủ: bán kính xám che mất ống
                     BtKhoi net = new BtKhoi { X = (t.X + p.X) / 2, Y = (t.Y + p.Y) / 2, Ux = Math.Cos(a), Uy = Math.Sin(a), A = r / 2, B = 0 }; int duoi = tranh.Count(x => BtCham(net, x, 0));
                     foreach (double s in new double[] { 0.5, 0.35, 0.65, 0.8 })
                     {
