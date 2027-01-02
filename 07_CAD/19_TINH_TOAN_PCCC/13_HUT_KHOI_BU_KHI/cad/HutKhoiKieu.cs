@@ -33,6 +33,14 @@ namespace TKPCCC.TinhToan.HutKhoi
         public LoiHk(double x, double y, string chu) { X = x; Y = y; Chu = chu; }
     }
 
+    /// Chỗ quạt, van đã vẽ trên mặt bằng, để đặt nhãn. Dài theo m cục bộ.
+    public class HinhHk
+    {
+        public bool Truc;                                               // ống vào trục đứng; quạt không ở mặt bằng này
+        public double[] Quat;                                           // {x, y, góc, nửa dài, nửa rộng} khung bao quạt nằm dọc ống; null = không vẽ
+        public double[] Van;                                            // {x, y, góc, nửa dài, nửa rộng, rộng mm, cao mm}; null = không vẽ
+    }
+
     /// Hình thô: đọc từ bản vẽ, hoặc máy đề xuất. Cung đã thay bằng hai tiếp tuyến.
     public class ThoHk
     {
@@ -42,6 +50,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         public double[] Quat;                                           // null = chưa có
         public string He = "";                                          // tên hệ lúc đọc bản vẽ; "" = tuyến máy đang thử, chưa vẽ
         public bool OngDung;                                            // lần vẽ gần nhất ống ở quạt phải quay đứng; VeKhoiHk ghi
+        public HinhHk Ve;                                               // chỗ quạt, van ở lần vẽ gần nhất; VeKhoiHk ghi
         public string CoVe = "";                                        // cỡ ống ở quạt lần vẽ đó; "" = phiên này chưa vẽ
     }
 
@@ -116,6 +125,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         public List<string> Loi = new List<string>();                   // khác rỗng ⇒ số phía sau chưa có
         public List<string> LuuY = new List<string>();                  // lưu ý của máy lúc đi ống, vẽ; PhienHutKhoi điền khi ghi file
         public bool OngDung;                                            // như ThoHk.OngDung
+        public HinhHk Ve;                                               // như ThoHk.Ve; null = chưa vẽ
         public SoTinh So = new SoTinh();
         public double QTinh = double.NaN, QQuat = double.NaN;           // Q tính, đã gồm QRo; Q đang dùng (gõ đè hoặc bằng QTinh)
         public double QRo;                                              // khí rò qua van khói đóng, người dùng nhập
@@ -138,6 +148,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         public double Giua;                                             // HK_ONG: từ gốc block tới giữa ĐOẠN tim, dọc +X, m; ống lùi quá miệng nên giữa block có thể nằm ở đoạn kề
         public Dictionary<string, double> So = new Dictionary<string, double>();        // tham số của block, mm
         public Dictionary<string, string> Chon = new Dictionary<string, string>();      // trạng thái nhìn thấy
+        public string Lop = Hk.LOP_ONG;                                 // layer của Net
         public List<List<double[]>> Net = new List<List<double[]>>();   // {x, y, bulge}, m cục bộ
     }
 
@@ -151,6 +162,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         public double Dai, Rong, Cua = double.NaN;                      // m; Cua: cánh lớn của cửa ra thang hoặc ra ngoài (H.1), NaN = không đọc được
         public bool GiapNgoai, Bat;                                     // Bat: có đưa vào tính (người dùng bật tắt được)
         public int Tang, Loai, Hut = KHONG;                             // Loai: chỉ số trong Hk.LOAI_VUNG; Hut: máy đề xuất
+        public string Ngan = "";                                        // lý do không phải hút, gọn để ghi trong phòng
         public string LyDo = "", Dieu = "", XemLai = "";                // XemLai: số liệu còn thiếu, rỗng = chắc
         public List<double[]> ChoNgoai = new List<double[]>();          // {x, y, dài}: giữa từng khúc ranh giáp mặt ngoài, m cục bộ; GiapNgoai mà rỗng thì lấy giữa mọi cạnh
         public List<double[]> TuongNgoai = new List<double[]>();        // {x, y, khoảng dời được, âm là mảng hẹp hơn 1 m, xa, ya, xb, yb}: giữa và hai đầu từng mảng tường đặc trong các khúc đó, không có ô cửa, cửa sổ, cột, thang áp ngoài
@@ -186,7 +198,8 @@ namespace TKPCCC.TinhToan.HutKhoi
         public static readonly string[] LOAI_VUNG = { "Phòng, vật cháy rắn (γ = 5)", "Phòng, vật cháy dạng sợi (γ = 6)", "Phòng, chất lỏng hoặc khí (γ = 4)", "Hành lang, sảnh nhà ở (γ = 6)", "Hành lang, sảnh nhà công cộng (γ = 6)" };
         public const int LOAI_HANH_LANG = 3, LOAI_CONG_CONG = 4;
         public const double AN_TOAN = 0.10, RO_KHI = 1.204;
-        public const string LOP_TUYEN = "PCCC_TT_HK_TUYEN", LOP_MIENG = "PCCC_TT_HK_MIENG", LOP_NHAN = "PCCC_TT_HK_NHAN", LOP_VUNG = "PCCC_TT_HK_VUNG", LOP_ONG = "PCCC_TT_HK_ONG", LOP_VAN = "PCCC_TT_HK_VAN";
+        public const string LOP_TUYEN = "PCCC_TT_HK_TUYEN", LOP_MIENG = "PCCC_TT_HK_MIENG", LOP_NHAN = "PCCC_TT_HK_NHAN", LOP_VUNG = "PCCC_TT_HK_VUNG", LOP_ONG = "PCCC_TT_HK_ONG", LOP_VAN = "PCCC_TT_HK_VAN",
+            LOP_SOAT = "PCCC_TT_HK_SOAT"; // không in, như LOP_TUYEN, LOP_VUNG: số nút, m³/h, tên vùng chỉ để soát
         public const string THAM_KHAO = "Tuyến máy đề xuất chỉ để tham khảo: kỹ sư kéo sửa trên bản vẽ rồi bấm Quét lại tuyến.";
 
         public static ThamSo Tim(List<ThamSo> ds, string ma) { return ds.Find(delegate(ThamSo t) { return t.Ma == ma; }); }

@@ -432,7 +432,7 @@ namespace TKPCCC
             int rM, cM; Hk.DocCo(Hk.Chu(PhienHutKhoi.DamBaoThamSo(), "HK_MIENG"), out rM, out cM);
             ThoHk tho = new ThoHk { He = ten };
             int dem = 0, soQuat = 0, khac = 0;
-            Dictionary<string, NhanHk> nhanGiu = new Dictionary<string, NhanHk>(), ongTay = new Dictionary<string, NhanHk>(); // theo đoạn: nhãn tay=1 chữ không đổi; HK_ONG vừa kéo
+            Dictionary<string, List<NhanHk>> nhanGiu = new Dictionary<string, List<NhanHk>>(); HashSet<string> nhanMoi = new HashSet<string>(); Dictionary<string, NhanHk> ongTay = new Dictionary<string, NhanHk>(); // theo đoạn: các nhãn tay=1 chữ không đổi; đoạn có nhãn vừa sửa; HK_ONG vừa kéo
             foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
             {
                 if (++dem % 500 == 0) KiemEsc();
@@ -455,7 +455,9 @@ namespace TKPCCC
                             n.Y += doc * Math.Sin(n.Goc) + ngang * Math.Cos(n.Goc);
                         }
                         tho.Nhan.Add(n);
-                        if (Hk.VietCo(r, c) == TT_HkXd(xd, "co")) nhanGiu[TT_HkXd(xd, "nut")] = n;
+                        string doan = TT_HkXd(xd, "nut");
+                        if (Hk.VietCo(r, c) != TT_HkXd(xd, "co")) nhanMoi.Add(doan);
+                        else if (nhanGiu.ContainsKey(doan)) nhanGiu[doan].Add(n); else nhanGiu[doan] = new List<NhanHk> { n };
                     }
                     else if (!docDuoc) PhienHutKhoi.LuuY.Add("Nhãn \"" + (e is DBText ? ((DBText)e).TextString : ((MText)e).Text) + "\" không đọc được cỡ ống (gõ dạng 400x200): máy chọn lại cỡ đoạn đó.");
                     NhanHk o = TT_HkOngTay(e, xd, m);
@@ -492,12 +494,9 @@ namespace TKPCCC
                     tho.Mieng.Add(g);
                 }
             }
-            foreach (KeyValuePair<string, NhanHk> o in ongTay)
-            {
-                NhanHk cu;
-                if (nhanGiu.TryGetValue(o.Key, out cu)) tho.Nhan.Remove(cu); // lần sửa sau thắng cỡ sửa tay lần trước
-                tho.Nhan.Add(o.Value);
-            }
+            foreach (KeyValuePair<string, List<NhanHk>> o in nhanGiu)
+                if (ongTay.ContainsKey(o.Key) || nhanMoi.Contains(o.Key)) tho.Nhan.RemoveAll(o.Value.Contains); // lần sửa sau thắng cỡ sửa tay lần trước; đoạn dài có nhiều nhãn, sửa một là đủ
+            tho.Nhan.AddRange(ongTay.Values);
             if (soQuat > 1) PhienHutKhoi.LuuY.Add("Bản vẽ có " + soQuat + " quạt của " + ten + ": đang dùng một, xoá bớt cái thừa rồi quét lại.");
             if (khac > 0) PhienHutKhoi.LuuY.Add(khac + " đối tượng của tuyến không đọc được hình: vẽ lại bằng Line hoặc Polyline.");
             if (PhienHutKhoi.Goc == null)

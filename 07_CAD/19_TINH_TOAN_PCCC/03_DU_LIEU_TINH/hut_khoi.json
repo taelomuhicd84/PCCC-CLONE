@@ -1,6 +1,12 @@
 {
  "_mo_ta": "Trị số của phép tính 13 (hút khói). Mỗi khoá: gia_tri, don_vi, nguon = <đường dẫn từ gốc repo>:<dòng>, nguyen_van = đúng từng ký tự dòng đó. Vận tốc ống, vận tốc miệng, hiệu suất quạt, tổn thất miệng và van KHÔNG có ở đây: chưa có nguyên văn, là ô người dùng sửa.",
  "hang_so": {
+  "ong_rong_them_phun": {
+   "gia_tri": 0.75,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:316",
+   "nguyen_van": "**5.2.15** Khi lắp đặt hệ thống chữa cháy trong các gian phòng có các thiết bị công nghệ và sàn thao tác, các đường ống lắp đặt theo phương ngang hoặc xiên có chiều rộng hoặc đường kính lớn hơn 0,75 m, nằm ở độ cao không nhỏ hơn 0,7 m so với mặt sàn, nếu chúng cản trở khả năng phun của đầu phun đến bề mặt được bảo vệ thì phải lắp đặt đầu phun bổ sung cho các thiết bị, sàn và đường ống này."
+  },
   "phong_he_so": {
    "gia_tri": 678.8,
    "don_vi": "",

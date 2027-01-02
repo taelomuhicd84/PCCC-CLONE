@@ -121,7 +121,7 @@ namespace TKPCCC.TinhToan.HutKhoi
 
         static void Ghi(VungTd v, bool hut, string dieu, string lyDo, string xemLai)
         {
-            v.Hut = hut ? VungTd.CO : VungTd.KHONG; v.Bat = hut;
+            v.Hut = hut ? VungTd.CO : VungTd.KHONG; v.Bat = hut; v.Ngan = "";
             v.Dieu = "QCVN 06 " + dieu; v.LyDo = PhienHutKhoi.Cau(lyDo); v.XemLai = PhienHutKhoi.Cau(xemLai);
         }
 
@@ -269,6 +269,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 return;
             }
             Ghi(v, false, dieu, vi, n.GoTang || n.GoCao ? "" : "số tầng, chiều cao PCCC của nhà (máy đang lấy " + n.Tang + " tầng)");
+            if (!sanh && dai <= So("d2_hl_dai") + 1e-6) v.Ngan = "DÀI " + V(dai) + " m ≤ " + V(So("d2_hl_dai")) + " m";
         }
 
         /// nuoc: vùng này có chữa cháy tự động.
@@ -312,6 +313,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (!hut && n.ThangN > 0) vi += ". Phòng mở thẳng vào buồng thang không nhiễm khói thì vẫn phải hút (D.2 g)";
             if (hut && n.Loai == NHA_O && v.Tang == 1) vi += ". Phòng công cộng tầng 1 có lối ra thẳng bên ngoài: xem miễn theo D.3 f";
             Ghi(v, hut, dieu, vi, xem);
+            if (!hut) v.Ngan = dieu == "D.3 a" ? s + " ≤ " + V(So("d3_phong_max")) + " m², CÓ SPRINKLER" : dieu == "D.2 g" && a < tu ? s + " < " + V(tu) + " m²" : s;
         }
     }
 }

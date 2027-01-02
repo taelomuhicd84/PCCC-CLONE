@@ -179,7 +179,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (t == null) return null;
             return new ThoHk
             {
-                Quat = t.Quat == null ? null : (double[])t.Quat.Clone(), He = t.He, OngDung = t.OngDung, CoVe = t.CoVe,
+                Quat = t.Quat == null ? null : (double[])t.Quat.Clone(), He = t.He, OngDung = t.OngDung, Ve = t.Ve, CoVe = t.CoVe,
                 Ong = t.Ong.ConvertAll(delegate(List<double[]> o) { return o.ConvertAll(delegate(double[] p) { return (double[])p.Clone(); }); }),
                 Mieng = t.Mieng.ConvertAll(delegate(MiengHk m) { return new MiengHk { X = m.X, Y = m.Y, Rong = m.Rong, Cao = m.Cao, Vung = m.Vung }; }),
                 Nhan = t.Nhan.ConvertAll(delegate(NhanHk m) { return new NhanHk { X = m.X, Y = m.Y, Goc = m.Goc, Rong = m.Rong, Cao = m.Cao }; })
@@ -255,7 +255,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             int rong, cao;
             if (l.Count == 0)
             {
-                CotApHk.ChonCo(kq.QQuat, Hk.So(Ts, "HK_V"), (int)Hk.So(Ts, "HK_CAO"), 0, 0, out rong, out cao);
+                CotApHk.ChonDet(kq.QQuat, Hk.So(Ts, "HK_V"), CotApHk.CaoDet(kq.QQuat, Hk.So(Ts, "HK_V"), (int)Hk.So(Ts, "HK_CAO")), 0, 0, out rong, out cao);
                 t = DeXuatHk.Tao(Vung, Tho.Quat, rong / 1000.0, l, y);
             }
             LuuY.Clear();
@@ -311,6 +311,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 if (kq.Tuyen.Loi.Count == 0) CotApHk.Tinh(kq);
                 string co = kq.Dong == null || Tho.CoVe == "" ? Tho.CoVe : Hk.VietCo(kq.Tuyen.Nut[0].Rong, kq.Tuyen.Nut[0].Cao);
                 kq.OngDung = Tho.OngDung && co == Tho.CoVe;             // cỡ khác lần vẽ thì ống lọt mảng tường hay phải quay đứng: chưa biết
+                if (co == Tho.CoVe) kq.Ve = Tho.Ve;
                 if (co != Tho.CoVe) kq.Tuyen.LuuY.Add("cỡ ống ở quạt đã đổi từ " + Tho.CoVe + " thành " + co + ", hình và câu về chỗ ống xuyên tường còn theo cỡ cũ: bấm Vẽ kết quả rồi mới ghi Thuyết minh, Excel");
             }
             if (!double.IsNaN(kq.QQuat)) TrinhBayHk.Dien(kq);

@@ -57,6 +57,19 @@ public class Thu13_PhuKien
         k.Dung("HK-PK không có gì phải lưu ý", y.Count == 0, string.Join("; ", y.ToArray()));
         BatBien(k, "đi thẳng", thang, 6000);
 
+        // quạt ở tường ngoài: nằm dọc ống giữa hai côn, trong khung bao; không qua giếng thu khói thì không vẽ van
+        KqHk kt = Tinh(Tho(q20, new double[] { 0, 0, 10, 0 }, chinh), 6000, "HK_CO", "600x300");
+        d = PhuKienHk.Dung(kt.Tuyen, kt.Ts, null, y, 0, true);
+        List<KhoiHk> cq = Vai(d, "HK_CON"); KhoiHk khung = d.Find(x => x.So.ContainsKey("DaiKhung"));
+        k.Dung("HK-QUATDOC côn trước, côn sau, khung bao trùm cả hai", cq.Count == 2 && khung != null && khung.Lop == Hk.LOP_NHAN && Bang(cq[0].So["Rong1"], 600) && Bang(cq[1].So["Rong2"], 600) && Bang(cq[0].So["Rong2"], cq[1].So["Rong1"])
+            && cq[0].X > khung.X - khung.So["DaiKhung"] / 2000 && cq[1].X + cq[1].So["Dai"] / 1000 < khung.X + khung.So["DaiKhung"] / 2000, In(d));
+        k.Dung("HK-QUATDOC ống hai bên không chui vào quạt, chạy tới mặt tường", Vai(d, "HK_ONG").Count == 3 && Vai(d, "HK_ONG").Exists(x => Bang(x.X + x.So["Dai"] / 1000, cq[0].X)) && Vai(d, "HK_ONG").Exists(x => Bang(x.X, cq[1].X + cq[1].So["Dai"] / 1000) && Bang(x.X + x.So["Dai"] / 1000, 20)), In(d));
+        k.Dung("HK-QUATDOC không có van MFD, có câu D.9 c", Vai(d, "HK_VAN").Count == 0 && y.Count == 1 && y[0].Contains("D.9 c"), string.Join("; ", y.ToArray())); y.Clear();
+        kt = Tinh(Tho(q20, new double[] { 0, 0, 10, 0 }, chinh), 6000, "HK_CO", "600x300", "HK_NVAN", "1");
+        k.Dung("HK-QUATDOC gõ số van thì vẽ van, không đè quạt", Vai(d = PhuKienHk.Dung(kt.Tuyen, kt.Ts, null, y, 0, true), "HK_VAN").Count == 1 && Vai(d, "HK_VAN")[0].X + 0.1 <= Vai(d, "HK_CON")[0].X, In(d)); y.Clear();
+        kt = Tinh(Tho(new double[] { 1, 0 }, new double[] { 0, 0 }, D(0, 0, 1, 0)), 3000, "HK_CO", "600x300");
+        k.Dung("HK-QUATDOC ống quá ngắn: không vẽ quạt dọc ống", !PhuKienHk.Dung(kt.Tuyen, kt.Ts, null, y, 0, true).Exists(x => x.So.ContainsKey("DaiKhung"))); y.Clear();
+
         // co: rẽ trái rồi rẽ phải, cỡ đổi ở co đầu
         ThoHk co = Co(Tho(new double[] { 10, 4 }, new double[] { 0, 0 }, D(0, 0, 3, 0, 3, 4, 10, 4)), 1, 0, 0, 400, 200, 3, 2, 90, 500, 200, 6, 4, 0, 500, 200);
         d = Dung(Tinh(co, 2000), y);
@@ -114,7 +127,7 @@ public class Thu13_PhuKien
         d = Dung(Tinh(satQuat, 2000, "HK_CO", "900x500"), y);
         k.Dung("HK-PK co cách quạt 0,95 m, ống 900x500: co vuông, không vòng tròn", Vai(d, "HK_CO").Count == 1 && Vai(d, "HK_CO")[0].Chon["Kieu"] == "Vat 90" && Vai(d, "").Count == 0, In(d)); y.Clear();
         sat = Tho(new double[] { 10, 0.5 }, new double[] { 0, 0 }, D(0, 0, 3, 0, 3, 0.5, 10, 0.5));
-        Dung(Tinh(sat, 2000), y);                                       // máy chọn 250x200 rồi 250x250: hai chân vừa hết đoạn, không còn chỗ cho côn
+        Dung(Tinh(Co(sat, 1, 0, 0, 250, 200, 3, 0.25, 90, 250, 250, 6, 0.5, 0, 250, 250), 2000), y); // 250x200 rồi 250x250: hai chân vừa hết đoạn, không còn chỗ cho côn
         k.Dung("HK-PK đổi cỡ mà hết chỗ vẽ côn: có lưu ý", y.Count == 1 && y[0].StartsWith("1 chỗ đổi cỡ"), string.Join("; ", y.ToArray())); y.Clear();
         BatBien(k, "hai co sát nhau", Tho(new double[] { 10, 0.3 }, new double[] { 0, 0 }, D(0, 0, 3, 0, 3, 0.3, 10, 0.3)), 9000);
         ThoHk gan = Co(Tho(new double[] { 10, 0 }, new double[] { 0, 0, 9.5, 0 }, D(0, 0, 10, 0)), 5, 0, 0, 400, 200, 9.7, 0, 0, 400, 200);

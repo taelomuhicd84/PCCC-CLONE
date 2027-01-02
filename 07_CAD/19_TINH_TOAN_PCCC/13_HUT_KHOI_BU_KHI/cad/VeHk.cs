@@ -88,11 +88,11 @@ namespace TKPCCC
 
         static void TT_HkLop(Database db, Transaction tr)
         {
-            TT_DamBaoLayerSoDo(db, tr, Hk.LOP_TUYEN, 30, LineWeight.LineWeight018, "CENTER");
+            foreach (ObjectId id in new ObjectId[] { TT_DamBaoLayerSoDo(db, tr, Hk.LOP_TUYEN, 30, LineWeight.LineWeight018, "CENTER"), TT_DamBaoLayerSoDo(db, tr, Hk.LOP_VUNG, 2, LineWeight.ByLineWeightDefault, "Continuous"), TT_DamBaoLayerSoDo(db, tr, Hk.LOP_SOAT, 8, LineWeight.ByLineWeightDefault, "Continuous") })
+                ((LayerTableRecord)tr.GetObject(id, OpenMode.ForWrite)).IsPlottable = false;
             TT_DamBaoLayerSoDo(db, tr, Hk.LOP_MIENG, 4, LineWeight.LineWeight035, "Continuous");
             TT_DamBaoLayerSoDo(db, tr, Hk.LOP_NHAN, 7, LineWeight.ByLineWeightDefault, "Continuous");
-            TT_DamBaoLayerSoDo(db, tr, Hk.LOP_VUNG, 2, LineWeight.ByLineWeightDefault, "Continuous");
-            TT_DamBaoLayerSoDo(db, tr, Hk.LOP_ONG, 30, LineWeight.LineWeight035, "Continuous");
+            TT_DamBaoLayerSoDo(db, tr, Hk.LOP_ONG, 6, LineWeight.LineWeight035, "Continuous");
             TT_DamBaoLayerSoDo(db, tr, Hk.LOP_VAN, 1, LineWeight.LineWeight035, "Continuous");
         }
 
@@ -202,18 +202,19 @@ namespace TKPCCC
             if (PhienHutKhoi.Goc == null) return new int[2];
             ObjectId kieu = DamBaoKieuChu(db, tr);
             string ten = PhienHutKhoi.TenHe();
-            HinhPhang h = TrinhBayHk.Hinh(kq, TT_HkCaoChu());
+            List<int> lap = new List<int>();
+            HinhPhang h = TrinhBayHk.Hinh(kq, TT_HkCaoChu(), lap);
             int soNhan = kq.Tuyen == null ? 0 : kq.Tuyen.Nut.Count - 1, nut = 0;
             foreach (NetPhang n in h.Net)
             {
-                if ((n.Lop != Hk.LOP_VUNG && n.Lop != Hk.LOP_NHAN) || n.Dinh.Count < 2) continue;
+                if ((n.Lop != Hk.LOP_VUNG && n.Lop != Hk.LOP_NHAN && n.Lop != Hk.LOP_SOAT) || n.Dinh.Count < 2) continue;
                 Dictionary<string, string> dau = TT_HkDau("hkphu", ten);
                 if (n.Lop == Hk.LOP_VUNG)
                 {
                     VungHk v = kq.Vung.Find(delegate(VungHk x) { return TT_HkCoDinh(x.Bien, n.Dinh[0]) || x.Lo.Exists(delegate(List<double[]> l) { return TT_HkCoDinh(l, n.Dinh[0]); }); });
                     dau["vung"] = v == null ? "" : v.Ten();
                 }
-                else nut++;
+                else if (n.Lop == Hk.LOP_SOAT && n.Dinh[0].Length > 2) nut++; // vòng số nút
                 Polyline pl = new Polyline();
                 for (int i = 0; i < n.Dinh.Count; i++)
                 {
@@ -227,24 +228,34 @@ namespace TKPCCC
             {
                 ChuPhang c = h.Chu[i];
                 Dictionary<string, string> dau = TT_HkDau("hkphu", ten);
-                if (i < soNhan) // Chu[i] là nhãn của Nut[i + 1]
+                if (i < soNhan + lap.Count) // Chu[i] là nhãn của Nut[i + 1], sau đó tới nhãn lặp
                 {
-                    NutHk n = kq.Tuyen.Nut[i + 1], ch = kq.Tuyen.Nut[n.Cha];
+                    int doan = i < soNhan ? i + 1 : lap[i - soNhan];
+                    NutHk n = kq.Tuyen.Nut[doan], ch = kq.Tuyen.Nut[n.Cha];
                     dau["co"] = Hk.VietCo(n.Rong, n.Cao);
                     double dx = (n.X + ch.X) / 2 - c.U, dy = (n.Y + ch.Y) / 2 - c.V, cs = Math.Cos(c.Goc), sn = Math.Sin(c.Goc);
                     dau["tim"] = SoVn.Inv(dx * cs + dy * sn, 3) + ";" + SoVn.Inv(dy * cs - dx * sn, 3); // từ chữ tới giữa đoạn ống, theo hướng chữ, m: chữ nằm xa tim (tỉ lệ in nhỏ) vẫn biết của đoạn nào
-                    dau["nut"] = (i + 1).ToString();
+                    dau["nut"] = doan.ToString();
                     if (n.CoTay) dau["tay"] = "1";
                 }
-                else
+                else if (c.Lop == Hk.LOP_SOAT)
                 {
                     VungHk v = kq.Vung.Find(delegate(VungHk x) { return x.Ten().Length > 0 && c.Chu.StartsWith(x.Ten(), StringComparison.Ordinal); });
                     if (v != null) dau["vung"] = v.Ten();
                 }
                 Point3d p = TT_HkRa(c.U, c.V, m);
                 TT_HkThem(db, tr, TT_Chu(p.X, p.Y, c.Chu, c.Cao / m, c.Goc, Hk.LOP_NHAN, kieu, c.Can < 0 ? TextHorizontalMode.TextLeft : c.Can > 0 ? TextHorizontalMode.TextRight : TextHorizontalMode.TextCenter, TextVerticalMode.TextVerticalMid),
-                    c.Lop == Hk.LOP_VUNG ? Hk.LOP_VUNG : Hk.LOP_NHAN, dau);
+                    c.Lop, dau);
             }
+            if (kq.Tuyen != null && kq.Dong != null)
+                foreach (List<double[]> k in TrinhBayHk.ChuoiKt(kq, TT_HkCaoChu()))
+                    for (int i = 0; i + 2 < k.Count; i++)
+                    {
+                        Point3d a = TT_HkRa(k[i][0], k[i][1], m), b = TT_HkRa(k[i + 1][0], k[i + 1][1], m), q = TT_HkRa(k[k.Count - 1][0], k[k.Count - 1][1], m);
+                        AlignedDimension d = KtDocXuoi(new AlignedDimension(a, b, q, "", DamBaoKieuKt(db, tr)));
+                        d.Dimscale = TT_HkCaoChu() / m / 2.5;
+                        TT_HkThem(db, tr, d, Hk.LOP_NHAN, TT_HkDau("hkphu", ten));
+                    }
             return new int[] { soNhan, nut };
         }
 

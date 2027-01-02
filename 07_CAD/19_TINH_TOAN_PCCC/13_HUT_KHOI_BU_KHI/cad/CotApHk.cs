@@ -1,6 +1,7 @@
 // Phép tính 13 hút khói — lưu lượng, cỡ từng đoạn ống, tuyến bất lợi nhất, bảng cột áp, H, công suất. File THUẦN. C# 5.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace TKPCCC.TinhToan.HutKhoi
 {
@@ -9,6 +10,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         internal const double HE_SO_RE = 66.4;      // Re = 66,4·Dh·V với Dh mm, V m/s (bảng mẫu cột áp quạt)
         const int CANH_MIN = 200, BUOC = 50;        // mm, quy ước
         const double RONG_CAO_MAX = 4;              // quy ước
+        const double DET_MIN = 2, DET_MAX = 3;      // rộng / cao của ống máy chọn: đề xuất, rút từ bộ bản vẽ mẫu (trị giữa 2,0), không phải quy chuẩn
         const double THANG_MAX = 45, CO_MIN = 5;    // độ, quy ước: dưới 45° là đi thẳng; dưới 5° không tính co
         const double H_BOI = 50;                    // Pa, quy ước
         const string MAU = "bảng mẫu cột áp quạt", QU = "quy ước plugin", TAM = "TẠM TÍNH, chờ catalogue", NHAP = "theo số nhập";
@@ -118,6 +120,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             List<NutHk> nut = kq.Tuyen.Nut;
             int rongCo, caoCo;
             bool motCo = Hk.DocCo(Hk.Chu(kq.Ts, "HK_CO"), out rongCo, out caoCo);
+            int caoHe = CaoDet(nut.Count > 1 ? nut.Skip(1).Max(x => x.Q) : kq.QQuat, So(kq, "HK_V"), Nguyen(kq, "HK_CAO"));
             for (int i = nut.Count - 1; i >= 0; i--)
             {
                 NutHk x = nut[i];
@@ -127,18 +130,35 @@ namespace TKPCCC.TinhToan.HutKhoi
                 if (motCo && !theoOng) { x.Rong = rongCo; x.Cao = caoCo; continue; }
                 int rong = 0, cao = 0;
                 foreach (int c in con) { rong = Math.Max(rong, nut[c].Rong); cao = Math.Max(cao, nut[c].Cao); }
-                if (!theoOng) ChonCo(i == 0 ? kq.QQuat : x.Q, So(kq, "HK_V"), Nguyen(kq, "HK_CAO"), rong, cao, out rong, out cao);
+                if (!theoOng) ChonDet(i == 0 ? kq.QQuat : x.Q, So(kq, "HK_V"), caoHe, rong, cao, out rong, out cao);
                 x.Rong = rong; x.Cao = cao;
             }
         }
 
-        /// Cao lớn nhất mà rộng ≥ cao, bước 50 mm, cạnh nhỏ nhất 200 mm; không nhỏ hơn rongMin, caoMin.
+        /// Cao chung của cả tuyến, theo lưu lượng q của đoạn lớn nhất: thấp nhất mà đoạn đó không rộng quá DET_MAX lần cao, không quá caoMax.
+        public static int CaoDet(double q, double vMax, int caoMax)
+        {
+            int cao = CANH_MIN;
+            while (cao + BUOC <= caoMax && Rong(q, vMax, cao) > DET_MAX * cao) cao += BUOC;
+            return cao;
+        }
+
+        /// Giữ cao của tuyến, chỉ đổi rộng; rộng từ DET_MIN lần cao, không nhỏ hơn rongMin, caoMin.
+        public static void ChonDet(double q, double vMax, int caoHe, int rongMin, int caoMin, out int rong, out int cao)
+        {
+            cao = Math.Max(caoHe, caoMin);
+            rong = Math.Max(rongMin, Math.Max((int)(DET_MIN * caoHe), Rong(q, vMax, cao)));
+        }
+
+        static int Rong(double q, double vMax, int cao) { return (int)Math.Ceiling(q / (3600 * vMax * cao / 1000) * 1000 / BUOC - 1e-9) * BUOC; }
+
+        /// Cỡ miệng, ống tăng áp (phép 14): cao lớn nhất mà rộng ≥ cao, bước 50 mm, cạnh nhỏ nhất 200 mm; không nhỏ hơn rongMin, caoMin.
         public static void ChonCo(double q, double vMax, int caoMax, int rongMin, int caoMin, out int rong, out int cao)
         {
             int rMin = Math.Max(CANH_MIN, rongMin), cMin = Math.Max(CANH_MIN, caoMin);
             for (cao = Math.Max(caoMax, cMin); ; cao = Math.Max(cMin, cao - BUOC))
             {
-                rong = Math.Max(rMin, (int)Math.Ceiling(q / (3600 * vMax * cao / 1000) * 1000 / BUOC - 1e-9) * BUOC);
+                rong = Math.Max(rMin, Rong(q, vMax, cao));
                 if (rong >= cao) return;
                 if (cao == cMin) { rong = cao; return; }
             }

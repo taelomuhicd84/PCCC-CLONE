@@ -30,7 +30,7 @@ namespace TKPCCC
         const double TT_HK_O_TRUC = 0.5;                                // m: quạt cách tâm trục đứng có chữ trong thế là đặt ở trục
         const double TT_HK_THANG = 1.5, TT_HK_BAC = 0.4, TT_HK_KINH = 0.04;              // m, quy ước: bậc thang ngoài nhà cách tường trong thế là vướng; hai bậc liền nhau cách không quá thế; nét sâu trong tường hơn thế là nét kính, nông hơn là lớp trát
         const double TT_HK_GAN_TRUC = 15, TT_HK_HOP_MIN = 0.5;          // m, quy ước: trục có chữ xa vùng hơn thế thì xét hộp không chữ; cạnh hộp kể cả thành
-        const string TT_HK_TONG = "HK-TONG-HOP", TT_HK_CHUA_LAM = "CHƯA LÀM ĐƯỢC"; // dấu hkphu của bảng tổng hợp; kết luận của hệ lỗi
+        const string TT_HK_MIEN = "HK-MIEN", TT_HK_TONG = "HK-TONG-HOP", TT_HK_CHUA_LAM = "CHƯA LÀM ĐƯỢC"; // dấu hkphu của bảng tổng hợp; kết luận của hệ lỗi
         static readonly string[] TT_HK_BO_XET = { "sảnh thang máy", "sảnh trước thang bộ", "ram dốc" }; // lý do bỏ (GhiBo, Rai.cs) mà hút khói vẫn phải xét
         static readonly Regex TT_HK_TRUC = new Regex(@"\b(TRUC (KY THUAT|KT|HUT|GIO|KHOI)|HOP (KY THUAT|KT|GEN)|GEN|SHAFT|GIENG(?! TROI))\b");
         static readonly Regex TT_HK_DAU_PHUN = new Regex(@"^SPR_DAU_|SPRINKLER|DAU[ _-]?PHUN"), TT_HK_BAO_KHOI = new Regex(@"^BC_KHOI|SMOKE|DAU[ _-]?BAO[ _-]?(CHAY[ _-]?)?KHOI");
@@ -262,6 +262,8 @@ namespace TKPCCC
                 else TT_HkBoHe(db, s, go, chung, m);
             foreach (string s in heCu) if (!he.Exists(x => x.Ten == s) && TT_HkTim(db, s).Count == 0) ttHkBoHe.Add(PhienHutKhoi.DauBanVe + "|" + s); // hệ chưa làm được lần nào, hoặc người dùng đã xoá hết hình
             foreach (TomTatHe t in he) ttHkBoHe.Remove(PhienHutKhoi.DauBanVe + "|" + t.Ten);
+            if (ds.Count > 0) chung.Add("Chưa có bù khí: đã hút khói thì phải thiết kế cấp không khí vào (QCVN 06, D.14.5), mặt bằng này chưa vẽ.");
+            TT_HkVeMien(db, vung, hong.Count > 0, h, chung, m);
             TT_HkVeTong(db, he, h, bang, chung, m);
             TT_HkDoiBang(db, bang, h, m);
 
@@ -1129,7 +1131,7 @@ namespace TKPCCC
                     Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
                     Dictionary<string, string> xd = TT_DocXData(e);
                     string ten = TT_HkXd(xd, "hkten") != "" ? TT_HkXd(xd, "hkten") : TT_HkXd(xd, "hkphu");
-                    if (ten == "" || ten == TT_HK_TONG) continue;
+                    if (ten == "" || ten == TT_HK_TONG || ten == TT_HK_MIEN) continue;
                     double[] p = xd.ContainsKey("hk") ? TT_HkTamKhoi(tr, e, xd, m) : e is Table ? new double[] { ((Table)e).Position.X * m, ((Table)e).Position.Y * m } : TT_HkTam(e, m);
                     if (p == null) continue;
                     p[0] /= m; p[1] /= m;
@@ -1268,6 +1270,57 @@ namespace TKPCCC
             for (int i = 0; i < 4; i++) if (s.Length != 4 || !double.TryParse(s[i], NumberStyles.Float, CultureInfo.InvariantCulture, out c[i])) return false;
             double x = Math.Min(c[2], h[2] * m) - Math.Max(c[0], h[0] * m), y = Math.Min(c[3], h[3] * m) - Math.Max(c[1], h[1] * m);
             return x > 0 && y > 0 && x * y >= 0.5 * Math.Min((c[2] - c[0]) * (c[3] - c[1]), (h[2] - h[0]) * (h[3] - h[1]) * m * m);
+        }
+
+        /// Ghi trong từng phòng máy đã xét là không phải hút: lý do gọn. Còn số liệu phải xem lại thì ghi ở layer không in. Lượt sau quét cùng chỗ thì thay; conTangHong: có mặt bằng chưa xét được thì giữ chữ cũ nằm ngoài các vùng vừa xét.
+        static void TT_HkVeMien(Database db, List<VungTd> vung, bool conTangHong, double[] h, List<string> luuY, double m)
+        {
+            List<VungTd> ds = vung.FindAll(v => !v.Bat && v.Hut == VungTd.KHONG && v.Ngan != "");
+            List<string> chat = new List<string>();
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                TT_HkLop(db, tr);
+                Func<Point3d, double[]> cucBo = p => new double[] { p.X * m - PhienHutKhoi.Goc[0], p.Y * m - PhienHutKhoi.Goc[1] };
+                TT_HkXoa(tr, TT_HkTim(db, tr, TT_HK_MIEN, delegate(Entity e, Dictionary<string, string> xd)
+                {
+                    DBText t = e as DBText;
+                    if (t == null || !TT_HkTrong(h, new Point2d(t.AlignmentPoint.X, t.AlignmentPoint.Y))) return false;
+                    double[] p = conTangHong ? cucBo(t.AlignmentPoint) : null;
+                    return p == null || vung.Exists(v => DungTuyenHk.TrongDaGiac(v.V.Bien, p[0], p[1]));
+                }));
+                if (ds.Count > 0)
+                {
+                    List<double[]> chu = new List<double[]>();          // khung chữ có sẵn, m cục bộ
+                    foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
+                    {
+                        Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                        if (!(e is DBText || e is MText)) continue;
+                        Extents3d x; try { x = e.GeometricExtents; } catch (System.Exception) { continue; }
+                        double[] a = cucBo(x.MinPoint), b = cucBo(x.MaxPoint);
+                        if (TT_HkTrong(h, new Point2d(x.MinPoint.X, x.MinPoint.Y))) chu.Add(new double[] { a[0], a[1], b[0], b[1] });
+                    }
+                    ObjectId kieu = DamBaoKieuChu(db, tr);
+                    double cao = TT_HkCaoChu();
+                    foreach (VungTd v in ds)
+                    {
+                        KiemEsc();
+                        string[] dong = { "KHÔNG HÚT KHÓI", v.Ngan, "(" + v.Dieu + ")" };
+                        double w = dong.Max(s => HinhPhang.RongChu(s, cao)) / 2, c = 2.3 * cao;
+                        double[] p = TrinhBayHk.ChoTrongVung(v.V).Find(q => new double[] { -1, 0, 1 }.All(i => DungTuyenHk.TrongVung(v.V, q[0] + i * w, q[1] - c) && DungTuyenHk.TrongVung(v.V, q[0] + i * w, q[1] + c))
+                            && !chu.Exists(k => q[0] - w < k[2] && q[0] + w > k[0] && q[1] - c < k[3] && q[1] + c > k[1]));
+                        if (p == null) { chat.Add(v.Ten + " " + v.Ngan); continue; }
+                        chu.Add(new double[] { p[0] - w, p[1] - c, p[0] + w, p[1] + c });
+                        for (int i = 0; i < 3; i++)
+                        {
+                            Point3d q = TT_HkRa(p[0], p[1] + (1 - i) * 1.5 * cao, m);
+                            string lop = v.XemLai == "" ? Hk.LOP_NHAN : Hk.LOP_SOAT;
+                            TT_HkThem(db, tr, TT_Chu(q.X, q.Y, dong[i], cao / m, 0, lop, kieu, TextHorizontalMode.TextCenter, TextVerticalMode.TextVerticalMid), lop, TT_HkDau("hkphu", TT_HK_MIEN));
+                        }
+                    }
+                }
+                tr.Commit();
+            }
+            if (chat.Count > 0) luuY.Add(chat.Count + " phòng không phải hút nhưng hẹp, không ghi được lý do trong phòng: " + string.Join("; ", chat.Take(8)) + (chat.Count > 8 ? "..." : "") + ".");
         }
 
         /// Bảng tổng hợp ở bên phải bảng của hệ cuối; lượt sau quét cùng chỗ thì thay bảng cũ, tại chỗ.

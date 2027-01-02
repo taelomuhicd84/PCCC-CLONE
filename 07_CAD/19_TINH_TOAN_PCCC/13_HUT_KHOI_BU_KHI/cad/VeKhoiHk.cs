@@ -30,8 +30,12 @@ namespace TKPCCC
                 if (!daDo.TryGetValue(khoa, out k)) daDo[khoa] = k = TT_HkDoKhoi(db, tr, vaiTro, so, chon);
                 return k;
             };
-            foreach (KhoiHk k in PhuKienHk.Dung(kq.Tuyen, kq.Ts, doKhoi, PhienHutKhoi.LuuY, dsQuat.Count == 0 ? 0 : TT_HkDocTuong(tr, dsQuat[0], m)))
+            bool tuong = kieu == "Quat";
+            HinhHk ve = kq.Ve = PhienHutKhoi.Tho.Ve = kieu == null ? null : new HinhHk { Truc = !tuong };
+            foreach (KhoiHk k in PhuKienHk.Dung(kq.Tuyen, kq.Ts, doKhoi, PhienHutKhoi.LuuY, dsQuat.Count == 0 ? 0 : TT_HkDocTuong(tr, dsQuat[0], m), tuong))
             {
+                if (ve != null && k.So.ContainsKey("DaiKhung")) ve.Quat = new double[] { k.X, k.Y, k.Goc, k.So["DaiKhung"] / 2000, k.So["RongKhung"] / 2000 };
+                if (ve != null && k.VaiTro == "HK_VAN") ve.Van = new double[] { k.X, k.Y, k.Goc, 0.1, k.So["Rong"] / 2000, kq.Tuyen.Nut[k.Nut].Rong, kq.Tuyen.Nut[k.Nut].Cao };
                 if (k.VaiTro == "HK_QUAT") { quat = k; kq.OngDung = PhienHutKhoi.Tho.OngDung = k.So["Rong"] < kq.Tuyen.Nut[0].Rong; PhienHutKhoi.Tho.CoVe = Hk.VietCo(kq.Tuyen.Nut[0].Rong, kq.Tuyen.Nut[0].Cao); continue; }      // quạt đã có trên bản vẽ, chỉ chỉnh lại
                 Dictionary<string, string> dau = TT_HkDau("hkphu", ten);
                 dau["nut"] = k.Nut.ToString(CultureInfo.InvariantCulture);
@@ -39,13 +43,23 @@ namespace TKPCCC
                 {
                     Polyline pl = new Polyline();
                     foreach (double[] d in n) { Point3d p = TT_HkRa(d[0], d[1], m); pl.AddVertexAt(pl.NumberOfVertices, new Point2d(p.X, p.Y), d[2], 0, 0); }
-                    TT_HkThem(db, tr, pl, Hk.LOP_ONG, dau);
+                    TT_HkThem(db, tr, pl, k.Lop, dau);
                 }
                 if (k.VaiTro == "") continue;
                 if (k.VaiTro == "HK_ONG") { dau["co"] = Hk.VietCo(kq.Tuyen.Nut[k.Nut].Rong, kq.Tuyen.Nut[k.Nut].Cao); dau["tim"] = SoVn.Inv(k.Giua, 3); }
                 TT_HkChen(db, tr, k, TT_HkRa(k.X, k.Y, m), k.VaiTro == "HK_VAN" ? Hk.LOP_VAN : Hk.LOP_ONG, dau);
             }
             if (quat != null) TT_HkChinhThietBi(db, tr, ten, quat, m);
+            if (tuong && ve.Quat == null)
+            {
+                NutHk q0 = kq.Tuyen.Nut[0]; Point3d p = TT_HkRa(q0.X, q0.Y, m);
+                TT_HkNhac("Quạt ở " + ToaDoGon(new Point2d(p.X, p.Y)) + ": ống trước quạt không có đoạn thẳng nào đủ dài để vẽ quạt, côn, nối mềm nằm dọc ống, chỉ vẽ ký hiệu quạt. Kéo quạt ra xa miệng hút rồi chạy lại.");
+            }
+            // Ô ký hiệu quạt: quạt đã vẽ dọc ống thì ô này chỉ còn là chỗ cầm để kéo, không in; trục đứng thì nét đỏ
+            if (ve != null)
+                foreach (ObjectId id in TT_HkTim(db, tr, ten, delegate(Entity e, Dictionary<string, string> xd) { return TT_HkXd(xd, "hk") == "quat"; }))
+                    TT_ByLayer((Entity)tr.GetObject(id, OpenMode.ForWrite, false, true), ve.Quat != null ? Hk.LOP_SOAT : ve.Truc ? Hk.LOP_VAN : Hk.LOP_MIENG);
+            foreach (string s in TrinhBayHk.CauOng(kq)) TT_HkNhac(s);
         }
 
         /// Quạt: đặt lại cỡ, hướng tại chỗ đang đứng. Miệng, quạt do máy vẽ còn mang block cũ (vừa thay block, trả về mẫu; vòng tròn quạt của bản vẽ cũ) thì đổi hình tại chỗ.
