@@ -7,6 +7,7 @@
 - Khép mốc báo cháy địa chỉ. Hai agent sửa nốt `den_exit` và `chuong_nut_den`; gộp thì `BoTriTuong.cs` đụng nhau ở nghĩa của nét đơn: nay `n.Net` chỉ gồm tường, kính, lan can, nét thường khác nằm ở `n.Thuong`.
 - Lượt soát cuối: 4 agent soát, 4 agent dựng lại để bác bỏ. Ra 4 lỗi chặn: tên layer so cả tiền tố xref; nét bậc thang bị coi là tường; lan can layer HRAL bị coi là tường; `day_bc` bỏ sót thiết bị cắt mép `hop` mà không báo. Sửa cả 4 cùng 16 lỗi nên sửa, mỗi lỗi một ca thử đỏ khi gỡ bản sửa.
 - Chạy lại bằng mã cuối: nút, còi, đèn không đổi trên 13 bản vẽ; EXIT khác 7/1.051 gói, đều dời khỏi bậc thang, mép tường. Bộ thử: `chay_thu.ps1` 1.699 đạt, 1 ca đỏ vì trị mong đợi cũ (ký hiệu chuông đã vẽ lại), sửa ca đó rồi chạy lại nhóm đạt hết; `thu_mcp.ps1` 20, `thu_cad_tinh.ps1` 417, `npm test` 68 đạt, 0 lỗi; pytest 96 đạt, 5 ca đọc Excel không chạy được vì máy công ty thiếu openpyxl; `kiem_lien_ket.py` 0 lỗi.
+- Chiều: cài plugin mới trên ổ D, bắt đầu đợt chữa cháy nước. Ba bản thiết kế, mỗi bản một người phản biện sửa thẳng; vẽ lại 11 ký hiệu, thêm 10 mã (người khác nhìn bảng che tên rồi đoán, sai 4/24, sửa 2 hình); ba agent cài `tuyen` `spr`, `hong_nuoc`, `cum_van`, `so_do` `spr` trọn bộ, gộp vào nhánh `chua-chay-nuoc`.
 
 ## 2026-11-10 — MCP CAD (G0, G1, G2 của `KE_HOACH.md`)
 Người dùng yêu cầu vẽ CAD tự động, tối ưu token, gửi ảnh tham khảo (FP AI, NĐD Tool, Claude + `execute_lisp`, MCP Hub Pro, skill vẽ cầu). Chốt giữa chừng: trước mắt chỉ làm MCP CAD, các phần khác để lại. Hỏi về ngôn ngữ: chọn C# làm chính.
