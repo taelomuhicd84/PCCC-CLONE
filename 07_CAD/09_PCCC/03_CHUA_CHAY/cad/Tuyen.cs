@@ -201,6 +201,7 @@ namespace TKPCCC
         static void OpTuyen(GoiSpec g, Dictionary<string, object> o)
         {
             string ma = LayChu(o, "ma", ""), kieu = LayChu(o, "kieu", "noi_tiep");
+            if (kieu == "spr") { OpTuyenSpr(g, o); return; } // OngSpr.cs: cả mạng ống sprinkler, tự chọn cỡ nên không đòi "ma"
             VatTu v = TimMa(g.Dm, ma);
             if (v == null || v.loai != "tuyen") throw new System.Exception("mã ống/dây không có trong danh mục: " + ma);
             List<List<Point3d>> nhom = new List<List<Point3d>>();
@@ -240,7 +241,7 @@ namespace TKPCCC
                     foreach (Point3d p in ps)
                         if (p.DistanceTo(den.Value) > 1e-6) doan.Add(new List<Point3d> { p, den.Value });
             }
-            else throw new System.Exception("tuyen: \"kieu\" phải là noi_tiep, tia, xuong_ca, cot hoặc nhanh");
+            else throw new System.Exception("tuyen: \"kieu\" phải là noi_tiep, tia, xuong_ca, cot, nhanh hoặc spr");
 
             ObjectId layer = DamBaoLopDay(g.Db, g.Tr, CaiDat.TenLop(v.ma));
             bool nhan = LayCo(o, "nhan", false);

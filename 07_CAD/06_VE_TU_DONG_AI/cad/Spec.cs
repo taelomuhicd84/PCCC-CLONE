@@ -249,6 +249,7 @@ namespace TKPCCC
                 string op = d == null ? "" : LayChu(d, "op", "");
                 if (op == "dat" || op == "rai" || op == "rai_phong") maDat.Add(LayChu(d, "ma", ""));
                 else if (op == "day_bc") maDat.Add("BC_DTCD");
+                else if (op == "tuyen" && LayChu(d, "kieu", "") == "spr") maDat.Add("NUOC_MUI_TEN"); // 07_CAD/09_PCCC/03_CHUA_CHAY/cad/OngSpr.cs
                 else if (op == "chuong_nut_den" || op == "den_exit") maDat.AddRange(BtMa(d)); // 07_CAD/19_TINH_TOAN_PCCC/05_NEN_TANG_TINH/cad/BoTriTuong.cs
                 else if (op == "so_do") maDat.AddRange(MaSoDo(d)); // 07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs
             }

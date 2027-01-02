@@ -49,7 +49,7 @@ Tường vẽ bằng `tuong` nên `vung_tu_dong` chỉ dò layer tường, khôn
    Khác báo cháy: mã sprinkler chưa có trị số trong plugin nên phải đưa bước tối đa `s` và diện tích `dt` theo TCVN đang áp dụng. ĐƠN VỊ: `s` của `rai_phong` là MÉT, `s` của `rai` là đơn vị bản vẽ (mm).
    WC cũng không vùng; hành lang bên và thang hở của nó thì plugin vẫn giữ vùng khi rải sprinkler (người dùng chưa chốt, nêu ra khi báo cáo).
 2. Người dùng báo xong: `doc` `gi`:"vung" đọc lại vùng rồi `rai` theo `l`. `ho` > 0 hoặc `m2` sát `dt` thì nêu cho người dùng. Khoang dầm, vì kèo: `07_CAD/01_TRI_THUC_VE/nhan_dang/dam_khoang.md`.
-3. Ống: `07_CAD/01_TRI_THUC_VE/ve/tu-duy-di-day-di-ong.md`. `tuyen` `xuong_ca` chỉ là nháp; vị trí ống góp do người dùng chọn (lệnh `PCCC_TUYEN`, hoặc `qua` một điểm mỗi vùng).
+3. Ống: `07_CAD/01_TRI_THUC_VE/ve/tu-duy-di-day-di-ong.md`. Cả mạng sprinkler: `tuyen` `kieu`:`"spr"` với `hop`, `nguon` (luật `ve/ong-sprinkler.md`), xem ảnh, sửa bằng `truc`, `qua`. `tuyen` `xuong_ca` chỉ là nháp; vị trí ống góp do người dùng chọn (lệnh `PCCC_TUYEN`, hoặc `qua` một điểm mỗi vùng).
 4. Soi nét tường quanh một cạnh: `doc` `gi:"dt"` LUÔN kèm `"cat":true` (mặc định chỉ trả nét nằm trọn hộp, sót tường dài).
 5. Người dùng chốt vị trí thì xoá vùng `PCCC_VUNG`.
 

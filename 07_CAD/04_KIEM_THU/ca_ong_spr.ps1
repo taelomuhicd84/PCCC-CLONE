@@ -1,0 +1,119 @@
+# Ca thu thao tac spec "tuyen" kieu "spr" (07_CAD\09_PCCC\03_CHUA_CHAY\cad\OngSpr.cs). Chay le: chay_thu.ps1 -Chi ong_spr. Khong dat bien $t, $loi, $c, $f (de bien cua bo thu).
+# Moi mat bang mot khung x0 cach nhau 200 m. Do lai bang AutoLISP doc dinh polyline trong ban ve, khong dung so cua plugin. Ban ve met: k = 0.001.
+try {
+$env:TKPCCC_CAD_HANG_DOI = "$T\hd"; $env:TKPCCC_TT_DIR = "$GOC\07_CAD\19_TINH_TOAN_PCCC"
+function OsP($x0, $k, $ds) { '[' + (($ds | ForEach-Object { "[$(($x0 + $_[0]) * $k),$($_[1] * $k)]" }) -join ',') + ']' }
+function OsVung($x0, $k, $v) { "{`"op`":`"net`",`"l`":`"PCCC_VUNG`",`"kin`":true,`"p`":$(OsP $x0 $k @(($v[0], $v[1]), ($v[2], $v[1]), ($v[2], $v[3]), ($v[0], $v[3])))}" }
+function OsDat($x0, $k, $ma, $ds) { "{`"op`":`"dat`",`"ma`":`"$ma`",`"p`":$(OsP $x0 $k $ds)}" }
+function OsChu($x0, $k, $x, $y, $chu) { "{`"op`":`"chu`",`"l`":`"KT_CHU`",`"p`":[$(($x0 + $x) * $k),$($y * $k)],`"cao`":$(250 * $k),`"t`":`"$chu`"}" }
+function OsTuyen($x0, $k, $h, $nguon, $them) { "{`"op`":`"tuyen`",`"kieu`":`"spr`",`"hop`":[$(($x0 + $h[0]) * $k),$($h[1] * $k),$(($x0 + $h[2]) * $k),$($h[3] * $k)],`"nguon`":$(OsP $x0 $k $nguon)$them}" }
+function OsGhi($ten, $op) { "{`"ops`":[$($op -join ',')]}" | Set-Content -Encoding ascii "$T\$ten.json" }
+$HL = 'H\u00c0NH LANG'
+$osLuoi = @(foreach ($i in 0..11) { foreach ($j in 0..9) { , @((1500 + 3000 * $i), (1500 + 3000 * $j)) } })
+$osHX = @(-100, -100, 36100, 30100); $osNX = @((-2000, 12000), (-2000, 18000))
+$osHP = @(-100, -100, 24500, 14700); $osNP = @(, (-1000, 7300))
+$osDauHl = @((2000, 7300), (7000, 7300), (12200, 7300), (17400, 7300), (22400, 7300))
+function OsPhong($x0, $k, $bo) {   # 6 phong 2 x 2 dau, hanh lang 24,4 x 2,2 m co hoc cua 1,2 x 0,5 m; $bo: bo phong dau tien
+  $op = @(); $dau = @($osDauHl)
+  foreach ($a in @((0, 0), (8200, 0), (16400, 0), (0, 8600), (8200, 8600), (16400, 8600))) {
+    if ($bo -and $a[0] -eq 0 -and $a[1] -eq 0) { continue }
+    $op += OsVung $x0 $k @($a[0], $a[1], ($a[0] + 8000), ($a[1] + 6000))
+    foreach ($q in @((2000, 1500), (6000, 1500), (2000, 4500), (6000, 4500))) { $dau += , @(($a[0] + $q[0]), ($a[1] + $q[1])) } }
+  $op += "{`"op`":`"net`",`"l`":`"PCCC_VUNG`",`"kin`":true,`"p`":$(OsP $x0 $k @((0, 6200), (24400, 6200), (24400, 8400), (13000, 8400), (13000, 8900), (11800, 8900), (11800, 8400), (0, 8400)))}"
+  $op += OsChu $x0 $k 9500 6750 $HL; $op += OsDat $x0 $k 'SPR_DAU_DOWN' $dau
+  $op
+}
+# Dong "LOAI handle layer ten|cao x,y ..." cua moi polyline, block, chu.
+$osLisp = (@'
+(defun docos (o / s i e) (setq o (open o "w") s (ssget "X" '((0 . "LWPOLYLINE,INSERT,MTEXT"))) i 0)
+ (if s (repeat (sslength s) (setq e (entget (ssname s i)) i (1+ i))
+ (write-line (strcat (cdr (assoc 0 e)) " " (cdr (assoc 5 e)) " " (cdr (assoc 8 e)) " " (cond ((assoc 2 e) (cdr (assoc 2 e))) ((assoc 40 e) (rtos (cdr (assoc 40 e)) 2 4)) (T "-"))
+ (apply 'strcat (mapcar '(lambda (p) (if (= (car p) 10) (strcat " " (rtos (cadr p) 2 6) "," (rtos (caddr p) 2 6)) "")) e))) o))) (close o) (princ))
+'@) -replace '\r?\n', ''
+function OsLay($ten) { "(docos `"$($T -replace '\\', '/')/$ten.txt`")" }
+function OsDoc($ten) {
+  foreach ($d in Get-Content "$T\$ten.txt") {
+    $x = $d -split ' '; $p = @($x[4..($x.Count - 1)] | ForEach-Object { $a = $_ -split ','; , @([double]$a[0], [double]$a[1]) }); $dai = 0; $xeo = 0
+    for ($i = 1; $i -lt $p.Count; $i++) { $dx = [Math]::Abs($p[$i][0] - $p[$i - 1][0]); $dy = [Math]::Abs($p[$i][1] - $p[$i - 1][1]); $dai += [Math]::Sqrt($dx * $dx + $dy * $dy); if ($dx -gt 1e-3 -and $dy -gt 1e-3) { $xeo++ } }
+    [pscustomobject]@{ loai = $x[0]; h = $x[1]; lop = $x[2]; ten = $x[3]; p = $p; dai = $dai; xeo = $xeo; dong = $d } } }
+function OsKhung($ds, $x0, $h, $y0 = 0) { @($ds | Where-Object { $_.p[0][0] -ge $x0 + $h[0] -and $_.p[0][0] -le $x0 + $h[2] -and $_.p[0][1] -ge $y0 + $h[1] -and $_.p[0][1] -le $y0 + $h[3] }) }
+function OsOng($ds, $lop = 'PCCC_ONG_DN*') { @($ds | Where-Object { $_.loai -eq 'LWPOLYLINE' -and $_.lop -like $lop }) }
+function OsM($ds) { [Math]::Round(($ds | Measure-Object dai -Sum).Sum, 3) }
+function OsGan($a, $b, $sai = 1) { [Math]::Abs($a - $b) -le $sai }
+function OsNgangTai($ong, $y) { @($ong | Where-Object { (OsGan $_.p[0][1] $y) -and (OsGan $_.p[1][1] $y) }).Count }
+function OsDocTai($ong, $x) { @($ong | Where-Object { (OsGan $_.p[0][0] $x) -and (OsGan $_.p[1][0] $x) }).Count }
+# So dau phun khong nam o dau mut ong nao.
+function OsHo($ong, $dau) { $mut = @{}; foreach ($o in $ong) { foreach ($q in $o.p) { $mut["$([Math]::Round($q[0])),$([Math]::Round($q[1]))"] = 1 } }; @($dau | Where-Object { -not $mut["$([Math]::Round($_.p[0][0])),$([Math]::Round($_.p[0][1]))"] }).Count }
+function OsDau($ds) { @($ds | Where-Object { $_.loai -eq 'INSERT' -and $_.ten -like 'SPR_DAU_*' }) }
+
+$osNoc = '{"op":"mai","kieu":"keo","noc":[[199500,12000],[236500,12000]],"z_noc":8,"z_hien":6}'
+$osLan = @((OsVung 600000 1 @(0, 0, 36000, 30000)), (OsDat 600000 1 'SPR_DAU_UP' $osLuoi), (OsVung 600000 1 @(0, -2400, 17000, -200)), (OsChu 600000 1 6000 -1900 $HL), (OsVung 600000 1 @(0, -8600, 8000, -2600)), (OsVung 600000 1 @(8200, -8600, 17000, -2600)),
+  (OsDat 600000 1 'SPR_DAU_DOWN' @((2000, -4000), (6000, -4000), (10500, -4000), (14500, -4000), (2000, -1300), (10500, -1300))), (OsDat 600000 1 'SPR_DRENCHER' @((12000, 29500), (15000, 29500))))
+$osVanh = @((OsVung 1000000 1 @(0, 0, 24000, 14000)), (OsVung 1000000 1 @(2000, 2000, 11900, 12000)), (OsVung 1000000 1 @(12100, 2000, 22000, 12000)), (OsChu 1000000 1 9000 1300 $HL),
+  (OsDat 1000000 1 'SPR_DAU_DOWN' @((4500, 4500), (9400, 4500), (4500, 9500), (9400, 9500), (14600, 4500), (19500, 4500), (14600, 9500), (19500, 9500), (3000, 1000), (12000, 1000), (21000, 1000), (3000, 13000), (12000, 13000), (21000, 13000))))
+$osNho = @(foreach ($i in 0..3) { foreach ($j in 0..3) { , @((1500 + 3000 * $i + $(if ($j -eq 3) { 400 } else { 0 })), (1500 + 3000 * $j)) } })
+$osThang = @(OsPhong 1400000 1 $true) + @((OsVung 1400000 1 @(0, 2800, 8000, 6000)), (OsChu 1400000 1 3000 3500 'THANG B\u1ed8'), (OsVung 1400000 1 @(0, -4000, 8000, 2600)), (OsDat 1400000 1 'SPR_DAU_DOWN' @((2000, -500), (6000, -500))))
+OsGhi 'os1' (@((OsVung 0 1 @(0, 0, 36000, 30000)), (OsDat 0 1 'SPR_DAU_UP' $osLuoi), (OsTuyen 0 1 $osHX $osNX ',"cao_ong":6.8'),
+  (OsVung 200000 1 @(0, 0, 36000, 30000)), (OsDat 200000 1 'SPR_DAU_UP' $osLuoi), $osNoc, (OsTuyen 200000 1 $osHX $osNX ''),
+  (OsVung 400000 1 @(0, 0, 36000, 5900)), (OsVung 400000 1 @(0, 6100, 36000, 30000)), (OsDat 400000 1 'SPR_DAU_UP' $osLuoi), (OsTuyen 400000 1 $osHX $osNX '')) + $osLan +
+  @(OsTuyen 600000 1 @(-100, -8700, 36100, 30100) $osNX '') + (OsPhong 800000 1) + @(OsTuyen 800000 1 $osHP $osNP ',"cao_ong":3') + $osVanh + @((OsTuyen 1000000 1 @(-100, -100, 24100, 14100) @(, (-3000, 7000)) ''),
+  (OsDat 1200000 1 'SPR_DAU_UP' $osNho), (OsTuyen 1200000 1 @(0, 0, 13000, 12000) @(, (-4000, 6000)) '')) + $osThang + @(OsTuyen 1400000 1 @(-100, -4100, 24500, 14700) @(, (-3000, 7300)) '') +
+  (OsPhong 1600000 1) + @(OsTuyen 1600000 1 $osHP @(, (-3000, 7300)) (',"truc":' + (OsP 1600000 1 @((500, 6600), (24000, 6600), (24000, 8000), (500, 8000), (500, 6600))) + ',"qua":' + (OsP 1600000 1 @(, (4000, 3000))))) +
+  @('{"op":"anh","hop":[-4000,-1000,37000,31000],"rong":2000}', '{"op":"anh","hop":[797000,-1000,826000,16000],"rong":2000}'))
+OsGhi 'os2' @('{"op":"so_do_chua_chay","cao_ong":6.8,"khung":[[-3000,-1000],[37000,31000]],"tai":[0,-300000]}', '{"op":"so_do_chua_chay","cao_ong":3,"khung":[[797000,-1000],[826000,16000]],"tai":[0,-600000]}')
+OsGhi 'os3' @('{"op":"ong","ma":"ONG_DN50","p":[[12000,2000],[12000,10000]]}', (OsTuyen 0 1 $osHX $osNX ',"cao_ong":6.8'))
+$osSai = @((OsTuyen 800000 1 $osHP @() ''), (OsTuyen 800000 1 $osHP @((-1000, 7300), (-1000, 7900), (-1000, 6700)) ''), (OsTuyen 800000 1 @(50000, 0, 60000, 9000) $osNP ''), (OsTuyen 800000 1 $osHP $osNP ',"dn":"BC_KHOI"'),
+  (OsTuyen 800000 1 $osHP $osNP ',"truc":[[[800500,6600],[824000,6600]],[[800500,8000],[824000,8000]]]'), (OsTuyen 800000 1 $osHP $osNP ',"qua":[[790000,0]]'), (OsTuyen 800000 1 $osHP $osNP ',"qua":[[804000,3000],[804000,2000]]'), (OsTuyen 1800000 1 @(-5000, -5000, 20000, 20000) $osNP ''))
+OsGhi 'os4' (@(OsDat 1800000 1 'SPR_DAU_UP' @(foreach ($i in 0..3) { foreach ($j in 0..3) { , @((3000 * $i - 1200 * $j), (1200 * $i + 3000 * $j)) } })))
+OsGhi 'os5' $osSai
+OsGhi 'osm' ((OsPhong 0 0.001) + @(OsTuyen 0 0.001 $osHP $osNP ',"cao_ong":3'))
+$osRa = ChayKb 'osmm' @($osLisp, 'PCCC_SPEC', "$T\os1.json", (OsLay 'osd1'), 'PCCC_SPEC', "$T\os2.json", 'OSMODE', '0', '_.ZOOM', '_E',
+  '_.COPY', 'W', '-3000,-1000', '37000,31000', '', '0,0', '0,100000', 'PCCC_SPEC', "$T\os3.json", (OsLay 'osd3'), 'PCCC_SPEC', "$T\os4.json", (OsLay 'osd4'), 'PCCC_SPEC', "$T\os5.json", (OsLay 'osd5'))
+$osRa2 = ChayKb 'osmet' @('INSUNITS', '6', $osLisp, 'PCCC_SPEC', "$T\osm.json", (OsLay 'osdm'))
+
+$os1 = DocKq 'os1'; $osK = @($os1.tuyen); $osA = @(OsDoc 'osd1')
+Kiem ($os1 -and $os1.ok -and $osK.Count -eq 9) "tuyen spr: 9 mat bang deu ve, khong loi ($(($os1.loi | ForEach-Object { "$($_.i) $($_.ly_do)" }) -join '; '))"
+# --- xuong: hai ong chinh + hai ong bien thanh vong ---
+$osX = OsKhung $osA 0 @(-3000, -1000, 37000, 31000); $osXo = OsOng $osX; $osXc = OsOng $osX 'PCCC_ONG_DN100'
+Kiem ($osK[0].loi -eq 'gian' -and $osK[0].vong -eq 1 -and $osK[0].nhanh -eq 48 -and $osK[0].chua_noi.Count -eq 0 -and (OsNgangTai $osXc 6000) -eq 1 -and (OsNgangTai $osXc 24000) -eq 1 -and (OsDocTai $osXc 1000) -eq 1 -and (OsDocTai $osXc 35000) -eq 1) 'xuong 12 x 10: ong chinh y = 6000, 24000, ong bien x = 1000, 35000, mot vong, 48 nhanh'
+Kiem ((OsGan (OsM $osXc) 110000) -and (OsGan (OsM (OsOng $osX 'PCCC_ONG_DN32')) 36000) -and (OsGan (OsM (OsOng $osX 'PCCC_ONG_DN25')) 252000) -and $osK[0].m.DN100 -eq 110 -and $osK[0].m.DN32 -eq 36 -and $osK[0].m.DN25 -eq 252) 'xuong: DN100 110 m, DN32 36 m, DN25 252 m; so bao ra bang so do trong ban ve'
+Kiem ((OsHo $osXo (OsDau $osX)) -eq 0 -and ($osXo | Measure-Object xeo -Sum).Sum -eq 0) 'xuong: 120 dau deu nam o mut ong, khong ong xeo'
+Kiem (@($osX | Where-Object { $_.ten -eq 'NUOC_MUI_TEN' }).Count -ge 6 -and @($osX | Where-Object { $_.loai -eq 'MTEXT' -and $_.lop -eq 'PCCC_NHAN' -and $_.ten -eq '250.0000' }).Count -ge 120) 'xuong: mui ten tren nguon va moi ong chinh, moi nhip nhanh mot chu cao 250'
+# --- noc ---
+$osN = OsOng (OsKhung $osA 200000 $osHX); $osNc = OsOng $osN 'PCCC_ONG_DN100'
+Kiem ((OsNgangTai $osNc 6000) -eq 1 -and (OsNgangTai $osNc 21000) -eq 1 -and @($osN | Where-Object { $_.lop -ne 'PCCC_ONG_DN100' -and ($_.p[0][1] - 12000) * ($_.p[1][1] - 12000) -lt 0 }).Count -eq 0 -and "$($osK[1].canh_bao)" -notmatch 'ph\u1eb3ng') 'noc y = 12000: moi mai mot ong chinh (6000, 21000), khong nhanh nao bac qua noc'
+# --- tuong giua hai hang dau ---
+$osV = @(OsOng (OsKhung $osA 400000 $osHX) 'PCCC_ONG_DN100' | Where-Object { [Math]::Abs($_.p[0][1] - $_.p[1][1]) -lt 1 } | ForEach-Object { $_.p[0][1] })
+Kiem ($osV.Count -ge 2 -and @($osV | Where-Object { $_ -gt 5900 -and $_ -lt 6100 }).Count -eq 0 -and @($osV | Where-Object { $_ -gt 4700 -and $_ -lt 7300 }).Count -eq 1) "ong chinh khong nam trong tuong y = 5900..6100 ($($osV -join ', '))"
+# --- xuong co hanh lang goc ---
+Kiem ($osK[3].loi -eq 'gian' -and "$($osK[3].canh_bao)" -match 'h\u00e0nh lang' -and "$($osK[3].canh_bao)" -match '2 .*SPR_DRENCHER' -and $osK[3].dau -eq 126) 'xuong co hanh lang o goc: di nhu gian rong, noi ro ly do, dem 2 dau ho khong noi'
+# --- phong + hanh lang ---
+$osH = OsKhung $osA 800000 @(-2000, -1000, 25500, 15000); $osHo2 = OsOng $osH; $osHc = OsOng $osH 'PCCC_ONG_DN80'
+$osHv = @($osHc | Where-Object { @($_.p | Where-Object { $_[0] -lt 800000 }).Count -eq 0 })
+Kiem ($osK[4].loi -eq 'hanh_lang' -and $osK[4].vong -eq 1 -and $osHv.Count -eq 4 -and @($osHv | Where-Object { @($_.p | Where-Object { $_[1] -lt 6200 -or $_[1] -gt 8400 }).Count }).Count -eq 0 -and (OsGan (OsM $osHv) 50400)) 'phong: mot vong 4 canh nam gon trong hanh lang, bo hoc cua'
+Kiem ((OsHo $osHo2 (OsDau $osH)) -eq 0 -and (OsDau $osH).Count -eq 29 -and $osK[4].nhanh -eq 17 -and ($osHo2 | Measure-Object xeo -Sum).Sum -eq 0) 'phong: 29 dau deu noi, 12 nhanh vao phong + 5 dau hanh lang, khong ong xeo'
+Kiem ("$($osK[4].canh_bao)" -match '5\.2\.24' -and "$($osK[0].canh_bao)" -notmatch '5\.2\.24') 'mot nguon: nhac 02 duong cap; hai nguon thi khong nhac'
+Kiem ($osK[5].loi -eq 'hanh_lang' -and $osK[5].vong -eq 1 -and $osK[5].ong_chinh.Count -eq 4 -and $osK[5].chua_noi.Count -eq 0) 'hanh lang vanh quanh hai phong: mot vong, du dau'
+# --- khu nho ---
+$osS = OsKhung $osA 1200000 @(-5000, -1000, 14000, 13000)
+Kiem ($osK[6].vong -eq 0 -and $osK[6].ong_chinh.Count -eq 1 -and $osK[6].nhanh -eq 8 -and $osK[6].m.DN65 -gt 0 -and (OsHo (OsOng $osS) (OsDau $osS)) -eq 0 -and "$($osK[6].canh_bao)" -match 'PCCC_VUNG') 'khu 16 dau mot nguon: mot ong chinh cut DN65; dau lech cot 0,4 m re ngang vao 8 nhanh; nhac chua co vung'
+# --- buong thang chan giua ---
+$osB = OsOng (OsKhung $osA 1400000 @(-100, -4100, 24500, 14700))
+Kiem ($osK[7].loi -eq 'hanh_lang' -and $osK[7].chua_noi.Count -eq 2 -and @($osB | Where-Object { $a = $_; $a.p[0][0] -lt 1408000 -and ([Math]::Min($a.p[0][1], $a.p[1][1]) -lt 5900) -and ([Math]::Max($a.p[0][1], $a.p[1][1]) -gt 2900) }).Count -eq 0) 'buong thang giua phong va hanh lang: khong ong nao di qua, 2 dau vao chua_noi'
+# --- khai truc + qua ---
+$osQ = OsOng (OsKhung $osA 1600000 @(-100, -100, 24500, 14700))
+Kiem ($osK[8].loi -eq 'khai' -and $osK[8].vong -eq 1 -and $osK[8].chua_noi.Count -eq 0 -and $osK[8].ong_chinh.Count -eq 4 -and (OsDocTai $osQ 1604000) -ge 1 -and (OsDocTai @($osQ | Where-Object { $_.p[1][1] -lt 6500 }) 1602000) -eq 0) 'khai truc + qua: giu dung ong chinh, phong thu nhat ve ong gop x = 4000'
+# --- so do thuy luc doc lai mang ---
+$os2 = DocKq 'os2'; $osT1 = $os2.doc[0]; $osT2 = $os2.doc[1]
+Kiem ($os2.ok -and $osT1.dau_phun -eq 120 -and $osT2.dau_phun -eq 29 -and (OsGan $osT1.ong_m ((OsM $osXo) / 1000) 0.5) -and (OsGan $osT2.ong_m ((OsM $osHo2) / 1000) 0.5) -and "$($osT1.canh_bao) $($osT2.canh_bao)" -notmatch 'n\u1ed1i \u1ed1ng|T\u1ef1 n\u1ed1i|ch\u1eef DN') "so_do_chua_chay doc du mang, khong dut noi, chu DN dung ong ($($osT1.canh_bao) $($osT2.canh_bao))"
+# --- goi lai ---
+$os3 = DocKq 'os3'; $osD3 = @(OsDoc 'osd3'); $osX3 = OsKhung $osD3 0 @(-3000, -1000, 37000, 31000); $osX4 = OsKhung $osD3 0 @(-3000, -1000, 37000, 31000) 100000
+Kiem ($os3.ok -and $os3.tuyen[0].thay -gt 0 -and (OsOng $osX3).Count -eq $osXo.Count + 1 -and @(OsOng $osX3 'PCCC_ONG_DN50').Count -eq 1 -and (OsOng $osX4).Count -eq $osXo.Count -and @($osX4).Count -eq @($osX).Count -and @($osX3 | Where-Object loai -eq 'MTEXT').Count -le @($osX | Where-Object loai -eq 'MTEXT').Count + 2) 'goi lai: thay tron mang cu, giu ong ve tay va tang chep sang cho khac'
+Kiem ("$($os3.tuyen[0].canh_bao)" -match '\u1ed1ng c\u00f3 s\u1eb5n') 'ong ve tay cat ong moi: co canh bao'
+# --- sai dau vao ---
+$os5 = DocKq 'os5'; $osTruoc = (OsDoc 'osd4' | ForEach-Object dong | Sort-Object) -join "`n"; $osSau = (OsDoc 'osd5' | ForEach-Object dong | Sort-Object) -join "`n"
+Kiem ($os5.loi.Count -eq 8 -and $os5.ve -eq 0 -and $os5.xoa -eq 0 -and $osTruoc -eq $osSau -and $os5.loi[0].ly_do -match 'nguon' -and $os5.loi[2].ly_do -match 'SPR_DAU' -and $os5.loi[3].ly_do -match 'dn' -and $os5.loi[4].ly_do -match 'truc' -and $os5.loi[5].ly_do -match 'qua' -and $os5.loi[6].ly_do -match 'qua' -and $os5.loi[7].ly_do -match 'xi\u00ean') "dau vao sai: 8 loi, mang cu con nguyen ($(($os5.loi | ForEach-Object ly_do) -join '; '))"
+# --- ban ve met ---
+$osm = DocKq 'osm'; $osDm = @(OsDoc 'osdm')
+Kiem ($osm.ok -and $osm.tuyen[0].m.DN80 -eq $osK[4].m.DN80 -and $osm.tuyen[0].m.DN25 -eq $osK[4].m.DN25 -and @($osDm | Where-Object { $_.lop -eq 'PCCC_NHAN' -and $_.ten -eq '0.2500' }).Count -ge 12 -and (OsGan (OsM (OsOng $osDm)) ((OsM $osHo2) / 1000) 0.01)) 'ban ve met: cung so met, chu cao 0,25'
+} catch { Kiem $false "ong_spr: $($_.Exception.Message) (dong $($_.InvocationInfo.ScriptLineNumber))" }
