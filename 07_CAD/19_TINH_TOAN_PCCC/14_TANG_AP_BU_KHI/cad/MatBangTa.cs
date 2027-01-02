@@ -19,7 +19,7 @@ namespace TKPCCC
     public partial class Lenh
     {
         const string TT_TA_ONG = "PCCC_TT_TA_ONG", TT_TA_MIENG = "PCCC_TT_TA_MIENG", TT_TA_VAN = "PCCC_TT_TA_VAN", TT_TA_NHAN = "PCCC_TT_TA_NHAN", TT_TA_AP = "PCCC_TT_TA_AP";
-        const double TT_TA_DAY_LAM = 0.2; const int TT_TA_CAO_LAM = 1000, TT_TA_CAO_XA = 300; // đề xuất: đáy lam cách sàn 0,2 m; lam cao tới 1.000 mm, van xả áp tới 300 mm
+        const double TT_TA_DAY_LAM = 0.2; const int TT_TA_CAO_LAM = 1000, TT_TA_CAO_XA = 600; const double TT_TA_NGOAI = 6; // đề xuất: đáy lam cách sàn 0,2 m; lam cao tới 1.000 mm, van xả áp tới 600 mm; ngoài nhà phải trống 6 m
         static readonly Regex TT_TA_Q13 = new Regex(@"^([\d.]+) m³/h, [\d.]+ Pa$"); // dòng số của nhãn quạt hút khói (TrinhBayHk.VeTuyen)
 
         /// Một hệ hút khói đọc lại từ bản vẽ, WCS, mét.
@@ -190,13 +190,15 @@ namespace TKPCCC
             {
                 Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead); Extents3d x; Dictionary<string, string> xd = TT_DocXData(e);
                 bool hk = xd.ContainsKey("hk") || xd.ContainsKey("hkphu"); BlockReference br = e as BlockReference; DBText chu = e as DBText;
-                if (!(chu != null || e is MText || e is Dimension || hk && (e is Polyline || br != null)) || xd.ContainsKey("vung")) continue;
+                if (!(chu != null || e is MText || hk && (e is Polyline || br != null)) || xd.ContainsKey("vung")) continue;
                 try { x = e.GeometricExtents; } catch (System.Exception) { continue; }
                 if (!TT_HkTrong(mb.H, new Point2d(x.MinPoint.X, x.MinPoint.Y))) continue;
                 double[] b = cb(x.MinPoint.X, x.MinPoint.Y, x.MaxPoint.X, x.MaxPoint.Y);
-                v.Chan.Add(b.Concat(new double[] { hk && !(e is DBText) ? 3 : e is Dimension ? 2 : 10 }).ToArray());
+                v.Chan.Add(b.Concat(new double[] { hk && chu == null ? 3 : 10 }).ToArray());
                 if (hk && br != null) v.Ban.Add(b);
             }
+            List<Extents3d> kt = new List<Extents3d>(); TT_TaKichThuoc((BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead), tr, Matrix3d.Identity, 0, kt);
+            foreach (Extents3d k in kt) if (TT_HkTrong(mb.H, new Point2d(k.MinPoint.X, k.MinPoint.Y))) v.Chan.Add(cb(k.MinPoint.X, k.MinPoint.Y, k.MaxPoint.X, k.MaxPoint.Y).Concat(new double[] { 1.5 }).ToArray());
             return v;
         }
         static bool TT_TaLaHop(PhongMp p) { return p.LyDoBo.Contains("hộp") || p.Ten != "" && TT_HK_TRUC.IsMatch(ChuVn.BoDau(p.Ten).ToUpperInvariant()); }
@@ -216,7 +218,31 @@ namespace TKPCCC
             List<double[]> tuong; MatBangMp mb = v.Mb; double m = v.M;
             List<Point2d> d = bien.ConvertAll(p => new Point2d((p[0] + mb.GocX) / m, (p[1] + mb.GocY) / m));
             List<Point2d[]> khuc = TT_HkRanhNgoai(v.Nk, v.Can, v.Ds, d, m, out tuong).ConvertAll(c => new Point2d[] { new Point2d(c[3], c[4]), new Point2d(c[5], c[6]) });
-            return s => khuc.Exists(k => CachDoan(k, new Point2d((s.X + mb.GocX) / m, (s.Y + mb.GocY) / m)) * m < 0.05);
+            List<Point2d[]> vat = v.Can.ToList();                       // sau tường còn tường, bậc thang là buồng chưa có vùng, không phải ngoài nhà
+            return s =>
+            {
+                double[] a = s.Ra(s.Day + 0.05, 0), b = s.Ra(s.Day + TT_TA_NGOAI, 0); Point2d p = new Point2d((a[0] + mb.GocX) / m, (a[1] + mb.GocY) / m), q = new Point2d((b[0] + mb.GocX) / m, (b[1] + mb.GocY) / m);
+                Point2d[] tia = { p, q };
+                return !v.Nk.Bac.Exists(k => CachDoan(tia, k[0] + (k[1] - k[0]) * 0.5) * m < 1.5) && khuc.Exists(k => CachDoan(k, new Point2d((s.X + mb.GocX) / m, (s.Y + mb.GocY) / m)) * m < 0.05) && !vat.Exists(k => TT_TaCatNhau(p, q, k[0], k[1]));
+            };
+        }
+
+        static bool TT_TaCatNhau(Point2d a, Point2d b, Point2d c, Point2d d)
+        {
+            Func<Point2d, Point2d, Point2d, double> w = (p, q, r) => (q.X - p.X) * (r.Y - p.Y) - (q.Y - p.Y) * (r.X - p.X);
+            return w(a, b, c) * w(a, b, d) < 0 && w(c, d, a) * w(c, d, b) < 0;
+        }
+
+        /// Kích thước nằm trong block kiến trúc: nhãn phải né.
+        static void TT_TaKichThuoc(BlockTableRecord b, Transaction tr, Matrix3d tf, int sau, List<Extents3d> ra)
+        {
+            foreach (ObjectId id in b)
+            {
+                Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead); BlockReference br = e as BlockReference;
+                if (br != null && sau < 3 && !br.BlockTableRecord.IsNull) TT_TaKichThuoc((BlockTableRecord)tr.GetObject(br.BlockTableRecord, OpenMode.ForRead), tr, tf * br.BlockTransform, sau + 1, ra);
+                if (!(e is Dimension)) continue;
+                try { Extents3d x = e.GeometricExtents; x.TransformBy(tf); ra.Add(x); } catch (System.Exception) { }
+            }
         }
 
         // ---------- hình ----------
@@ -254,7 +280,7 @@ namespace TKPCCC
                 double cao = v.Cao, hang = 1.6 * cao, w = dong.Max(s => HinhPhang.RongChu(s, cao)) + (khung ? cao : 0), ch = dong.Count * hang;
                 double[] p = TimChoTa.Nhan(hinh, w, ch, cao, false, v.Chan); double y1 = p[1] + ch / 2, y0 = p[1] - ch / 2;
                 for (int i = 0; i < dong.Count; i++) TT_TaChu(v, p[0], y1 - (i + 0.5) * hang, dong[i], TT_TA_NHAN);
-                v.Chan.Add(new double[] { p[0] - w / 2, y0, p[0] + w / 2, y1, 10 });
+                v.Chan.Add(new double[] { p[0] - w / 2 - cao / 2, y0 - cao / 2, p[0] + w / 2 + cao / 2, y1 + cao / 2, 10 });
                 if (khung) for (int i = 0; i < dong.Count; i++) TT_TaNet(v, TT_TA_NHAN, true, new double[][] { new double[] { p[0] - w / 2, y1 - i * hang }, new double[] { p[0] + w / 2, y1 - i * hang }, new double[] { p[0] + w / 2, y1 - (i + 1) * hang }, new double[] { p[0] - w / 2, y1 - (i + 1) * hang } });
                 if (!dan) return;
                 double cx = (hinh[0] + hinh[2]) / 2, cy = (hinh[1] + hinh[3]) / 2, gan = cx > p[0] ? p[0] + w / 2 : p[0] - w / 2, xa = cx > p[0] ? p[0] - w / 2 : p[0] + w / 2;
@@ -345,7 +371,7 @@ namespace TKPCCC
                         TT_TaGhiDo(dsDo, k, "lam bù khí cách miệng hút khói gần nhất (mặt bằng)", TimChoTa.Gan(s, mieng), double.NaN, v.Cho(new double[] { s.X, s.Y }), "");
                         if (cuaXa.Count > 0) TT_TaGhiDo(dsDo, k, "cửa lấy gió cách cửa xả khói", TimChoTa.Gan(s, cuaXa), xa5, v.Cho(new double[] { s.X, s.Y }), "D.9 d, D.13 c");
                     }
-                    luuY.Add(k.Ten() + ", " + vg.Key + ": " + lam.Count + " lam " + Hk.VietCo(rong, cao) + " là cỡ THÔNG THOÁNG (Q / " + HangSo.So(PhienTangAp.DU_LIEU, "v_bu") + " m/s, D.13 f, D.14.5 a); lam có nan chắn thì cộng thêm theo catalogue. Mép dưới cách sàn " + SoVn.VietGon(TT_TA_DAY_LAM, 2) + " m là đề xuất.");
+                    luuY.Add(k.Ten() + ", " + vg.Key + ": " + lam.Count + " lam " + Hk.VietCo(rong, cao) + " là cỡ THÔNG THOÁNG (Q / " + HangSo.So(PhienTangAp.DU_LIEU, "v_bu") + " m/s, D.13 f, D.14.5 a); lam có nan chắn thì cộng thêm theo catalogue. Mép dưới cách sàn " + SoVn.VietGon(TT_TA_DAY_LAM, 2) + " m là đề xuất." + (t.Sot != "" ? " Máy không đọc được tên tầng: là tầng hầm, tường giáp đất thì chạy lại với dat TA_BUKIEU = quạt." : ""));
                     if (Hk.Tim(k.He.Ts, "TA_BUKIEU").Nguon != NguonSo.Nhap && hut.Vung.Count == 1) { PhienTangAp.Dat(k.He, "TA_BUKIEU", ThamSoTa.BU[1], NguonSo.BanVe); PhienTangAp.Dat(k.He, "TA_ALO", SoVn.VietGon(lam.Count * rong * cao * 1e-6, 3), NguonSo.BanVe); }
                 }
                 else
@@ -355,7 +381,7 @@ namespace TKPCCC
                     if (f < 1) { kv = new KqTa { He = k.He, Rong = k.Rong, Cao = k.Cao, QMieng = k.QMieng * f }; CotApHk.ChonCo(k.QQuat * f, Hk.So(k.He.Ts, "TA_VO"), (int)Hk.So(k.He.Ts, "TA_CAONH"), 0, 0, out kv.RongNhanh, out kv.CaoNhanh); CotApHk.ChonCo(kv.QMieng, Hk.So(k.He.Ts, "TA_VM"), 1000, 0, 0, out kv.RongMieng, out kv.CaoMieng); }
                     List<double[]> tranh = mieng;
                     ChoTa c = TimChoTa.Truc(t.Mb, bien, kv.RongMieng / 1000.0, a, b, kv.RongNhanh / 1000.0, true, v.Hop, null, ngoai, i => TT_TaBen(t, i), 4, v.Ban, s => 20 - Math.Min(20, TimChoTa.Gan(s, tranh)));
-                    string vi = epQuat ? "người dùng chọn quạt bù" : v.Ham ? "tầng hầm, tường ngoài giáp đất" : "không có mảng tường ngoài đặc nào đủ rộng cho lam";
+                    string vi = epQuat ? "người dùng chọn quạt bù" : v.Ham ? "tầng hầm, tường ngoài giáp đất" : "không có mảng tường ngoài đặc nào đủ rộng cho lam mà cách cửa xả khói " + xa5 + " m, cách miệng hút " + TimChoTa.XA_HUT + " m";
                     if (c == null) { kq["chua_ve"] = vi; luuY.Add(k.Ten() + ", " + vg.Key + ": " + vi + ", cũng không có chỗ chắc cho trục bù khí " + Hk.VietCo(k.Rong, k.Cao) + " sát vùng (quanh " + v.Cho(new double[] { bien.Average(p => p[0]), bien.Average(p => p[1]) }) + "): CHƯA VẼ. Cần " + SoVn.Viet(q, 0) + " m³/h, miệng " + Hk.VietCo(kv.RongMieng, kv.CaoMieng) + "; kỹ sư chọn hộp kỹ thuật, hoặc bù qua cửa, ram dốc (D.14.5)."); continue; }
                     TT_TaVeTruc(v, kv, c, true, TT_TaEi(k, v, c, vg.Key), k.MiengTang);
                     tren = TT_TA_DAY_LAM + kv.CaoMieng / 1000.0; kq["truc"] = Hk.VietCo(k.Rong, k.Cao); kq["mieng"] = Hk.VietCo(kv.RongMieng, kv.CaoMieng); kq["tai"] = v.Cho(c.Tam());

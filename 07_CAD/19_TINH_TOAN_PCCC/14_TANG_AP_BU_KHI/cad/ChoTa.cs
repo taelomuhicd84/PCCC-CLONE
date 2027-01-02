@@ -26,7 +26,7 @@ namespace TKPCCC.TinhToan.TangAp
 
     public static class TimChoTa
     {
-        public const double BUOC = 0.1, DAY_MAX = 0.45, HO_TUONG = 0.15; // bước dò dọc tường; tường dày hơn là cột, hai lớp; ranh phòng cách mặt tường tới HO_TUONG vẫn là tựa tường
+        public const double BUOC = 0.1, DAY_MAX = 0.45, HO_TUONG = 0.15, XA_HUT = 3; // bước dò dọc tường; tường dày hơn là cột, hai lớp; ranh phòng cách mặt tường tới HO_TUONG vẫn là tựa tường; lam gần miệng hút hơn XA_HUT thì khí bù bị hút thẳng ra (đề xuất)
         const double HO_VAN = 0.35, SAT = 0.05, XA_HOP = 6, MEP = 0.1;   // trục lùi khỏi tường để đủ chỗ vẽ MFD; trục không van thì sát tường; hộp kỹ thuật xa hơn thì thôi; miệng cách đầu tường
 
         /// Các chỗ rộng "rong" trên tường đặc quanh buồng: cả hai đầu và giữa đều có tường phía sau, không chạm cửa.
@@ -170,11 +170,11 @@ namespace TKPCCC.TinhToan.TangAp
             return tot;
         }
 
-        /// Lam bù khí: n lam rộng "rong" trên tường ngoài, lam đầu xa miệng hút gần nhất nhất có thể, cách cửa xả khói từ cachXa khi còn chỗ. Trả null khi không đủ chỗ cho n lam.
+        /// Lam bù khí: n lam rộng "rong" trên tường ngoài, lam đầu xa miệng hút gần nhất nhất có thể, cách cửa xả khói từ cachXa, cách miệng hút từ XA_HUT. Trả null khi không đủ chỗ cho n lam.
         public static List<KheTa> Lam(MatBangMp mb, List<double[]> bien, double rong, int n, Predicate<KheTa> ngoai, List<double[]> hut, List<double[]> xa, double cachXa, List<double[]> ban)
         {
             List<KheTa> kq = new List<KheTa>(), co = Khe(mb, bien, rong).FindAll(s => ngoai(s) && !ban.Exists(x => De(Hop(new List<double[]> { s.Ra(-0.1, -rong / 2), s.Ra(s.Day + 0.8, rong / 2), s.Ra(-0.1, rong / 2), s.Ra(s.Day + 0.8, -rong / 2) }), x, 0)));
-            if (co.Exists(s => Gan(s, xa) >= cachXa)) co.RemoveAll(s => Gan(s, xa) < cachXa);
+            co.RemoveAll(s => Gan(s, xa) < cachXa || Gan(s, hut) < XA_HUT);
             foreach (KheTa s in co.OrderByDescending(x => Math.Round(Gan(x, hut), 2)).ThenByDescending(x => Math.Round(x.Bien, 1)))
             {
                 if (kq.Exists(x => Math.Sqrt((x.X - s.X) * (x.X - s.X) + (x.Y - s.Y) * (x.Y - s.Y)) < rong + 0.3)) continue;

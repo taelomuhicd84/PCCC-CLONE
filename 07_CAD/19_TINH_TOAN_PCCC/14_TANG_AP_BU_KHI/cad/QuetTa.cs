@@ -19,6 +19,7 @@ namespace TKPCCC
         const string TT_TA_CAO_CUA = "2,1";                             // m, quy ước: mặt bằng không ghi chiều cao cửa
         const double TT_TA_KHOP = 0.5, TT_TA_BUONG = 1.5;               // m: hai cửa, hai buồng ở hai tầng cách nhau chừng này là một
         const double TT_TA_GIENG_MAX = 25;                              // m², quy ước: ô lớn hơn không phải một giếng thang máy
+        const double TT_TA_DEM_MAX = 60;                                // m², quy ước: vùng lớn hơn mà có nhãn áp dư là vùng đã gộp cả khoang đệm
         const int TT_TA_BAC = 4;                                        // số nét bậc trong phòng để coi là có vế thang
 
         static readonly Regex TT_TA_PA = new Regex(@"(?<!\d)(\d+)\s*(?:PA)?\s*[~÷–-]\s*(\d+)\s*PA\b"),
@@ -66,7 +67,7 @@ namespace TKPCCC
                 }
             foreach (TT_TangTa t in kq)
             {
-                TT_TaXepLoai(db, t, kq.IndexOf(t));
+                TT_TaXepLoai(db, t, kq.IndexOf(t), luuY);
                 foreach (TT_PhTa p in t.Ph.Where(x => x.Loai == LoaiHe.KhoangDem)) TT_TaGop(t, p);
                 // Phòng nhỏ kín chỉ mở ra khoang đệm mà bộ nhận vùng bỏ, không phải WC: đoán là giếng thang máy
                 foreach (TT_PhTa p in t.Ph.Where(x => x.Loai == null && x.P.LyDoBo != "" && !x.P.LyDoBo.Contains("WC") && x.Bac < TT_TA_BAC && x.A > 1.5 && x.A < 9))
@@ -172,10 +173,10 @@ namespace TKPCCC
             return thuongMai ? "THƯƠNG MẠI" : t.Replace('-', ' ');
         }
 
-        static void TT_TaXepLoai(Database db, TT_TangTa t, int thu)
+        static void TT_TaXepLoai(Database db, TT_TangTa t, int thu, List<string> luuY)
         {
             MatBangMp mb = t.Mb;
-            List<int> bac = new List<int>(); Dictionary<int, List<string>> chu = new Dictionary<int, List<string>>();
+            List<int> bac = new List<int>(); Dictionary<int, List<string>> chu = new Dictionary<int, List<string>>(); List<KeyValuePair<Point2d, string>> nhanPa = new List<KeyValuePair<Point2d, string>>();
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 NenKhoi nk = DungNenKhoi(db, tr, false, mb.H);
@@ -184,6 +185,11 @@ namespace TKPCCC
                 {
                     int i = mb.PhongTai(c.Key.X * mb.M - mb.GocX, c.Key.Y * mb.M - mb.GocY);
                     if (i < 0) continue;
+                    if (TT_TaLaPa(c.Value))
+                    {
+                        nhanPa.Add(c);                                  // khoang đệm vẽ thêm chờm lên vùng lớn: nhãn là của vùng nhỏ nhất
+                        i = Enumerable.Range(0, mb.Phong.Count).Where(j => mb.Phong[j].Trong(c.Key.X * mb.M - mb.GocX, c.Key.Y * mb.M - mb.GocY)).OrderBy(j => mb.Phong[j].A()).DefaultIfEmpty(i).First();
+                    }
                     if (!chu.ContainsKey(i)) chu[i] = new List<string>();
                     chu[i].Add(Regex.Replace(c.Value, @"\s+", " ").Trim());
                 }
@@ -193,7 +199,7 @@ namespace TKPCCC
             }
             for (int i = 0; i < mb.Phong.Count; i++)
             {
-                PhongMp p = mb.Phong[i];
+                PhongMp p = mb.Phong[i]; int i0 = i;
                 List<string> c = chu.ContainsKey(i) ? chu[i] : new List<string>();
                 double x0 = p.Bien.Min(q => q[0]), x1 = p.Bien.Max(q => q[0]), y0 = p.Bien.Min(q => q[1]), y1 = p.Bien.Max(q => q[1]);
                 TT_PhTa h = new TT_PhTa { Mb = mb, T = thu, I = i, Bac = bac.Count(b => b == i), X = (x0 + x1) / 2, Y = (y0 + y1) / 2, A = p.A(), W = x1 - x0, H = y1 - y0 };
@@ -208,7 +214,12 @@ namespace TKPCCC
                 else if (gieng != null && h.Bac < TT_TA_BAC && h.A < TT_TA_GIENG_MAX) { h.Loai = LoaiHe.GiengThang; h.Ten = gieng; }
                 else if (!wc && (p.LyDoBo.Contains("buồng thang") && (h.Bac >= TT_TA_BAC || !p.LyDoBo.Contains("thang máy")) || h.Bac >= TT_TA_BAC && khongTen && h.A < 40)) { h.Loai = LoaiHe.BuongThang; h.Vi = h.Bac >= TT_TA_BAC ? "có " + h.Bac + " nét bậc thang" : "hình buồng thang"; }
                 else if (p.LyDoBo.Contains("thang máy") && h.A < 12) { h.Loai = LoaiHe.GiengThang; h.Vi = "hình giếng thang máy"; }
-                else if (h.Pa) h.Loai = LoaiHe.KhoangDem;
+                else if (h.Pa && h.A < TT_TA_DEM_MAX && PhanLoaiHk.Nhom(p.Ten) != NhomHk.Gara) h.Loai = LoaiHe.KhoangDem;
+                else if (h.Pa)
+                {
+                    KeyValuePair<Point2d, string> nh = nhanPa.FirstOrDefault(k => mb.PhongTai(k.Key.X * mb.M - mb.GocX, k.Key.Y * mb.M - mb.GocY) == i0);
+                    luuY.Add("Nhãn áp dư \"" + pa + "\" ở " + ToaDoGon(nh.Key) + " nằm trong vùng " + p.Ten + " " + SoVn.VietGon(h.A, 0) + " m²: vùng này gộp cả khoang đệm nên chưa tính tăng áp. Vẽ polyline kín quanh khoang đệm trên layer " + LAYER_VUNG + " rồi chạy lại.");
+                }
                 if (h.Ten != "") h.Vi = p.TenMay && h.Ten == p.Ten && !c.Contains(p.Ten) ? "có vế thang, bản vẽ không ghi tên" : "chữ \"" + h.Ten + "\"";
                 if (h.Pa) h.Vi = (h.Vi == "" ? "" : h.Vi + ", ") + "nhãn áp dư \"" + pa + "\"";
                 t.Ph.Add(h);
