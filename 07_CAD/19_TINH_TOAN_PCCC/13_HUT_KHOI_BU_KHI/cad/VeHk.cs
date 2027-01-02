@@ -202,7 +202,7 @@ namespace TKPCCC
             if (PhienHutKhoi.Goc == null) return new int[2];
             ObjectId kieu = DamBaoKieuChu(db, tr);
             string ten = PhienHutKhoi.TenHe();
-            List<int> lap = new List<int>();
+            List<int[]> lap = new List<int[]>();
             HinhPhang h = TrinhBayHk.Hinh(kq, TT_HkCaoChu(), lap);
             int soNhan = kq.Tuyen == null ? 0 : kq.Tuyen.Nut.Count - 1, nut = 0;
             foreach (NetPhang n in h.Net)
@@ -228,14 +228,14 @@ namespace TKPCCC
             {
                 ChuPhang c = h.Chu[i];
                 Dictionary<string, string> dau = TT_HkDau("hkphu", ten);
-                if (i < soNhan + lap.Count) // Chu[i] là nhãn của Nut[i + 1], sau đó tới nhãn lặp
+                if (i < lap.Count) // nhãn cỡ ống
                 {
-                    int doan = i < soNhan ? i + 1 : lap[i - soNhan];
+                    int doan = lap[i][0];
                     NutHk n = kq.Tuyen.Nut[doan], ch = kq.Tuyen.Nut[n.Cha];
                     dau["co"] = Hk.VietCo(n.Rong, n.Cao);
                     double dx = (n.X + ch.X) / 2 - c.U, dy = (n.Y + ch.Y) / 2 - c.V, cs = Math.Cos(c.Goc), sn = Math.Sin(c.Goc);
                     dau["tim"] = SoVn.Inv(dx * cs + dy * sn, 3) + ";" + SoVn.Inv(dy * cs - dx * sn, 3); // từ chữ tới giữa đoạn ống, theo hướng chữ, m: chữ nằm xa tim (tỉ lệ in nhỏ) vẫn biết của đoạn nào
-                    dau["nut"] = doan.ToString();
+                    dau["nut"] = doan.ToString(); dau["khuc"] = lap[i][1].ToString();
                     if (n.CoTay) dau["tay"] = "1";
                 }
                 else if (c.Lop == Hk.LOP_SOAT)

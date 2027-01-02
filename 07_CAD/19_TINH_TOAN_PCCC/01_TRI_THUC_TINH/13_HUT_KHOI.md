@@ -292,11 +292,12 @@ Lệnh `PCCC_TT_HK_TUDONG`, nút **Tự động từ vùng**. Kết quả chỉ 
 Block động có đúng tên tham số như block mẫu thì đổi cỡ theo ống: ống `Rong`, `Dai`; co `Rong`, `Kieu`; côn `Rong1`, `Rong2`, `Dai`; tê, chữ thập `Rong1`, `Rong2`, `RongN`; chạc ba `Rong`, `RongN`; miệng `Rong`, `Cao`; van `Rong`, `Loai`; quạt `Rong`, `Cao`, `Kieu`. Block khác thì máy co giãn cho khít khung block mẫu.
 
 ### 11.6 Hình trên mặt bằng
-- Ống hai nét, màu 6. `RỘNGxCAO EInn` nằm giữa lòng ống, xoay theo ống; đoạn dài ghi lặp; lòng hẹp hơn chữ thì đặt sát ngoài ống. Sửa một nhãn là đủ cho cả đoạn. Cạnh miệng: `SEAG <cỡ> + OBD`.
+- Ống hai nét, màu 6. `RỘNGxCAO EInn` nằm giữa lòng ống, xoay theo ống; đoạn dài ghi lặp; lòng hẹp hơn chữ thì đặt sát ngoài ống. Các đoạn thẳng hàng cùng cỡ, chỉ bị miệng hút cắt ra, chung một nhãn in; sửa nhãn đó là đổi cỡ cả khúc thẳng. Chỉ đổi một đoạn thì kéo bề rộng ống, hoặc sửa nhãn của đoạn đó ở layer `PCCC_TT_HK_SOAT`. Cạnh miệng: `SEAG <cỡ> + OBD`; các miệng sát nhau hơn bề dài nhãn thì chung nhãn, vd `4 x SEAG 400x400 + OBD`.
 - EI ống theo D.9 b: gara kín 60, còn lại trong khoang cháy 30, ống đứng 45. EI van theo D.9 c: gara 60, hút thẳng từ phòng 45, hành lang, sảnh 30. Ống ra ngoài khoang cháy (EI 120) máy không tự biết, phải chọn lại ô Giới hạn chịu lửa.
 - Quạt ở tường ngoài: thân quạt nằm dọc ống ở đoạn thẳng đầu tiên đủ chỗ kể từ tường, côn và nối mềm hai đầu, khung bao, khung số liệu, louver + lưới côn trùng ở tường. Không đoạn nào đủ dài thì chỉ vẽ ký hiệu quạt và nhắc kèm toạ độ. Hệ này không qua giếng thu khói nên không vẽ van MFD; gõ ô Số van chặn lửa thì máy vẽ.
 - Trục đứng: chữ nhật đỏ, nét dẫn `TRỤC ĐỨNG <cỡ>` kèm tên hệ; van MFD sát trục. Muốn kéo quạt dọc ống thì bật layer `PCCC_TT_HK_SOAT`, kéo ô ký hiệu ở tường.
-- Chuỗi kích thước từ mặt tường (ranh vùng) qua tim từng miệng thẳng hàng.
+- Chuỗi kích thước từ mặt tường (ranh vùng) qua tim từng miệng thẳng hàng, nằm bên không có ống nhánh.
+- Chỗ nối ống góc lẻ, hai chỗ nối quá sát nhau: máy không vẽ phụ kiện, khoanh vòng ở layer không in và ghi toạ độ ở Lưu ý.
 - Không in: tim ống (`PCCC_TT_HK_TUYEN`), ranh vùng (`PCCC_TT_HK_VUNG`), số nút, m³/h từng đoạn, tên vùng (`PCCC_TT_HK_SOAT`).
 - Phòng đã xét là không phải hút: ghi lý do ngay trong phòng. Lý do còn phải xem lại (công năng, số tầng) thì ghi ở layer không in. Phòng hẹp không vừa chữ thì kể ở Lưu ý.
 - Nhắc thêm: ống rộng hơn 0,75 m phải xét đầu phun dưới ống (TCVN 7336:2021, 5.2.15); hệ chưa có bù khí (D.14.5).

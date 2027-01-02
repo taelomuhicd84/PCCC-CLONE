@@ -129,7 +129,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 if (pk[k] == null) continue;
                 kq.Add(pk[k]);
                 if (pk[k].VaiTro != "") continue;
-                hong++;
+                hong++; pk[k].Lop = Hk.LOP_SOAT;
                 double d = nut[k].Rong;
                 foreach (int c in t.Con(k)) d = Math.Max(d, nut[c].Rong);
                 d /= 2000;                                              // vòng tròn che chỗ các ống gặp nhau
@@ -197,7 +197,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             }
 
             if (vuong.Count > 0) luuY.Add(vuong.Count + " chỗ hẹp (nút " + string.Join(", ", vuong.ConvertAll(x => x.ToString()).ToArray()) + ") không đủ chỗ cho co cong: vẽ co vuông, khi lắp phải có cánh hướng dòng. Số tính vẫn theo r/W = " + SoVn.VietGon(r, 2) + "; muốn tính theo co vuông thì đặt ô bán kính co = 0.");
-            if (hong > 0) luuY.Add(hong + " chỗ nối ống góc lẻ hoặc quá sát nhau, không có phụ kiện mẫu khớp: vẽ vòng tròn ở chỗ nối, kỹ sư tự sửa hình.");
+            if (hong > 0) luuY.Add(hong + " chỗ nối ống góc lẻ hoặc quá sát nhau, không có phụ kiện mẫu khớp: vẽ vòng tròn ở chỗ nối (layer không in), kỹ sư tự sửa hình.");
             if (matCon > 0) luuY.Add(matCon + " chỗ đổi cỡ không còn đoạn thẳng để vẽ côn: hai cỡ ống nối sát nhau trên hình.");
             if (conNgan > 0) luuY.Add(conNgan + " côn chuyển phải vẽ ngắn hơn " + CON_NGAN + " mm vì đoạn ống không đủ dài: dời quạt hoặc nút ống ra xa hơn.");
             if (ngan > 0) luuY.Add(ngan + " đoạn ống nằm lọt trong khung quạt: dời quạt hoặc nút ống ra xa hơn.");

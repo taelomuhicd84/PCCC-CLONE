@@ -424,10 +424,18 @@ namespace TKPCCC
             };
         }
 
+        const int TT_IN_MAX = 2000;                                     // ký tự mỗi dòng: dòng dài quá khoảng 4.000 ký tự thì accoreconsole ngừng ghi ra từ đó, lệnh vẫn chạy xong mà nhìn như treo. Dòng nối tiếp mở đầu bằng [TKPCCC_TT+]
+
         static void TT_In(Editor ed, string viec, string noiDung)
         {
             if (ed == null) return;
-            ed.WriteMessage("\n[TKPCCC_TT] " + viec + " " + noiDung);
+            string s = "\n[TKPCCC_TT] " + viec + " " + noiDung;
+            for (int i = 0, n; i < s.Length; i += n)
+            {
+                n = Math.Min(TT_IN_MAX, s.Length - i);
+                while (n > 1 && s[i + n - 1] == ' ') n--;               // console bỏ dấu cách cuối dòng
+                ed.WriteMessage((i > 0 ? "\n[TKPCCC_TT+] " : "") + s.Substring(i, n));
+            }
         }
     }
 }

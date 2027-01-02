@@ -30,6 +30,7 @@ namespace TKPCCC
                 if (!daDo.TryGetValue(khoa, out k)) daDo[khoa] = k = TT_HkDoKhoi(db, tr, vaiTro, so, chon);
                 return k;
             };
+            List<string> hong = new List<string>();
             bool tuong = kieu == "Quat";
             HinhHk ve = kq.Ve = PhienHutKhoi.Tho.Ve = kieu == null ? null : new HinhHk { Truc = !tuong };
             foreach (KhoiHk k in PhuKienHk.Dung(kq.Tuyen, kq.Ts, doKhoi, PhienHutKhoi.LuuY, dsQuat.Count == 0 ? 0 : TT_HkDocTuong(tr, dsQuat[0], m), tuong))
@@ -37,6 +38,7 @@ namespace TKPCCC
                 if (ve != null && k.So.ContainsKey("DaiKhung")) ve.Quat = new double[] { k.X, k.Y, k.Goc, k.So["DaiKhung"] / 2000, k.So["RongKhung"] / 2000 };
                 if (ve != null && k.VaiTro == "HK_VAN") ve.Van = new double[] { k.X, k.Y, k.Goc, 0.1, k.So["Rong"] / 2000, kq.Tuyen.Nut[k.Nut].Rong, kq.Tuyen.Nut[k.Nut].Cao };
                 if (k.VaiTro == "HK_QUAT") { quat = k; kq.OngDung = PhienHutKhoi.Tho.OngDung = k.So["Rong"] < kq.Tuyen.Nut[0].Rong; PhienHutKhoi.Tho.CoVe = Hk.VietCo(kq.Tuyen.Nut[0].Rong, kq.Tuyen.Nut[0].Cao); continue; }      // quạt đã có trên bản vẽ, chỉ chỉnh lại
+                if (k.Lop == Hk.LOP_SOAT) { Point3d p = TT_HkRa(k.X, k.Y, m); hong.Add(ToaDoGon(new Point2d(p.X, p.Y))); }
                 Dictionary<string, string> dau = TT_HkDau("hkphu", ten);
                 dau["nut"] = k.Nut.ToString(CultureInfo.InvariantCulture);
                 foreach (List<double[]> n in k.Net)
@@ -49,7 +51,9 @@ namespace TKPCCC
                 if (k.VaiTro == "HK_ONG") { dau["co"] = Hk.VietCo(kq.Tuyen.Nut[k.Nut].Rong, kq.Tuyen.Nut[k.Nut].Cao); dau["tim"] = SoVn.Inv(k.Giua, 3); }
                 TT_HkChen(db, tr, k, TT_HkRa(k.X, k.Y, m), k.VaiTro == "HK_VAN" ? Hk.LOP_VAN : Hk.LOP_ONG, dau);
             }
+            if (quat != null && kieu != null) quat.Chon["Kieu"] = kieu;  // quạt vẽ dọc ống thì không qua doKhoi
             if (quat != null) TT_HkChinhThietBi(db, tr, ten, quat, m);
+            if (hong.Count > 0) TT_HkNhac("Chỗ nối ống chưa có hình khớp ở: " + string.Join("; ", hong.ToArray()) + ".");
             if (tuong && ve.Quat == null)
             {
                 NutHk q0 = kq.Tuyen.Nut[0]; Point3d p = TT_HkRa(q0.X, q0.Y, m);

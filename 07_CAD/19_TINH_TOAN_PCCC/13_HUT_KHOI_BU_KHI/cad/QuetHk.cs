@@ -432,7 +432,7 @@ namespace TKPCCC
             int rM, cM; Hk.DocCo(Hk.Chu(PhienHutKhoi.DamBaoThamSo(), "HK_MIENG"), out rM, out cM);
             ThoHk tho = new ThoHk { He = ten };
             int dem = 0, soQuat = 0, khac = 0;
-            Dictionary<string, List<NhanHk>> nhanGiu = new Dictionary<string, List<NhanHk>>(); HashSet<string> nhanMoi = new HashSet<string>(); Dictionary<string, NhanHk> ongTay = new Dictionary<string, NhanHk>(); // theo đoạn: các nhãn tay=1 chữ không đổi; đoạn có nhãn vừa sửa; HK_ONG vừa kéo
+            Dictionary<string, List<NhanHk>> nhanGiu = new Dictionary<string, List<NhanHk>>(); HashSet<string> nhanMoi = new HashSet<string>(); Dictionary<string, NhanHk> khucMoi = new Dictionary<string, NhanHk>(); List<KeyValuePair<string, NhanHk>> khuc = new List<KeyValuePair<string, NhanHk>>(); Dictionary<string, NhanHk> ongTay = new Dictionary<string, NhanHk>(); // theo đoạn: các nhãn tay=1 chữ không đổi; đoạn có nhãn vừa sửa; khúc có nhãn in vừa sửa; "khúc|đoạn" và tim của mọi nhãn; HK_ONG vừa kéo
             foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
             {
                 if (++dem % 500 == 0) KiemEsc();
@@ -442,9 +442,10 @@ namespace TKPCCC
                 if (TT_HkXd(xd, "hkphu") == ten)
                 {
                     int r, c; bool docDuoc;
-                    if (TT_HkNhanTay(e, xd, out r, out c, out docDuoc))
+                    bool tay = TT_HkNhanTay(e, xd, out r, out c, out docDuoc);
+                    DBText t = e as DBText; MText mt = e as MText;
+                    if (tay || xd.ContainsKey("khuc") && (t != null || mt != null))
                     {
-                        DBText t = e as DBText; MText mt = e as MText;
                         double[] p = TT_HkTam(e, m);
                         if (p == null) continue;
                         NhanHk n = new NhanHk(); n.X = p[0]; n.Y = p[1]; n.Goc = t != null ? t.Rotation : mt.Rotation; n.Rong = r; n.Cao = c;
@@ -454,12 +455,14 @@ namespace TKPCCC
                             n.X += doc * Math.Cos(n.Goc) - ngang * Math.Sin(n.Goc);
                             n.Y += doc * Math.Sin(n.Goc) + ngang * Math.Cos(n.Goc);
                         }
-                        tho.Nhan.Add(n);
-                        string doan = TT_HkXd(xd, "nut");
-                        if (Hk.VietCo(r, c) != TT_HkXd(xd, "co")) nhanMoi.Add(doan);
+                        string doan = TT_HkXd(xd, "nut"), kh = TT_HkXd(xd, "khuc");
+                        if (kh != "") khuc.Add(new KeyValuePair<string, NhanHk>(kh + "|" + doan, n));
+                        if (tay) tho.Nhan.Add(n);
+                        if (tay && Hk.VietCo(r, c) != TT_HkXd(xd, "co")) { nhanMoi.Add(doan); if (kh != "" && e.Layer.Equals(Hk.LOP_NHAN, StringComparison.OrdinalIgnoreCase)) khucMoi[kh] = n; }
+                        else if (!tay) { }
                         else if (nhanGiu.ContainsKey(doan)) nhanGiu[doan].Add(n); else nhanGiu[doan] = new List<NhanHk> { n };
                     }
-                    else if (!docDuoc) PhienHutKhoi.LuuY.Add("Nhãn \"" + (e is DBText ? ((DBText)e).TextString : ((MText)e).Text) + "\" không đọc được cỡ ống (gõ dạng 400x200): máy chọn lại cỡ đoạn đó.");
+                    if (!docDuoc) PhienHutKhoi.LuuY.Add("Nhãn \"" + (e is DBText ? ((DBText)e).TextString : ((MText)e).Text) + "\" không đọc được cỡ ống (gõ dạng 400x200): máy chọn lại cỡ đoạn đó.");
                     NhanHk o = TT_HkOngTay(e, xd, m);
                     if (o != null && (o.Rong < 100 || o.Rong > 5000)) PhienHutKhoi.LuuY.Add("Ống kéo rộng " + o.Rong + " mm: ngoài khoảng 100 tới 5000 mm, máy giữ cỡ cũ.");
                     else if (o != null) ongTay[TT_HkXd(xd, "nut")] = o;
@@ -493,6 +496,13 @@ namespace TKPCCC
                     }
                     tho.Mieng.Add(g);
                 }
+            }
+            foreach (KeyValuePair<string, NhanHk> o in khuc)            // sửa nhãn in là đổi cả khúc thẳng cùng cỡ; muốn đổi một đoạn thì sửa nhãn ở layer không in hoặc kéo ống
+            {
+                string[] k = o.Key.Split('|'); NhanHk n;
+                if (!khucMoi.TryGetValue(k[0], out n) || nhanMoi.Contains(k[1]) || ongTay.ContainsKey(k[1])) continue;
+                nhanMoi.Add(k[1]);
+                tho.Nhan.Add(new NhanHk { X = o.Value.X, Y = o.Value.Y, Goc = o.Value.Goc, Rong = n.Rong, Cao = n.Cao });
             }
             foreach (KeyValuePair<string, List<NhanHk>> o in nhanGiu)
                 if (ongTay.ContainsKey(o.Key) || nhanMoi.Contains(o.Key)) tho.Nhan.RemoveAll(o.Value.Contains); // lần sửa sau thắng cỡ sửa tay lần trước; đoạn dài có nhiều nhãn, sửa một là đủ

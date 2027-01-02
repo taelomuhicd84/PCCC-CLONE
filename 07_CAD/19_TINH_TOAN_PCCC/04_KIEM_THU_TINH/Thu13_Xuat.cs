@@ -176,23 +176,34 @@ public class Thu13_Xuat
     {
         ThoHk t = new ThoHk { Quat = new double[] { 30, 3 } };
         t.Ong.Add(new List<double[]> { new double[] { 2, 3 }, new double[] { 30, 3 } });
-        foreach (double x in new double[] { 2, 6 }) t.Mieng.Add(new MiengHk { X = x, Y = 3, Rong = 500, Cao = 300 });
+        foreach (double x in new double[] { 2, 6, 20 }) t.Mieng.Add(new MiengHk { X = x, Y = 3, Rong = 500, Cao = 300 });
         VungHk v = new VungHk { A = 192, Ts = ThamSoHk.TaoVung("KHO", 192), Q = 20000, Bien = new List<double[]> { new double[] { 0, 0 }, new double[] { 32, 0 }, new double[] { 32, 6 }, new double[] { 0, 6 } } };
         KqHk kq = new KqHk { Ts = ThamSoHk.TaoMacDinh(), QQuat = 20000, QTinh = 20000 };
         kq.Vung.Add(v); kq.Tuyen = DungTuyenHk.Dung(t, kq.Vung); CotApHk.Tinh(kq);
         kq.Ve = new HinhHk { Truc = true, Van = new double[] { 29, 3, 0, 0.1, 0.6, 1200, 400 } };
-        List<int> lap = new List<int>();
+        List<int[]> lap = new List<int[]>();
         HinhPhang h = TrinhBayHk.Hinh(kq, 0.25, lap);
         int so = kq.Tuyen.Nut.Count - 1;
-        k.Dung("HK-NHAN cỡ + EI nằm giữa lòng ống", h.Chu.GetRange(0, so).TrueForAll(c => Math.Abs(c.V - 3) < 1e-6 && c.Chu.EndsWith(" EI30") && c.Lop == Hk.LOP_NHAN), string.Join("; ", h.Chu.ConvertAll(c => c.Chu + "@" + c.U.ToString("0.#") + "," + c.V.ToString("0.#")).ToArray()));
-        k.Dung("HK-NHAN đoạn 24 m ghi lặp, đúng đoạn", lap.Count > 0 && Enumerable.Range(0, lap.Count).All(i => h.Chu[so + i].Chu == h.Chu[lap[i] - 1].Chu), lap.Count + "");
-        k.Dung("HK-NHAN miệng SEAG + OBD cạnh từng miệng", h.Chu.FindAll(c => c.Chu == "SEAG 500x300 + OBD" && c.Lop == Hk.LOP_NHAN).Count == 2);
+        int so2 = h.Chu.GetRange(0, so).FindAll(c => c.Lop == Hk.LOP_NHAN).Count;
+        k.Dung("HK-NHAN cỡ + EI nằm giữa lòng ống", h.Chu.GetRange(0, so).FindAll(c => c.Lop == Hk.LOP_NHAN).TrueForAll(c => Math.Abs(c.V - 3) < 1e-6 && c.Chu.EndsWith(" EI30")), string.Join("; ", h.Chu.ConvertAll(c => c.Chu + "@" + c.U.ToString("0.#") + "," + c.V.ToString("0.#")).ToArray()));
+        k.Dung("HK-NHAN đoạn 24 m ghi lặp, đúng đoạn", lap.Count > so && Enumerable.Range(0, lap.Count).All(i => h.Chu[i].Chu == h.Chu[lap[i][0] - 1].Chu && h.Chu[lap[i][1] - 1].Lop == Hk.LOP_NHAN), lap.Count + "");
+        k.Dung("HK-NHAN các đoạn thẳng cùng cỡ chung một nhãn in, khác cỡ thì nhãn riêng", so == 3 && so2 == new HashSet<int>(kq.Tuyen.Nut.Skip(1).Select(n => n.Rong)).Count && so2 < so, so2 + "/" + so + " " + string.Join(" ", kq.Tuyen.Nut.ConvertAll(n => Hk.VietCo(n.Rong, n.Cao)).ToArray()));
+        k.Dung("HK-NHAN hai miệng sát nhau chung nhãn kèm số lượng, miệng xa có nhãn riêng", h.Chu.FindAll(c => c.Chu == "2 x SEAG 500x300 + OBD" && c.Lop == Hk.LOP_NHAN).Count == 1 && h.Chu.FindAll(c => c.Chu == "SEAG 500x300 + OBD").Count == 1);
         k.Dung("HK-NHAN trục đứng kèm EI 45, van MFD EI 45 vì hút thẳng từ phòng (D.9 c)", h.Chu.Exists(c => c.Chu.StartsWith("TRỤC ĐỨNG ") && c.Chu.EndsWith(" EI45")) && h.Chu.Exists(c => c.Chu == "MFD 1200x400 EI45"));
         k.Dung("HK-NHAN số nút, m³/h, tên vùng ở layer không in", h.Chu.FindAll(c => c.Chu == "KHO" || c.Chu.EndsWith(" m³/h") || c.Chu.Length == 1).TrueForAll(c => c.Lop == Hk.LOP_SOAT) && h.Chu.Exists(c => c.Lop == Hk.LOP_SOAT && c.Chu.Length == 1));
         List<List<double[]>> kt = TrinhBayHk.ChuoiKt(kq, 0.25);
-        k.Chu("HK-NHAN chuỗi kích thước từ mặt tường qua tim hai miệng tới tường kia", kt.Count + ": " + string.Join(" ", kt[0].ConvertAll(p => p[0].ToString("0.##")).ToArray()), "1: 0 2 6 32 16");
+        k.Chu("HK-NHAN chuỗi kích thước từ mặt tường qua tim ba miệng tới tường kia", kt.Count + ": " + string.Join(" ", kt[0].ConvertAll(p => p[0].ToString("0.##")).ToArray()), "1: 0 2 6 20 32 16");
         List<string> cau = TrinhBayHk.CauOng(kq);
         k.Dung("HK-NHAN câu căn cứ EI, câu thêm đầu phun dưới ống rộng hơn 0,75 m", cau.Exists(s => s.Contains("D.9 b")) && cau.Exists(s => s.Contains("5.2.15")), string.Join("; ", cau.ToArray()));
+        foreach (double yq in new double[] { 0, 6 })                    // ống về quạt rẽ xuống, rẽ lên: chuỗi kích thước nằm bên kia
+        {
+            ThoHk tr = new ThoHk { Quat = new double[] { 12, yq } }; tr.Mieng.AddRange(t.Mieng);
+            tr.Ong.Add(new List<double[]> { new double[] { 2, 3 }, new double[] { 20, 3 } }); tr.Ong.Add(new List<double[]> { new double[] { 12, 3 }, new double[] { 12, yq } });
+            KqHk kr = new KqHk { Ts = kq.Ts, QQuat = 20000, QTinh = 20000, Vung = kq.Vung, Tuyen = DungTuyenHk.Dung(tr, kq.Vung) }; CotApHk.Tinh(kr);
+            double[] q = TrinhBayHk.ChuoiKt(kr, 0.25)[0].Last(); NutHk n1 = kr.Tuyen.Nut[kr.Tuyen.Con(1)[0]];
+            k.Dung("HK-NHAN hai nhánh đối đầu cùng cỡ vào một nút: một nhãn in", TrinhBayHk.Hinh(kr, 0.25).Chu.GetRange(0, kr.Tuyen.Nut.Count - 1).FindAll(c => c.Lop == Hk.LOP_NHAN && c.Chu.StartsWith(Hk.VietCo(n1.Rong, n1.Cao) + " ")).Count == 1, string.Join(" ", kr.Tuyen.Nut.ConvertAll(n => Hk.VietCo(n.Rong, n.Cao)).ToArray()));
+            k.Dung("HK-NHAN chuỗi kích thước tránh ống nhánh, quạt ở y = " + yq, yq == 0 ? q[1] > 3.5 : q[1] < 2.5, q[1] + "");
+        }
         kq.Ve = new HinhHk { Quat = new double[] { 27, 3, 0, 1, 0.8 } };
         h = TrinhBayHk.Hinh(kq, 0.25);
         int dq = h.Chu.FindIndex(c => c.Chu.StartsWith("Quạt "));
