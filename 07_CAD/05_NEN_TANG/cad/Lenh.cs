@@ -33,6 +33,7 @@ namespace TKPCCC
         public string linh_vuc { get; set; } // menu thư viện block: "Kiến trúc" | "Xây dựng" | "PCCC"; trống = PCCC (người dùng 26/11)
         public string loai { get; set; }
         public string ky_hieu { get; set; }
+        public bool chu_thich { get; set; } // ký hiệu chú thích (mũi tên chiều nước, trục ống đứng): vẽ được, không đếm vào khối lượng
         // Chỉ cho mã dây vẽ trên sơ đồ nguyên lý (SoDo.cs): tên layer, loại đường, màu ACI khi phải tạo layer mới.
         public string layer_so_do { get; set; }
         public string net { get; set; }

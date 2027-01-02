@@ -13,7 +13,8 @@ Chỉ có khung "CHI TIẾT: VAN CỔNG OS&Y + CÔNG TẮC DÒNG CHẢY" trên t
 | Mỗi trục, mỗi tầng một nhánh ngang: van OS&Y giám sát → công tắc dòng chảy FS → mũi tên "Sprinkler" | bản mẫu (chi tiết CC-07) |
 | Sau FS của nhánh dưới có ống xả xuống, qua van xả, về trục xả | bản mẫu (chi tiết CC-07: ống DN50 có van về "Ống nước xả DN50") |
 | Ống vượt nhau vẽ nét cầu (nửa vòng) | bản mẫu (chi tiết CC-07) |
-| Ký hiệu OS&Y, FS, AAV | block thư viện `PCCC_Blocks.dwg` (mã `SPR_VAN_OSY_DN*`, `SPR_CTDC`, `SPR_VAN_XK`), chưa vẽ hình thật theo mẫu |
+| Ký hiệu OS&Y, FS, AAV | block thư viện `PCCC_Blocks.dwg` (mã `SPR_VAN_OSY_DN*`, `SPR_CTDC`, `SPR_VAN_XK`); FS, AAV có gốc ở chân: đặt đúng trên tim ống, đỉnh ống |
+| Đầu phun trên sơ đồ | hình nhìn đứng (cần, tam giác, gạch): block `SPR_DAU_UP_SD`, `SPR_DAU_DOWN_SD`, gốc ở đầu ống, `MA_VT` vẫn là mã gốc; mặt bằng dùng block theo mã (nhìn từ trên). Plugin tự đổi khi sơ đồ chèn mã đầu phun |
 | Van xả trên ống xả | nét hình nơ (hai tam giác), TỰ ĐẶT: danh mục chưa có mã van xả |
 | Vạch tầng nét mảnh xám, tam giác cao độ + chữ `±0.000` / `+4.200` trên vạch, tên tầng dưới vạch | TỰ ĐẶT (cách ghi cao độ thông dụng) |
 | Các tầng cách đều `h` (mặc định 3000), không theo cao độ thật | TỰ ĐẶT theo cách kỹ sư hay vẽ (người dùng dặn) |
@@ -67,10 +68,10 @@ Ví dụ dựng lại đúng số liệu trang 11: `07_CAD/01_TRI_THUC_VE/vi_du/
 - Ký hiệu (quy tắc người dùng): dùng block mang mã thiết bị đã có trong bản vẽ, KHÔNG ghi đè bằng thư viện (`NapBlock` chỉ chép mã bản vẽ chưa có; riêng lệnh `PCCC_LIB` vẫn cập nhật).
   Hình block mặc định các mã báo cháy lấy từ nét vector bảng ký hiệu trang 11: `07_CAD/15_THU_VIEN_BLOCK/01_PCCC/hinh_bc.json`, sinh bằng `07_CAD/.claude/skills/tkpccc-cad-console/scripts/hinh_tu_pdf.py`
   (H, S, thiết bị chỉ thị + HL, OS&Y, FS, van báo động); nút ấn, điện trở cuối dây, còi đèn, điện thoại và các mã khác vẽ ở `ve_hinh.py` cùng thư mục. Thư viện cũ còn block mặc định vòng tròn + chữ thì `PCCC_LIB` vẽ lại; block người dùng đã sửa giữ nguyên.
-  Trên sơ đồ ký hiệu phóng so với bảng ký hiệu theo `TlKyHieu` (đo trang 11: đầu báo 1,75; nút ấn 1,95; còi 1,83; FS 1,65; OS&Y 1,43; Ω 0,87).
+  Trên sơ đồ ký hiệu phóng so với bảng ký hiệu theo `TlKyHieu` (đo trang 11: đầu báo 1,75; nút ấn 1,95; còi 1,83; FS 1,35, trước là 1,65 khi gốc còn ở tâm; OS&Y 1,43; Ω 0,87).
 - Dây: mỗi mã dây một layer (`layer_so_do`, `net`, `mau` trong `03_DU_LIEU/vat_tu.json`): `DAY_BC_10` tín hiệu 2C×1,0 Cu-PVC nét đứt (DASHED), `DAY_BC_10_FR` 2C×1 Cu-PVC/FR nét có chữ FR
   (loại đường `PCCC_FR` tạo trong mã), `DAY_NGUON_15` nguồn 2C×1,5 Cu-PVC nét gạch chấm (DASHDOT), `DAY_NGUON_15_FR` nguồn 2C×1,5 Cu-PVC/FR nét liền. Bản vẽ có sẵn layer thì giữ nét/màu người dùng.
-  Bảng ký hiệu in mẫu nét bằng chính layer đó. Dây ngắt qua ký hiệu (trang 11 ký hiệu che dây).
+  Bảng ký hiệu in mẫu nét bằng chính layer đó. Dây ngắt qua ký hiệu (trang 11 ký hiệu che dây); ký hiệu chỉ chạm dây bằng chân (FS, đầu phun) thì dây đi liền.
 - Bảng tính nguồn theo phụ lục C TCVN 7568-14:2025 (công thức C.1, C.2, C.3 ở `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md`): C20 = hs[(IQ×TQ)+FC(IA×TA)], IC = hs[(IQ×tq_nap)+(IA×ta_nap)]/t_nap (`ta_nap` không ghi = 0,5 h: 30 min của C.2.1, không đổi theo TA), IPSE = IQ+IC;
   IQ, IA cộng dòng tủ `i_tu`. Mọi hệ số và dòng từng loại thiết bị truyền từ spec; số lượng cộng từ zone, `sl` ghi đè được (trang 11 tính "trên 1 tầng": 59 H, 24 S, 28 còi, 3 nút, 11 đèn —
   KHÔNG khớp số trên sơ đồ, nên ví dụ ghi `sl`). Kiểm tay: IA 4081 mA, IQ 103,481 mA, C20 8,20568 Ah, IC 0,133 A, IPSE 0,24 A.

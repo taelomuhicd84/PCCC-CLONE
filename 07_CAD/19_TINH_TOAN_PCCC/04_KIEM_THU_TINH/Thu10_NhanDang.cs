@@ -467,7 +467,7 @@ public class Thu10_NhanDang
     {
         B b = new B(); b.Net("DN65", 4, 0, 0, 20, 0); b.Chu(1, 0.2, 0);
         b.Khoi("ZZ2", 5, 0.3, 0.9).TamPhu = true; b.Khoi("BINH X", 5, 3, 0.4).TamPhu = true; b.Khoi("GFDFGDFG", 9, 5, 1.2); b.Khoi("ZZ3", 9, 9, 1.2).CoTu = true; b.Khoi("MAT BANG", 9, 9, 40).CoTu = true;
-        b.Khoi("100", 0, 0, 0.2); b.Khoi("Dam 100x200", 3, 0, 0.2); b.Khoi("A-100", 6, 6, 0.2); b.Khoi("ZZ4", 20, 0, 0.2).R = 0.1; b.Khoi("ZZ5", 10, 0, 0.2).R = 0.1;
+        b.Khoi("100", 0, 0, 0.2); b.Khoi("Dam 100x200", 3, 0, 0.2); b.Khoi("A-100", 6, 6, 0.2); b.Khoi("ZZ4", 20, 0, 0.2).R = 0.1; b.Khoi("ZZ5", 10, 0, 0.2).R = 0.1; b.Khoi("NUOC_TRUC_DUNG", 15, 0, 0.4).Ma = "NUOC_TRUC_DUNG";
         TronNd t1 = new TronNd(), t2 = new TronNd(), t3 = new TronNd(); t1.X = 20; t1.R = 0.31; t2.X = 20; t2.Y = 0.1; t2.R = 0.1; t3.X = 20; t3.R = 0.9;
         b.Nd.Tron.Add(t1); b.Nd.Tron.Add(t2); b.Nd.Tron.Add(t3);
         b.Chay();
@@ -475,6 +475,7 @@ public class Thu10_NhanDang
         k.Dung("ND7 tủ theo tên, theo block con; mặt bằng chứa tủ thì không", b.Nd.Khoi[2].Nhan == "tu" && b.Nd.Khoi[3].Nhan == "tu" && b.Nd.Khoi[4].Nhan == "");
         k.Dung("ND7 \"100\" là ống đứng, \"Dam 100x200\", \"A-100\" thì không", b.Nd.Khoi[5].Nhan == "dung" && b.Nd.Khoi[6].Nhan == "" && b.Nd.Khoi[7].Nhan == "");
         k.Dung("ND7 vòng tròn nhỏ ở đầu ống là ống đứng, ở giữa ống thì không", b.Nd.Khoi[8].Nhan == "dung" && b.Nd.Khoi[9].Nhan == "");
+        k.Dung("ND7 block trục ống đứng của thư viện là ống đứng", b.Nd.Khoi[10].Nhan == "dung");
         k.Dung("ND7 vòng tròn rời: tâm ở đầu ống và R ≤ 0,35 m", t1.Dung && !t2.Dung && !t3.Dung);
         // tờ họng nước: ống layer 0, không đầu phun, chỉ có tủ + chữ DN
         B h = new B(); h.Net("0", 1, 0, 0, 30, 0); NetNd tuong = h.Net("0", 8, 0, 0.3, 30, 0.3); h.Khoi("TU CHUA CHAY", 5, 0.4, 0.9); h.Khoi("TU CHUA CHAY", 25, 0.4, 0.9);

@@ -19,7 +19,9 @@ def doc(ten):
 
 def dl(thu_muc):
     vt = {v['ma']: v for v in json.loads((D / thu_muc / 'vat_tu.json').read_text('utf-8-sig'))['vat_tu'] if v['loai'] == 'block'}
-    return vt, json.loads((D / thu_muc / 'hinh_bc.json').read_text('utf-8-sig'))['hinh']
+    h = json.loads((D / thu_muc / 'hinh_bc.json').read_text('utf-8-sig'))['hinh']
+    vt.update({m: vt[m[:-3]] for m in h if m[-3:] == '_SD' and m[:-3] in vt})  # hình vẽ trên sơ đồ cũng là một block
+    return vt, h
 
 
 cu, goc = doc('cu.txt')[0], doc('goc.txt')

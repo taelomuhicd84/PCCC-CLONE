@@ -699,7 +699,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 else if (b.Ma != null)
                 {
                     b.Nhan = b.Ma.StartsWith("SPR_DAU_", StringComparison.OrdinalIgnoreCase) ? b.Ma.EndsWith("_UP", StringComparison.OrdinalIgnoreCase) ? "dau_len" : b.Ma.EndsWith("_SIDE", StringComparison.OrdinalIgnoreCase) ? "dau_ngang" : "dau"
-                        : b.Ma == "HVT_TU" ? "tu" : b.XdDung ? "dung" : "khong";
+                        : b.Ma == "HVT_TU" ? "tu" : b.XdDung || b.Ma == "NUOC_TRUC_DUNG" ? "dung" : "khong";
                     if (b.Nhan != "khong") lyDo[k] = "mã thiết bị của plugin " + b.Ma;
                 }
                 else if (TenKhop(b.Ten, qu.KhoiDau)) { b.Nhan = HuongTuChu(b.Ten); lyDo[k] = "tên đầu phun"; }

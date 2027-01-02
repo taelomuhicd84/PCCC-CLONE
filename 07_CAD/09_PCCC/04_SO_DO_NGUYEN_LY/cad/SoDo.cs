@@ -187,11 +187,22 @@ namespace TKPCCC
             return kq;
         }
 
+        /// Định nghĩa block của mã khi vẽ trên sơ đồ: mã có hình sơ đồ riêng (DUOI_SO_DO) thì lấy hình đó; người dùng đã thay block của mã thì theo block của họ.
+        static ObjectId KhoiSoDo(Database db, Transaction tr, string ma, out double tl)
+        {
+            ObjectId id = KL_Khoi(db, tr, ma, out tl);
+            if (!CoHinhSoDo(ma) || KL_TenKhoi(ma) != ma) return id;
+            ObjectId sd = TT_HkNap(db, tr, FileThuVien, ma + DUOI_SO_DO);
+            return sd.IsNull ? id : sd;
+        }
+
         /// Block thiết bị của sơ đồ đặt lên layer sơ đồ: dem / PCCC_BOC bỏ qua (Duyet), không đếm trùng với mặt bằng.
         static Extents3d DatSoDo(GoiSpec g, VatTu v, Point3d p, double k, ObjectId layer, bool gopGoc = true)
         {
             BlockReference br = (BlockReference)g.Tr.GetObject(ChenThietBi(g.Db, g.Tr, v, p, k, 0), OpenMode.ForWrite);
             br.LayerId = layer;
+            double tl;
+            if (CoHinhSoDo(v.ma)) br.BlockTableRecord = KhoiSoDo(g.Db, g.Tr, v.ma, out tl); // MA_VT của bản chèn giữ nguyên
             g.Ve++;
             Extents3d x = HopBlock(g, v, br.BlockTransform, gopGoc); // hộp nét ký hiệu (bỏ attribute ẩn): để ngắt dây, đặt số lượng dưới ký hiệu
             MoHop(g, x);
@@ -226,7 +237,7 @@ namespace TKPCCC
                 case "BC_CHI_THI": case "BC_CHI_THI_HL": return 1.47; // trang 11: 17,9 x 14,2 pt
                 case "BC_NUTAN": case "BC_TOHOP": return 1.95;
                 case "BC_COI_DEN": return 1.83;
-                case "SPR_CTDC": return 1.65;
+                case "SPR_CTDC": return 1.35; // gốc ở chân nên cả hình nằm trên dây: thu lại cho khỏi chạm hàng trên
                 case "BC_DIEN_THOAI": return 1;
             }
             return ma.StartsWith("SPR_VAN_OSY_") ? 1.43 : 1.75;
@@ -275,7 +286,7 @@ namespace TKPCCC
         static Extents3d HopBlock(GoiSpec g, VatTu v, double k, bool gopGoc = true)
         {
             double tl;
-            BlockTableRecord def = (BlockTableRecord)g.Tr.GetObject(KL_Khoi(g.Db, g.Tr, v.ma, out tl), OpenMode.ForRead);
+            BlockTableRecord def = (BlockTableRecord)g.Tr.GetObject(KhoiSoDo(g.Db, g.Tr, v.ma, out tl), OpenMode.ForRead);
             Matrix3d tf = Matrix3d.Scaling(k * tl, Point3d.Origin);
             return HopBlock(g, v, gopGoc ? tf : tf * Matrix3d.Displacement(def.Origin.GetVectorTo(Point3d.Origin)), gopGoc);
         }
@@ -284,7 +295,7 @@ namespace TKPCCC
         static Extents3d HopBlock(GoiSpec g, VatTu v, Matrix3d tf, bool gopGoc = true)
         {
             double tl;
-            BlockTableRecord def = (BlockTableRecord)g.Tr.GetObject(KL_Khoi(g.Db, g.Tr, v.ma, out tl), OpenMode.ForRead);
+            BlockTableRecord def = (BlockTableRecord)g.Tr.GetObject(KhoiSoDo(g.Db, g.Tr, v.ma, out tl), OpenMode.ForRead);
             Point3d o = Point3d.Origin.TransformBy(tf);
             Extents3d x = new Extents3d(o, o);
             bool co = gopGoc;
@@ -431,10 +442,12 @@ namespace TKPCCC
             Action<double, double, int> MuiNua = (xt, y, huong) => Net(lChu, true, new[] { M(xt, y), M(xt - 10 * huong, y), M(xt - 10 * huong, y - 3.2) }); // nửa mũi tên trên đường
             Func<VatTu, Point3d, double, Extents3d> Dat = (v, q, f) => DatSoDo(g, v, q, k * f, lChu);
             Action<Extents3d, double> SoDuoi = (e, sl) => ChuM(new Point3d((e.MinPoint.X + e.MaxPoint.X) / 2, e.MinPoint.Y - 3 * S, 0), SoLg(sl), 6.0, AttachmentPoint.TopCenter, 0);
+            // Ký hiệu chỉ chạm dây bằng chân (công tắc dòng chảy, đầu phun): dây đi liền qua chân, không ngắt.
+            Func<Extents3d, double, bool> ChamChan = (e, y) => Math.Min(Math.Abs(PY(e.MinPoint) - y), Math.Abs(PY(e.MaxPoint) - y)) < 0.1;
             // Đường ngang y từ x1 tới x2 (pt) trên layer dây, ngắt qua ký hiệu (trang 11 ký hiệu che dây).
             Action<ObjectId, double, double, double, List<Extents3d>> NgangNgat = (l, y, x1, x2, che) =>
             {
-                foreach (double[] d in DoanTrong(x1, x2, che.Select(e => new[] { PX(e.MinPoint), PX(e.MaxPoint) }), 0.5)) Net(l, false, new[] { M(d[0], y), M(d[1], y) });
+                foreach (double[] d in DoanTrong(x1, x2, che.Where(e => !ChamChan(e, y)).Select(e => new[] { PX(e.MinPoint), PX(e.MaxPoint) }), 0.5)) Net(l, false, new[] { M(d[0], y), M(d[1], y) });
             };
 
             // Cột thiết bị trên hàng zone: nút ấn 697, đầu báo + thiết bị khác từ 763 mỗi loại 34 pt; điện trở cuối dây sau thiết bị cuối cùng.
@@ -456,7 +469,7 @@ namespace TKPCCC
                 if (giamSat)
                 {
                     // Zone giám sát van: van OS&Y, công tắc dòng chảy, van báo động nối tiếp; chữ mô tả bên phải, không điện trở cuối dây (như trang 11).
-                    double xc = 737;
+                    double xc = 737, xChan = 0;
                     foreach (KeyValuePair<VatTu, double> kv in z.Dem.Where(q => !LaCoi(q.Key)).OrderBy(q => Hang(q.Key))) // OS&Y trước FS, van báo động
                     {
                         double f = TlKyHieu(kv.Key.ma);
@@ -464,9 +477,9 @@ namespace TKPCCC
                         double x = xc - e0.MinPoint.X / S;
                         Extents3d e = Dat(kv.Key, M(x, y), f);
                         che.Add(e); SoDuoi(e, kv.Value);
-                        xc = PX(e.MaxPoint) + 6;
+                        xc = PX(e.MaxPoint) + 6; xChan = x;
                     }
-                    xHet = che.Count > 0 ? PX(che[che.Count - 1].MinPoint) + 1 : xc;
+                    xHet = che.Count == 0 ? xc : ChamChan(che[che.Count - 1], y) ? xChan : PX(che[che.Count - 1].MinPoint) + 1;
                     string ghi = z.Ghi != "" ? z.Ghi : string.Join("\n", z.Dem.Where(q => !LaCoi(q.Key)).OrderBy(q => Hang(q.Key)).Select(q => Ten(q.Key))) + (z.Kv != "" ? "\n(" + z.Kv + ")" : "");
                     Chu(Math.Max(xOm + 21.8, xc + 58), y - 6.4, ghi, 4.5, AttachmentPoint.TopCenter);
                 }

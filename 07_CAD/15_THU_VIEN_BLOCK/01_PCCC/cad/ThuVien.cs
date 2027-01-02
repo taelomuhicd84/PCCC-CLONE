@@ -22,17 +22,18 @@ namespace TKPCCC
     public partial class Lenh
     {
         /// Block mặc định: vòng tròn R200 mm + ký hiệu + attribute MA_VT, TEN (ẩn). Người dùng sửa hình trong PCCC_Blocks.dwg.
-        static ObjectId TaoBlockMacDinh(Transaction tr, BlockTable bt, ObjectId kieu, VatTu v)
+        /// ten = v.ma, hoặc v.ma + DUOI_SO_DO cho hình trên sơ đồ (attribute MA_VT vẫn là v.ma).
+        static ObjectId TaoBlockMacDinh(Transaction tr, BlockTable bt, ObjectId kieu, VatTu v, string ten)
         {
             BlockTableRecord b = new BlockTableRecord();
-            b.Name = v.ma;
+            b.Name = ten;
             b.Origin = Point3d.Origin;
             b.Units = UnitsValue.Millimeters; // INSERT tay vào bản vẽ m/cm thì AutoCAD tự đổi tỉ lệ
             if (!bt.IsWriteEnabled) bt.UpgradeOpen();
             ObjectId bid = bt.Add(b);
             tr.AddNewlyCreatedDBObject(b, true);
 
-            IList hinh = HinhMacDinh(v.ma);
+            IList hinh = HinhMacDinh(ten);
             if (hinh != null) VeHinhMacDinh(tr, b, kieu, hinh);
             else
             {
@@ -69,6 +70,20 @@ namespace TKPCCC
             string k = ma.ToUpperInvariant();
             if (k.StartsWith("SPR_VAN_OSY_")) k = "SPR_VAN_OSY"; // một hình cho mọi cỡ van OS&Y
             return hinhBc.ContainsKey(k) ? hinhBc[k] as IList : null;
+        }
+
+        /// Đuôi tên hình và block vẽ trên sơ đồ của mã có hai hình (đầu phun: mặt bằng nhìn từ trên, sơ đồ nhìn đứng).
+        const string DUOI_SO_DO = "_SD";
+        static bool CoHinhSoDo(string ma) { HinhMacDinh(ma); return hinhBc.ContainsKey(ma.ToUpperInvariant() + DUOI_SO_DO); }
+
+        /// Mọi block của thư viện: tên block → vật tư.
+        static IEnumerable<KeyValuePair<string, VatTu>> KhoiThuVien(FileDanhMuc dm)
+        {
+            foreach (VatTu v in dm.vat_tu.Where(x => x.loai == "block"))
+            {
+                yield return new KeyValuePair<string, VatTu>(v.ma, v);
+                if (CoHinhSoDo(v.ma)) yield return new KeyValuePair<string, VatTu>(v.ma + DUOI_SO_DO, v);
+            }
         }
 
         static void VeHinhMacDinh(Transaction tr, BlockTableRecord b, ObjectId kieu, IList hinh)
@@ -141,7 +156,7 @@ namespace TKPCCC
                     using (Transaction tr = db.TransactionManager.StartTransaction())
                     {
                         BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
-                        List<VatTu> thieu = dm.vat_tu.Where(x => x.loai == "block" && !bt.Has(x.ma)).ToList();
+                        List<KeyValuePair<string, VatTu>> thieu = KhoiThuVien(dm).Where(x => !bt.Has(x.Key)).ToList();
                         // Block còn đúng hình mặc định cũ (vòng tròn R200 + chữ ký hiệu) mà nay có hình mới (hinh_bc.json): vẽ lại; block người dùng đã sửa giữ nguyên.
                         foreach (VatTu v in dm.vat_tu.Where(x => x.loai == "block" && bt.Has(x.ma) && HinhMacDinh(x.ma) != null))
                         {
@@ -161,9 +176,9 @@ namespace TKPCCC
                             ObjectId kieu = DamBaoKieuChu(db, tr);
                             BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
                             int i = ms.Cast<ObjectId>().Count(); // bày mẫu nối tiếp các mẫu đã có
-                            foreach (VatTu v in thieu)
+                            foreach (KeyValuePair<string, VatTu> v in thieu)
                             {
-                                ObjectId bid = TaoBlockMacDinh(tr, bt, kieu, v);
+                                ObjectId bid = TaoBlockMacDinh(tr, bt, kieu, v.Value, v.Key);
                                 // Bày mẫu trong model space để người dùng thấy và sửa hình.
                                 BlockReference br = new BlockReference(new Point3d((i % 8) * 1000, -(i / 8) * 1000, 0), bid);
                                 ms.AppendEntity(br); tr.AddNewlyCreatedDBObject(br, true);
@@ -199,8 +214,8 @@ namespace TKPCCC
                 using (Transaction tr = src.TransactionManager.StartTransaction())
                 {
                     BlockTable bt = (BlockTable)tr.GetObject(src.BlockTableId, OpenMode.ForRead);
-                    foreach (VatTu v in dm.vat_tu.Where(x => x.loai == "block"))
-                        if (bt.Has(v.ma) && !co.Contains(v.ma)) ids.Add(bt[v.ma]);
+                    foreach (KeyValuePair<string, VatTu> v in KhoiThuVien(dm))
+                        if (bt.Has(v.Key) && !co.Contains(v.Key)) ids.Add(bt[v.Key]);
                     tr.Commit();
                 }
                 if (ids.Count > 0)

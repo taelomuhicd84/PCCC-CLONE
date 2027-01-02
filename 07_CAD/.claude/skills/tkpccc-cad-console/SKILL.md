@@ -30,6 +30,7 @@ Nhờ vậy kiểm thử được plugin mà không đụng AutoCAD người dù
 - Sửa tính năng nào vào thư mục nào: bảng ở `07_CAD/README.md`. Bảng `PCCC_BLOCK`: phần xử lý bản vẽ ở `07_CAD/15_THU_VIEN_BLOCK/cad/Block.cs`.
 - Đổi hình ký hiệu hoặc thêm mã trong `vat_tu.json`: sửa `scripts/ve_hinh.py` của skill này, chạy `python ve_hinh.py <ảnh nháp> ghi`, rồi `scripts/dung_thu_vien.ps1 -Dll <thư mục có TKPCCC.Cad.dll>` (1–2 phút, bản nháp ở ổ C,
   báo `DAT` mới chép `<Ra>\moi\PCCC_Blocks.dwg` vào `07_CAD/15_THU_VIEN_BLOCK/01_PCCC/`). Chạy `PCCC_LIB` trần không đủ: lệnh đó chỉ vẽ lại block còn là vòng tròn mặc định, không đổi block đã có hình.
+- Mã có hình riêng cho sơ đồ (đầu phun): thêm khoá `<mã>_SD` trong `ve_hinh.py`; `ThuVien.cs` tạo block cùng tên với `MA_VT` là mã gốc, `SoDo.cs` tự lấy. Ký hiệu chú thích không đếm: `"chu_thich": true` trong `vat_tu.json`. Hình gốc ở chân chạm ống thì ghi vào `NEO` của `ve_hinh.py`.
 - Xem bản vẽ kết quả bằng mắt: `powershell -ExecutionPolicy Bypass -File 07_CAD\.claude\skills\tkpccc-cad-console\scripts\in_png.ps1 <ban_ve.dwg> <ra.png>`
   rồi đọc ảnh PNG (Read). Dùng để kiểm hình block, chữ căn giữa, bảng, màu layer — những thứ đọc dòng lệnh không thấy.
 
