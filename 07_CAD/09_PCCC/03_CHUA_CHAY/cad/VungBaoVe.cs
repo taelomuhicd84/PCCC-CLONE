@@ -15,6 +15,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
+using TKPCCC.TinhToan;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application; // Core: chạy được cả trong accoreconsole (không giao diện)
 
 namespace TKPCCC
@@ -81,7 +82,7 @@ namespace TKPCCC
                 {
                     if (daCo.Add(Math.Round(br.Position.X / tol) + "|" + Math.Round(br.Position.Y / tol))) tam.Add(br.Position);
                 }
-                else if (e is Circle && e.LayerId == lop && trong(((Circle)e).Center)) { e.UpgradeOpen(); e.Erase(); xoa++; }
+                else if (e != null && e.LayerId == lop && (e is Circle && trong(((Circle)e).Center) || VbTam(e, trong))) { e.UpgradeOpen(); e.Erase(); xoa++; }
             }
             List<Circle> vong = new List<Circle>();
             le = 0;
@@ -96,13 +97,68 @@ namespace TKPCCC
             return vong;
         }
 
-        /// Thao tác "vong_bv": ma (mã thiết bị), r (mét, theo tiêu chuẩn đang áp dụng), hop (bỏ = cả Model). Luôn vẽ ở Model như PCCC_VUNGBV.
+        const string VB_DAU = "vong_bv"; // khoá XData của cung, bán kính, chữ R; giá trị là tâm vòng
+        static bool VbTam(Entity e, Func<Point3d, bool> trong)
+        {
+            string v; if (!TT_DocXData(e).TryGetValue(VB_DAU, out v)) return false;
+            string[] p = v.Split(','); double x, y; return p.Length == 2 && double.TryParse(p[0], NumberStyles.Float, CultureInfo.InvariantCulture, out x) && double.TryParse(p[1], NumberStyles.Float, CultureInfo.InvariantCulture, out y) && trong(new Point3d(x, y, 0));
+        }
+
+        /// Vòng tủ họng nước theo số cuộn vòi: chỉ giữ cung trong nhà (trong PCCC_VUNG hoặc cách vùng không quá 0,6 m), kẻ một bán kính, ghi R. Trả false khi tầng chưa có vùng (giữ nguyên vòng).
+        static bool VbCatTheoNha(GoiSpec g, BlockTableRecord ms, List<Circle> vong, double rM, double[] hop)
+        {
+            List<List<Point2d>> vung = TT_MpDocVung(g.Db, hop, true); double m = HeSoMet(g.Db), cao = LaySo(NhomKyHieu("chu"), "cao", 250) * 0.001 / m; string chu = "R = " + SoVn.VietGon(rM, 1) + " m";
+            List<BtKhoi> tranh = ms.Cast<ObjectId>().Select(id => g.Tr.GetObject(id, OpenMode.ForRead) as Entity).Where(e => (e is DBText || e is MText || e is Dimension || e is BlockReference && !(e is Table)) && TrongHop(e, hop)).Select(e => e is Dimension ? HnChuKt((Dimension)e) : HopBao(e)).Where(x => x.HasValue).Select(x => HnKhoi(x.Value, 1, 0, 0)).Where(x => x.A < 2 / m && x.B < 2 / m).ToList(); // khối lớn hơn 4 m là nền, không phải ký hiệu
+            foreach (Circle c in vong)
+            {
+                Point3d t = c.Center; double r = c.Radius; int n = (int)Math.Ceiling(2 * Math.PI * rM / 0.1); string tam = t.X.ToString("R", CultureInfo.InvariantCulture) + "," + t.Y.ToString("R", CultureInfo.InvariantCulture);
+                Func<double, Point2d> tai = a => new Point2d(t.X + r * Math.Cos(a), t.Y + r * Math.Sin(a)); Func<int, double> goc = i => 2 * Math.PI * i / n;
+                bool[] giu = Enumerable.Range(0, n).Select(i => vung.Count == 0 || vung.Exists(v => VbTrong(v, tai(goc(i)), 0.6 / m))).ToArray();
+                Action<Entity> them = e => { e.LayerId = c.LayerId; ms.AppendEntity(e); g.Tr.AddNewlyCreatedDBObject(e, true); TT_GhiXData(g.Db, g.Tr, e, new Dictionary<string, string> { { VB_DAU, tam } }); g.Ve++; MoHop(g, e.GeometricExtents); };
+                // Bán kính: đầu ngoài ở trên cung còn giữ, không có thì trong nhà; chữ đè ít nhất; gần 45 độ nhất
+                double rong = 0.75 * cao * chu.Length, da = -1; BtKhoi kc = null; int de = int.MaxValue;
+                foreach (int i in Enumerable.Range(0, 24).Select(x => (x + 3) % 24))
+                {
+                    double a = 2 * Math.PI * i / 24, h = a; if (Math.Cos(a) < -0.01 || Math.Abs(Math.Cos(a)) <= 0.01 && Math.Sin(a) < 0) h += Math.PI; Point2d p = tai(a); int ngoai = vung.Count == 0 ? 0 : vung.Exists(v => TrongDaGiac(v, p) && VbTrong(v, new Point2d(t.X, t.Y), 0.6 / m)) ? 0 : vung.Exists(v => TrongDaGiac(v, p)) ? 50 : 1000;
+                    BtKhoi net = new BtKhoi { X = (t.X + p.X) / 2, Y = (t.Y + p.Y) / 2, Ux = Math.Cos(a), Uy = Math.Sin(a), A = r / 2, B = 0 }; int duoi = tranh.Count(x => BtCham(net, x, 0));
+                    foreach (double s in new double[] { 0.5, 0.35, 0.65, 0.8 })
+                    {
+                        BtKhoi q = new BtKhoi { X = t.X + r * s * Math.Cos(a) - Math.Sin(h) * cao * 0.9, Y = t.Y + r * s * Math.Sin(a) + Math.Cos(h) * cao * 0.9, Ux = Math.Cos(h), Uy = Math.Sin(h), A = rong / 2, B = cao / 2 };
+                        int d = ngoai + (vung.Count == 0 || vung.Exists(v => TrongDaGiac(v, new Point2d(q.X, q.Y))) ? 0 : 100) + duoi + 5 * tranh.Count(x => BtCham(q, x, 0)); if (d < de) { de = d; da = a; kc = q; }
+                    }
+                }
+                Point2d cuoi = tai(da); them(new Line(t, new Point3d(cuoi.X, cuoi.Y, 0))); tranh.Add(kc);
+                them(TaoChu(g, new Point3d(kc.X, kc.Y, 0), chu, cao, Math.Atan2(kc.Uy, kc.Ux) * 180 / Math.PI, true, c.LayerId));
+                if (giu.All(x => x)) { g.Ve++; MoHop(g, c.GeometricExtents); continue; }
+                int dau = Array.IndexOf(giu, false); // đi một vòng từ chỗ đã cắt để cung qua góc 0 không bị chẻ đôi
+                for (int i = 1; i <= n; i++)
+                {
+                    if (!giu[(dau + i) % n]) continue; int j = i; while (giu[(dau + j + 1) % n]) j++;
+                    if ((j - i) * 2 * Math.PI * rM / n >= 0.5) them(new Arc(t, r, goc((dau + i) % n), goc((dau + j) % n))); i = j;
+                }
+                c.Erase();
+            }
+            return vung.Count > 0;
+        }
+        static bool VbTrong(List<Point2d> v, Point2d p, double ho)
+        {
+            if (TrongDaGiac(v, p)) return true;
+            for (int i = 0; i < v.Count; i++) { Point2d a = v[i], b = v[(i + 1) % v.Count]; double l = a.GetDistanceTo(b); if (l > 1e-9 && BtToiDoan((a.X + b.X) / 2, (a.Y + b.Y) / 2, (b.X - a.X) / l, (b.Y - a.Y) / l, l / 2, p.X, p.Y) <= ho) return true; }
+            return false;
+        }
+
+        /// Thao tác "vong_bv": ma (mã thiết bị), r (mét, theo tiêu chuẩn đang áp dụng) hoặc cuon (1 | 2 cuộn vòi của tủ họng nước, hop là một tầng), hop (bỏ = cả Model). Luôn vẽ ở Model như PCCC_VUNGBV.
         static void OpVongBv(GoiSpec g, Dictionary<string, object> o)
         {
             string ma = LayChu(o, "ma", "");
             VatTu v = TimMa(g.Dm, ma);
             if (v == null || v.loai != "block") throw new System.Exception("vong_bv: mã thiết bị không có trong danh mục: \"" + ma + "\" (ma là mã block, vd HVT_TU, BC_KHOI)");
-            double r = LaySo(o, "r", 0);
+            bool theoCuon = Lay(o, "cuon") != null;
+            if (theoCuon && Lay(o, "r") != null) throw new System.Exception("vong_bv: chỉ dùng một trong hai \"r\" (mét) hoặc \"cuon\" (số cuộn vòi)");
+            if (theoCuon && v.ma != HN_TU) throw new System.Exception("vong_bv: \"cuon\" chỉ dùng cho tủ họng nước " + HN_TU);
+            if (theoCuon && Lay(o, "hop") == null) throw new System.Exception("vong_bv: có \"cuon\" thì phải có \"hop\" là khung của một tầng, để cắt vòng theo nhà");
+            if (theoCuon) BtNapDuLieu();
+            double r = theoCuon ? HnCuon(o, 1) * BtSo("hn_cuon_dai") : LaySo(o, "r", 0);
             if (r <= 0) throw new System.Exception("vong_bv cần \"r\" > 0: bán kính bảo vệ theo MÉT, lấy theo tiêu chuẩn đang áp dụng");
             if (r > 100) throw new System.Exception("vong_bv: \"r\" = " + r.ToString(CultureInfo.InvariantCulture) + " m là quá lớn; \"r\" tính theo MÉT, không theo đơn vị bản vẽ (26 m thì ghi 26)");
             BlockTableRecord ms = (BlockTableRecord)g.Tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(g.Db), OpenMode.ForWrite);
@@ -111,8 +167,10 @@ namespace TKPCCC
             List<Circle> vong = VongBaoVe(g.Db, g.Tr, ms, g.Dm, v, r, HopOp(g, o), out lop, out xoa, out le);
             g.Xoa += xoa;
             if (vong.Count == 0) throw new System.Exception("vong_bv: không có thiết bị " + v.ma + " nào " + (Lay(o, "hop") == null ? "trong Model" : "có điểm chèn trong \"hop\"") + " (chỉ xét block đặt trực tiếp, không xét thiết bị nằm trong block khác)" + (xoa > 0 ? " (đã xoá " + xoa + " vòng cũ)" : ""));
-            foreach (Circle c in vong) { g.Ve++; MoHop(g, c.GeometricExtents); }
-            g.KqDoc.Add(new Dictionary<string, object> { { "gi", "vong_bv" }, { "n", vong.Count }, { "l", lop }, { "thay", xoa }, { "le", le } });
+            Dictionary<string, object> kq = new Dictionary<string, object> { { "gi", "vong_bv" }, { "n", vong.Count }, { "l", lop }, { "thay", xoa }, { "le", le } };
+            if (theoCuon) { kq["r"] = r; if (!VbCatTheoNha(g, ms, vong, r, HopOp(g, o))) kq["canh_bao"] = new List<string> { "trong \"hop\" chưa có " + LAYER_VUNG + " nên vòng vẽ nguyên, không cắt theo nhà: nhận vùng (rai_phong chi_vung) rồi gọi lại" }; }
+            else foreach (Circle c in vong) { g.Ve++; MoHop(g, c.GeometricExtents); }
+            g.KqDoc.Add(kq);
         }
     }
 }
