@@ -65,7 +65,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 double[] d = uv[kq.DauChuDao];
                 ChuDan(new double[] { d[0], d[1] }, new string[] { "ĐẦU PHUN CHỦ ĐẠO", "q = " + SoVn.VietGon(kq.Q1, 3) + " l/s; P = " + SoVn.VietGon(kq.P1, 4) + " MPa" });
             }
-            foreach (object[] d in dan) ChuDan((double[])d[0], (string[])d[1]);
+            for (int i = dan.Count - 1; i >= 0; i--) ChuDan((double[])dan[i][0], (string[])dan[i][1]); // họng của trục đứng chật chỗ hơn họng cạnh trạm bơm: đặt trước
 
             // khung ngoài: bảng ký hiệu + thông số bơm ở trên, chi tiết tủ + tiêu đề ở dưới; mạng rộng mà chữ DN nhỏ thì khung to hơn chữ DN cho đọc được
             double[] k = h.Hop(); double e = Math.Max(c, (k[2] - k[0]) / 330);
