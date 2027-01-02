@@ -97,6 +97,8 @@ namespace TKPCCC
             }
             // Giữa mỗi lối ra một mũi tên chỉ ra
             foreach (BtLoiRa r in n.Ra) { double e = r.C.A == r.Trong ? -1 : 1, nx = -r.C.Uy * e, ny = r.C.Ux * e; mui.RemoveAll(x => TinhDoRoi.Cach(x.Value, r.P) < 0.7 * lMui); mui.Add(new KeyValuePair<DtTuyen, double[]>(null, new double[] { r.P[0] + nx * 0.2, r.P[1] + ny * 0.2, nx, ny })); }
+            // Mũi tên đè chữ có sẵn thì bỏ, trừ mũi tên ở lối ra và mũi tên duy nhất của tuyến
+            List<BtKhoi> chuCu = k.Chu.ToList(); foreach (DtTuyen t in ds) { List<KeyValuePair<DtTuyen, double[]>> cua = mui.FindAll(x => x.Key == t), de = cua.FindAll(x => chuCu.Exists(z => BtCham(new BtKhoi { X = x.Value[0], Y = x.Value[1], Ux = x.Value[2], Uy = x.Value[3], A = lMui / 2, B = 0.12 }, z, 0))); if (de.Count < cua.Count) mui.RemoveAll(x => de.Exists(y => y.Value == x.Value)); }
             foreach (double[] q in mui.Select(x => x.Value)) { them(DtMui(k, q, lMui, dai > 0, lop)); k.Chu.Add(new BtKhoi { X = q[0], Y = q[1], Ux = q[2], Uy = q[3], A = lMui / 2, B = dai > 0 ? dai / 2 : 0.15 }); }
             foreach (DtTuyen t in ds) for (int i = 0; i + 1 < t.P.Count; i++) k.Chu.Add(HnKhoi(new HnOng { X1 = t.P[i][0], Y1 = t.P[i][1], X2 = t.P[i + 1][0], Y2 = t.P[i + 1][1] }));
             foreach (DtTuyen t in ds.Where(t => !t.Phu))
@@ -133,7 +135,7 @@ namespace TKPCCC
             k.Chu.Add(tot); them(TaoChu(k.G, k.W(tot.X, tot.Y), t, k.Cao / k.M, g * 180 / Math.PI, true, lop));
         }
 
-        /// Ghi chú ký hiệu tại p (góc trên trái). Gọi lại với p khác thì bỏ cái cũ.
+        /// Ghi chú ký hiệu tại p (góc trên trái). Gọi lại cùng chỗ thì thay, chỗ khác thì thêm một bản (bản vẽ nhiều tầng có thể cần nhiều bản).
         static void DtGhiChu(GoiSpec g, Point3d p)
         {
             double m = HeSoMet(g.Db); HnMb k = new HnMb { G = g, M = m, Gx = p.X * m, Gy = p.Y * m, Cao = LaySo(NhomKyHieu("chu"), "cao", 250) * 0.001 }; ObjectId lop = DamBaoLayer(g.Db, g.Tr, LAYER_THOAT_NAN, 8); double c = k.Cao; string khoa = "ghi_chu_thoat";

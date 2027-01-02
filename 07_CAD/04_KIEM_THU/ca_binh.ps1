@@ -12,7 +12,7 @@ function BiO($x1, $y1, $x2, $y2) { @(($x1, $y1), ($x2, $y1), ($x2, $y2), ($x1, $
 function BiVung($x0, $x1, $y1, $x2, $y2) { "{`"op`":`"net`",`"l`":`"PCCC_VUNG`",`"kin`":true,`"p`":$(BiP $x0 (BiO $x1 $y1 $x2 $y2))}" }
 function BiGhi($ten, $op) { "{`"ops`":[$($op -join ',')]}" | Set-Content -Encoding ascii "$T\$ten.json" }
 function BiTo($x1, $y1, $x2, $y2) { "(entmake '((0 . `"HATCH`") (100 . `"AcDbEntity`") (8 . `"COT`") (100 . `"AcDbHatch`") (10 0.0 0.0 0.0) (210 0.0 0.0 1.0) (2 . `"SOLID`") (70 . 1) (71 . 0) (91 . 1) (92 . 3) (72 . 0) (73 . 1) (93 . 4) (10 $x1.0 $y1.0 0.0) (10 $x2.0 $y1.0 0.0) (10 $x2.0 $y2.0 0.0) (10 $x1.0 $y2.0 0.0) (97 . 0) (75 . 0) (76 . 1) (98 . 1) (10 0.0 0.0 0.0)))" }
-function BiOp($op, $h, $ra, $them) { "{`"op`":`"$op`",`"hop`":[$($h -join ',')]$(if ($ra) { ",`"loi_ra`":$ra" })$them}" }
+function BiOp($op, $h, $ra, $them) { $r = ''; if ($ra) { $r = ',"loi_ra":' + $ra }; '{"op":"' + $op + '","hop":[' + ($h -join ',') + ']' + $r + $them + '}' }
 function BiLop($d, $l) { $x = @($d.doc | ForEach-Object { $_.ds } | Where-Object { $_.l -eq $l }); if ($x.Count) { ($x | Measure-Object n -Sum).Sum } else { 0 } }
 function BiBao($d, $mau) { @($d.canh_bao | Where-Object { $_ -match $mau }).Count -gt 0 }
 $biA = @(-1000, -1000, 39000, 13000); $biB = @(99000, -3000, 133000, 11000); $biC = @(198000, -3000, 252000, 43000)
