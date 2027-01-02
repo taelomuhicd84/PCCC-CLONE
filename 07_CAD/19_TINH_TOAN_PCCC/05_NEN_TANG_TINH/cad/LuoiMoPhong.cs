@@ -262,6 +262,7 @@ namespace TKPCCC.TinhToan.MoPhong
         public List<PhongMp> Phong = new List<PhongMp>();
         public List<CuaMp> Cua = new List<CuaMp>();
         public CoVach Vach = new CoVach(new List<Vach>()), Bac = new CoVach(new List<Vach>()); // Bac: nét bậc thang, không phải mặt tường
+        public List<Vach> Roi = new List<Vach>();                       // hình nhỏ không tô đứng rời giữa phòng: coi là bàn ghế, có thể là cột
         public List<TbMp> Tb = new List<TbMp>();
         public List<double[]> VeNgoai = new List<double[]>();            // {x, y}: giữa từng vế thang nằm ngoài mọi vùng
         public List<string> LuuY = new List<string>();
