@@ -159,8 +159,13 @@ namespace TKPCCC
                     if (b[0] - tu >= tong - 1e-6 || can.Count == 0)
                     {
                         double z = tu + khe; d.I = i; d.S0 = tu; foreach (CvMon y in mon) { CvDat(k, y, s, z + y.Lui); k.Chu.Add(y.K); z += y.Lui + y.Toi + khe; }
-                        if (can.Count == 0) foreach (HnTb t in co) { double v = (t.K.X - s.A[0]) * ux + (t.K.Y - s.A[1]) * uy + Math.Max(t.K.A, t.K.B); z = Math.Max(z, Math.Min(l, v)); }
-                        d.S1 = z - khe; d.Mon = mon; if (truoc.Count > 0) bao.Add("có ống nối vào trước cụm van ở " + BtGon(truoc) + ": ống tới tủ họng nước phải lấy nước SAU cụm van (" + BtCanCu("hn_ong_min") + ")");
+                        d.S1 = z - khe; d.Mon = mon;
+                        for (int j = i; j < d.Di.Count; j++) foreach (HnTb t in co) // cụm van hết ở van cuối cùng, kể cả van đặt tay ở đoạn ống sau
+                        {
+                            CvDoan r = d.Di[j]; if (!BtCham(t.K, HnKhoi(new HnOng { X1 = r.A[0], Y1 = r.A[1], X2 = r.B[0], Y2 = r.B[1] }), 0)) continue;
+                            double rx = (r.B[0] - r.A[0]) / r.L, ry = (r.B[1] - r.A[1]) / r.L, v = Math.Min(r.L, (t.K.X - r.A[0]) * rx + (t.K.Y - r.A[1]) * ry + t.K.A * Math.Abs(rx) + t.K.B * Math.Abs(ry)); if (j > d.I || v > d.S1) { d.I = j; d.S1 = v; }
+                        }
+                        if (truoc.Count > 0) bao.Add("có ống nối vào trước cụm van ở " + BtGon(truoc) + ": ống tới tủ họng nước phải lấy nước SAU cụm van (" + BtCanCu("hn_ong_min") + ")");
                         return;
                     }
                     if (b.Length > 2 && b[2] > 0) { double[] q = s.Tai(b[0]); truoc.Add(k.O(q[0], q[1])); }

@@ -34,6 +34,8 @@ namespace TKPCCC
         static BtKhoi HnKhoi(Extents3d x, double m, double gx, double gy) { return new BtKhoi { X = (x.MinPoint.X + x.MaxPoint.X) / 2 * m - gx, Y = (x.MinPoint.Y + x.MaxPoint.Y) / 2 * m - gy, Ux = 1, A = (x.MaxPoint.X - x.MinPoint.X) / 2 * m, B = (x.MaxPoint.Y - x.MinPoint.Y) / 2 * m }; }
         static BtKhoi HnKhoi(HnOng o) { double l = Math.Max(o.L, 1e-9); return new BtKhoi { X = (o.X1 + o.X2) / 2, Y = (o.Y1 + o.Y2) / 2, Ux = (o.X2 - o.X1) / l, Uy = (o.Y2 - o.Y1) / l, A = l / 2, B = 0.01, T = "ống DN" + o.Dn }; }
 
+        static BtKhoi HnDiem(double x, double y) { return new BtKhoi { X = x, Y = y, Ux = 1 }; }
+
         /// Gom ống nước, thiết bị, chữ giao khung h. Bỏ qua nét mang dấu khoa (máy vẽ lần trước, sắp xoá). Ống: mã theo MaTuyen nên hiểu cả layer người dùng gán. shortcut: không đọc ống, thiết bị trong block lồng.
         static HnMb HnGom(GoiSpec g, double[] h, double gx, double gy, string khoa)
         {
@@ -89,13 +91,17 @@ namespace TKPCCC
             List<ObjectId> xoa = new List<ObjectId>();
             foreach (ObjectId id in g.Ms)
             {
-                Entity e = g.Tr.GetObject(id, OpenMode.ForRead) as Entity; string v; if (e == null || !TT_DocXData(e).TryGetValue(khoa, out v) || laTri != null && !laTri(v)) continue;
+                Entity e = g.Tr.GetObject(id, OpenMode.ForRead) as Entity; string v; if (e == null || !TT_DocXData(e).TryGetValue(khoa, out v) || laTri != null && !laTri(HnDoi(v, HnNeo(e), 1, "0.###"))) continue;
                 Extents3d? x = HopBao(e); if (h == null || !x.HasValue || TT_HkTrong(h, new Point2d((x.Value.MinPoint.X + x.Value.MaxPoint.X) / 2, (x.Value.MinPoint.Y + x.Value.MaxPoint.Y) / 2))) xoa.Add(id);
             }
             TT_XoaMoKhoa(g.Tr, xoa); g.Xoa += xoa.Count; return xoa.Count;
         }
 
-        static void HnThem(GoiSpec g, Entity e, params string[] dau) { Them(g, e); Dictionary<string, string> kv = new Dictionary<string, string>(); for (int i = 0; i + 1 < dau.Length; i += 2) kv[dau[i]] = dau[i + 1]; TT_GhiXData(g.Db, g.Tr, e, kv); }
+        static void HnThem(GoiSpec g, Entity e, params string[] dau) { Them(g, e); Dictionary<string, string> kv = new Dictionary<string, string>(); for (int i = 0; i + 1 < dau.Length; i += 2) kv[dau[i]] = dau[i] == HN_VOI ? HnDoi(dau[i + 1], HnNeo(e), -1, "R") : dau[i + 1]; TT_GhiXData(g.Db, g.Tr, e, kv); }
+
+        /// Toạ độ trong dấu ghi theo điểm neo của chính nét đó: tầng chép, dời sang chỗ khác thì dấu đi theo nét (như OngSpr.cs).
+        static Point3d HnNeo(Entity e) { Line l = e as Line; Arc a = e as Arc; Circle c = e as Circle; Polyline p = e as Polyline; MText t = e as MText; return l != null ? l.StartPoint : a != null ? a.Center : c != null ? c.Center : p != null ? p.StartPoint : t != null ? t.Location : Point3d.Origin; }
+        static string HnDoi(string v, Point3d neo, int dau, string kieu) { return string.Join("|", v.Split('|').Select(d => { string[] q = d.Split(','); return (double.Parse(q[0], CultureInfo.InvariantCulture) + dau * neo.X).ToString(kieu, CultureInfo.InvariantCulture) + "," + (double.Parse(q[1], CultureInfo.InvariantCulture) + dau * neo.Y).ToString(kieu, CultureInfo.InvariantCulture); })); }
 
         /// Chữ thẳng hàng đoạn a-b, nằm sát đoạn ở chỗ ít đè thứ khác nhất; đoạn ngắn hơn chữ thì bỏ (false). de: vẫn ghi dù đoạn ngắn.
         static bool HnChuDoan(HnMb k, double[] a, double[] b, string t, ObjectId lop, bool de, params string[] dau)
@@ -158,7 +164,7 @@ namespace TKPCCC
                 HnMb k = mb[n] = HnGom(g, ds.Count == 1 ? hop : n.Mb.H, n.Mb.GocX, n.Mb.GocY, HN_DAU); k.Vach = n.Mb.Vach; n.Chu.AddRange(k.Ong.Select(HnKhoi)); // tránh ống như tránh chữ
                 can[n] = HnChon(n, k, co, soTia, cuon, dai, tia, chua);
             }
-            foreach (BtNen n in ve) HnXoa(g, mb[n].H, HN_DAU);
+            foreach (BtNen n in ve) { if (Lay(o, "voi") == null) voi |= Loc(g, HN_LOP_VOI, mb[n].H).Exists(e => TT_DocXData(e).ContainsKey(HN_DAU)); HnXoa(g, mb[n].H, HN_DAU); } // không ghi voi: lần trước có vẽ đường vòi thì vẽ lại
             kq = BtVe(g, ds);
             foreach (BtNen n in ve) { HnNhanh(n, mb[n], co, ong); if (voi) HnDuongVoi(n, mb[n], co, can[n], dai, tia, dv); }
             List<string> bao = ds.SelectMany(n => n.Bao).Select(s => s.Replace("đè lên chữ \"ống DN", "đè lên \"ống DN")).Distinct().ToList();
@@ -231,7 +237,7 @@ namespace TKPCCC
             if (soTia > 1 && con.Count > 0)
             {
                 // Hành lang ngắn: tủ thứ hai không cách nổi hn_gan_nhat thì đặt cạnh tủ thứ nhất
-                List<double[]> cap = con.Where(p => tu.Exists(t => toi(t)(p) <= max + 1e-6) && cho.Where(c => TinhDoRoi.Cach(c, p) <= 0.92 * max).All(c => tu.Exists(t => t[2] == c[2] && TinhDoRoi.Cach(t, c) < gan))).ToList();
+                List<double[]> cap = con.Where(p => tu.Exists(t => toi(t)(p) <= max + 1e-6) && cho.Where(c => TinhDoRoi.Cach(c, p) <= 0.92 * max).All(c => tu.Exists(t => t[2] == c[2] && TinhDoRoi.Cach(t, c) < gan || toi(t)(p) <= max + 1e-6 && n.Duong.Tu(t)(c) - n.Duong.Tu(t)(p) > 0.92 * max))).ToList();
                 Func<double[], BtDo> datCap = p => { double[] q = tu.Where(t => t[2] == p[2]).OrderBy(t => TinhDoRoi.Cach(t, p)).FirstOrDefault(); BtDo d = q == null ? null : kem(new BtDo { X = q[0], Y = q[1], Phong = (int)q[2] }, co.A, 1); return d == null ? dat(p) : BtGhi(d, "tủ cặp, " + lyDo, BtCanCu("hn_hai_tu")); };
                 if (cap.Count > 0) con = con.Except(cap).Concat(BtPhu(n, tu, cap, max, 2 * co.A, datCap, soTia, toi, cho, i => 0, false)).ToList();
             }
@@ -242,7 +248,7 @@ namespace TKPCCC
                 List<Func<double[], double>> f = tu.Select(n.Duong.Tu).ToList();
                 foreach (var x in con.GroupBy(p => (int)p[2]))
                 {
-                    var xa = x.Select(p => new { P = p, D = f.Select(h => h(p)).DefaultIfEmpty(double.MaxValue).Min() }).OrderByDescending(y => y.D).First();
+                    var xa = x.Select(p => new { P = p, D = f.Select(h => h(p)).Concat(Enumerable.Repeat(double.MaxValue, soTia)).OrderBy(d => d).ElementAt(soTia - 1) }).OrderByDescending(y => y.D).First();
                     chua.Add(new Dictionary<string, object> { { "ten", mb.Phong[x.Key].Ten }, { "p", n.Ra2(xa.P[0], xa.P[1]) }, { "phan_tram", Math.Round(100.0 * x.Count() / can.Count(p => p[2] == x.Key), 1) }, { "cach", xa.D < double.MaxValue ? (object)Math.Round(xa.D, 1) : null } });
                 }
                 n.Bao.Add("còn chỗ chưa đủ " + soTia + " tủ trong tầm " + SoVn.VietGon(max, 1) + " m (xem chua_phu): tự đặt thêm HVT_TU bằng thao tác dat rồi gọi lại, tủ có sẵn được tính"
@@ -292,12 +298,14 @@ namespace TKPCCC
             {
                 HnTb t = k.Tb.Find(x => x.Ma == HN_TU && TinhDoRoi.Cach(new double[] { x.X, x.Y }, new double[] { d.X, d.Y }) < 0.02); double goc = t != null ? t.Goc : d.Goc, cx = (co.X0 + co.X1) / 2, cy = (co.Y0 + co.Y1) / 2, u1 = Math.Cos(goc), u2 = Math.Sin(goc);
                 BtKhoi h = new BtKhoi { X = d.X + cx * u1 - cy * u2, Y = d.Y + cx * u2 + cy * u1, Ux = u1, Uy = u2, A = co.A, B = co.B, T = HN_TU };
-                if (k.Ong.Exists(o => BtCham(h, HnKhoi(o), 0.03))) continue; // người dùng đã nối ống vào tủ
+                BtKhoi[] khung = { h, t != null ? t.K : h }; // tủ của kỹ sư khác cỡ block thư viện: xét cả khung thật
+                if (k.Ong.Exists(o => o.Dn >= dn && khung.Any(q => BtCham(q, HnKhoi(o), 0.03) && (o.Dn >= min || o.D1 && BtCham(q, HnDiem(o.X1, o.Y1), 0.03) || o.D2 && BtCham(q, HnDiem(o.X2, o.Y2), 0.03))))) continue; // người dùng đã nối ống vào tủ; nhánh đầu phun đi ngang qua tủ thì không tính
                 int soCat; List<double[]> tot = HnNoi(k, n.Mb.Vach, h, lon, q => tu.Count(x => x != d && !x.CoSan && BtCham(q, x.K, 0)), 0, out soCat);
                 if (tot == null) { n.Bao.Add("tủ " + n.O(d.X, d.Y) + ": không tìm được đường nối tới ống DN" + min + " trở lên, tự vẽ nhánh"); continue; }
                 if (soCat > 0) cat.Add(n.O(d.X, d.Y));
                 HnVeOng(k, tot, dn, HN_DAU); double[] cuoi = tot[tot.Count - 1]; kq.Add(new Dictionary<string, object> { { "tu", n.Ra2(d.X, d.Y) }, { "noi", n.Ra2(cuoi[0], cuoi[1]) }, { "dn", dn } });
             }
+            if (kq.Count > 0) n.Bao.Add("nhánh vào tủ vẽ DN" + dn + ": " + LayChu((Dictionary<string, object>)btDl["hn_nhanh"], "ghi_chu", "") + " (" + BtCanCu("hn_nhanh") + ")");
             if (cat.Count > 0) n.Bao.Add("nhánh của tủ " + BtGon(cat) + " cắt ngang ống khác vì không còn đường nào: bộ tính thủy lực coi chỗ cắt là chỗ nối, sửa tay");
         }
 
