@@ -12,7 +12,7 @@ Tiến độ và việc để lại của CAD nằm riêng ở `07_CAD/00_QUAN_L
 AI không vẽ từng nét. AI viết một gói spec ngắn, plugin C# sinh hình, kết quả trả về chỉ có số đếm và lỗi. Đây là lý do cách này rẻ token.
 
 **Thứ tự bắt buộc** (người dùng duyệt trong kế hoạch học bản vẽ mẫu: AI chỉ làm đầu não, plugin vẽ):
-1. Thao tác plugin tự vẽ trọn việc: `rai_phong`, `chuong_nut_den`, `den_exit`, `day_bc`, `hong_nuoc`, `cum_van`, `so_do`, `bang`, `thuyet_minh`, `so_do_chua_chay`, `hut_khoi`, `boc`.
+1. Thao tác plugin tự vẽ trọn việc: `rai_phong`, `chuong_nut_den`, `den_exit`, `day_bc`, `hong_nuoc`, `cum_van`, `so_do`, `bang`, `thuyet_minh`, `so_do_chua_chay`, `hut_khoi`, `tang_ap`, `boc`.
 2. Không có thao tác đó thì chèn block thư viện: `doc` `gi`:"thu_vien" `t`:"<chữ cần tìm>" xem có gì, rồi `chen` (thiết bị có mã thì `dat`). Chi tiết lắp đặt, khung tên, ống gió đều là block.
 3. Hết cách mới tự vẽ bằng `net`, `tron`, `chu`. Vẽ xong phải báo người dùng đúng phần nào do AI tự vẽ; hình sẽ dùng lại thì đề nghị đưa vào thư viện.
 
@@ -39,7 +39,7 @@ Nền trước (mục trên). Rồi mỗi bước MỘT spec `12_KET_QUA/<dự �
 | 3 Mặt bằng chi tiết (`b3_chi_tiet`) | vách, cửa (vị trí, rộng, chiều mở), thang, tên phòng | `tuong` `vach`:true, `cua`, `chu`, `kt_chuoi` | `vung_tu_dong` một điểm mỗi phòng ra đủ vùng, m² khớp PDF (±5 %) |
 | 4 Thiết bị PCCC (`b4_thiet_bi`) | công năng, chiều cao trần từng phòng; zone | `rai` theo vùng (báo cháy: skill `tkpccc-bao-chay`; sprinkler: mục dưới); nút ấn, chuông, đèn báo phòng `chuong_nut_den`; EXIT, đèn sự cố `den_exit`; tủ họng nước `hong_nuoc` (có ống rồi gọi lại để nối nhánh), vòng R `vong_bv` `cuon`, van `cum_van`; thiết bị lẻ `dat` | `rai` `ho` = 0, `dem` khớp số dự kiến, zone không vượt `02_LUAT_VE/LUAT.md` BC-04 |
 | 5 Dây, ống (`b5_tuyen`) | tuyến dây theo zone, trục ống chính | dây báo cháy `day_bc`, mỗi zone một thao tác (skill `tkpccc-bao-chay` bước 6); ống `tuyen` `xuong_ca` / `cot` theo `truc` | `dem` có m dây, ống; ảnh không tuyến cắt ngang phòng khác |
-| 6 Sơ đồ nguyên lý (`b6_so_do`) | (lấy số từ bước 4, 5) | `so_do` `he`:"bc" (hệ thường), "bc_dc" (hệ địa chỉ), "spr", "gio" (hút khói, bù khí, tăng áp), số lấy từ `dem` theo zone / tầng | `loi` rỗng, ảnh đúng quy cách `07_CAD/01_TRI_THUC_VE/ve/so-do-nguyen-ly.md` |
+| 6 Sơ đồ nguyên lý (`b6_so_do`) | (lấy số từ bước 4, 5) | `so_do` `he`:"bc" (hệ thường), "bc_dc" (hệ địa chỉ), "spr", số lấy từ `dem` theo zone / tầng; "gio" (hút khói, bù khí, tăng áp): số lấy từ `hut_khoi`, `tang_ap` đã chạy trước trên bản vẽ, hoặc khai ở `quat` | `loi` rỗng, ảnh đúng quy cách `07_CAD/01_TRI_THUC_VE/ve/so-do-nguyen-ly.md` |
 
 Tường vẽ bằng `tuong` nên `vung_tu_dong` chỉ dò layer tường, không lẫn nét PDF nền; cửa rộng hơn 3 m (cửa cuốn) thì truyền `ho`.
 

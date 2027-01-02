@@ -90,8 +90,8 @@ Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDoDiaChi.cs`. Chữ viết tắt t
 - Kết quả trả số địa chỉ từng loop (mỗi thiết bị địa chỉ, mỗi module một địa chỉ; bộ cách ly không tính) để đối chiếu sức chứa loop của hãng tủ. Plugin không kiểm sức chứa.
 
 ## Hút khói, bù khí, tăng áp (`he:"gio"`)
-Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDoGio.cs`. Trị số, điều khoản: `03_DU_LIEU/bo_tri_chuong_exit.json` (khoá `gio_*`) và dữ liệu phép tính 14. Ca thử: `07_CAD/04_KIEM_THU/ca_so_do_gio.ps1`.
-Đã tính hút khói, tăng áp trên bản vẽ đang mở: `{"op":"so_do","he":"gio","p":[x,y]}`. Chưa tính thì khai từng hệ:
+Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDoGio.cs` (đọc khai báo, lấy số), `SoDoGioVe.cs` (vẽ). Trị số, điều khoản: `03_DU_LIEU/bo_tri_chuong_exit.json` (khoá `gio_*`) và dữ liệu phép tính 14. Ca thử: `07_CAD/04_KIEM_THU/ca_so_do_gio.ps1`.
+Đã chạy `hut_khoi`, `tang_ap` trên bản vẽ đang mở: `{"op":"so_do","he":"gio","p":[x,y]}`. Có `quat` thì chỉ vẽ những hệ được khai. Chưa tính thì khai từng hệ:
 `{"op":"so_do","he":"gio","p":[x,y],"tang":["TẦNG 1","TẦNG 2","TẦNG MÁI"],"quat":[{"loai":"hut","ten":"SEF-01","tang":["TẦNG 1"],"q":20000,"pa":400,"ong":"800x400","nhanh":"800x200","mieng":"500x500","so_mieng":2},{"loai":"lam","mieng":"1000x1200"}]}`
 
 | Chi tiết | Nguồn |
@@ -99,17 +99,23 @@ Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDoGio.cs`. Trị số, điều kho
 | Vạch sàn cách đều 42 mm trên giấy, tên tầng 3,5 mm trên vạch ở đầu trái, chữ nhãn 1,8 mm; cao độ chỉ ghi khi khai `cot` | đề xuất, đo trên hồ sơ mẫu |
 | Ống một nét, mỗi hệ một cột, quạt nhìn ngang trong khung, bảng tên quạt + m³/h + Pa; nhiều quạt giống nhau vẽ một, ghi `x4` | hồ sơ mẫu |
 | Nhánh tầng của hệ hút có trục đứng: một van MFD sát trục; van EI 30 (hành lang), 45 (phòng), 60 (gara) | QCVN 06:2022/BXD, D.9 c |
-| Ống hút EI 30 (hành lang), trục của phòng EI 45, gara EI 60 | QCVN 06:2022/BXD, D.9 b |
+| Ống đứng hút khói EI 45 (cả hành lang), nhánh ngang EI 30, gara kín EI 60; lấy từ phép tính 13 thì theo ô Giới hạn chịu lửa của ống | QCVN 06:2022/BXD, D.9 b |
 | Nhánh bù khí, nhánh khoang đệm có van MFD; EI khoang đệm theo `diem` | QCVN 06:2022/BXD, D.13 b, d |
 | Hệ chỉ một khoang đệm không có van; buồng thang mỗi tầng một miệng, không van | QCVN 06:2022/BXD, D.13 e; hồ sơ mẫu |
-| Giếng thang máy một miệng ở đỉnh | hồ sơ mẫu |
-| Lam bù khí ở phần thấp của tường; tầng được hút mà không có bù khí thì cảnh báo | QCVN 06:2022/BXD, D.14.5 |
+| Giếng thang máy một miệng ở đỉnh, van xả áp ở chân giếng; quạt đặt dưới cùng thì đổi đầu | miệng: hồ sơ mẫu; chỗ van: đề xuất |
+| Van xả áp trên vách mỗi khoang đệm, cỡ theo phép tính 14 (`xa_ap`); trong lòng buồng ghi 20Pa~50Pa | QCVN 06:2022/BXD, D.11; hồ sơ mẫu |
+| Quạt đặt tại tầng nổi thổi qua louver ở tường ngoài; quạt tầng hầm: ống qua tường ngoài lên trên cốt đất, đầu ống có lưới chắn | hồ sơ mẫu |
+| Tường ngoài hai nét suốt chiều cao nhà, cốt đất có gạch chéo; hàng thấp nhất từ tầng 2 trở lên thì không vẽ cốt đất | đề xuất |
+| Lam bù khí ở phần thấp của tường; tầng được hút mà không có bù khí thì cảnh báo; bù khí mà không có hệ hút cũng cảnh báo | QCVN 06:2022/BXD, D.14.5, D.1.6 |
 | Quạt hút chịu nhiệt 300 °C / 2 giờ | đề xuất theo hồ sơ mẫu; nhiệt độ tính toán: D.9 a |
 | Mỗi quạt một cáp chống cháy riêng về tủ, lồng nhau không cắt; cáp cắt ống đứng thì nhảy cung | quy ước theo hồ sơ mẫu |
 | Tủ quạt ở hàng thấp nhất: điện lưới, máy phát, tín hiệu báo cháy, nút tay ở phòng trực | quy ước theo hồ sơ mẫu |
 
+- Lấy số ở phép tính 13, 14: cỡ trục, nhánh, miệng, lam, van xả áp, lưu lượng quạt tăng áp đã in trên mặt bằng thì ghi đúng chữ đó; khác số tính lại thì báo ở `canh_bao`. Tầng của hệ hút lấy theo tên phòng, rồi tên mặt bằng, rồi tên hệ.
+- Mặt bằng dùng cho nhiều tầng mà quạt hút ở tường ngoài: chỉ vẽ tầng đầu, báo các tầng còn lại. Hệ vừa có vùng bù bằng lam vừa có vùng bù bằng quạt: chỉ vẽ quạt, có báo.
+- Mỗi nhánh vẽ tối đa 4 miệng, nhiều hơn thì ghi số miệng. `mfd`, `mieng`, `xa_ap` trong kết quả đếm theo tầng thật, không theo hàng đã gộp.
 - Dây của van MFD chưa vẽ: chưa chốt đấu về tủ điều khiển quạt hay tủ báo cháy. Kết quả luôn nhắc số van.
-- Quạt đặt tại một tầng (`dat`) và hệ chỉ phục vụ tầng đó thì không có trục đứng, không có van MFD.
+- Quạt đặt tại một tầng (`dat`) và hệ chỉ phục vụ tầng đó thì không có trục đứng, không có van MFD, trừ khi khai `mfd` hoặc mặt bằng có van.
 - Quạt gắn mái, nắp thoát khói chỉ vẽ khi khai `mai`, `nap`.
-- Thư viện chưa có ký hiệu nhìn ngang của miệng hút, miệng cấp, lam, quạt gắn mái, đầu ống ngoài trời có lưới, mũi tên gió: mã vẽ bằng nét.
-- Chưa vẽ van xả áp của khoang đệm, buồng thang; chưa kiểm vận tốc trong ống (phép tính 13, 14 kiểm).
+- Thư viện chưa có ký hiệu nhìn ngang của miệng hút, miệng cấp, quạt gắn mái, đầu ống ngoài trời có lưới, mũi tên gió: mã vẽ bằng nét.
+- Chưa kiểm vận tốc trong ống (phép tính 13, 14 kiểm).
