@@ -134,12 +134,15 @@ function CcMb($ten, $k) {
 CcGhi 'cc_nha2' (@(CcTang 2300000 0 3 0 0) + (CcSd 2700000 2000000 @((CcT 'B' 0 ",`"hop`":$(CcHop 2300000 0)")) '') + "{`"op`":`"bang`",`"loai`":`"dau_phun`",`"hop`":$(CcHop 2300000 0),`"p`":[2700000,1500000]}")
 foreach ($i in 1, 2) { CcGhi "cc_ca$i" @('{"op":"bang","loai":"dau_phun","p":[2700000,1400000]}') }
 CcGhi 'cc_rieng' @('{"op":"so_do_chua_chay","khung":[[1995000,-1011000],[2025000,-989000]],"cao_san":4.2,"cao_ong":5,"nhom":"2","so_tia":1,"tham_so":{"TL_HONG_CO":"C\u00f3","TL_HONG_MACH":"Ri\u00eang"}}', (CcSd 2700000 2400000 @((CcT 'T1' 0 ',"dem":{"SPR_DAU_UP":48,"HVT_TU":2}')) ''))
-[void](ChayKb 'cckb2' ((CcMb 'cc_mm' 1) + (CcGoi 'cc_nha2') + (CcGoi 'cc_ca1') + (CcGoi 'cc_ca2') + (CcGoi 'cc_rieng'))); [void](ChayKb 'cckb3' (CcMb 'cc_m' 0.001))
+# nhom 1, dau cach 3 x 3 m: q1 = 0,72 l/s chi co P1 0,029 MPa => may nang len du 0,05 MPa; goi lai nhom 2 thi tinh tu dau, khong giu so da nang
+CcGhi 'cc_q1' @(foreach ($n in 1, 2) { "{`"op`":`"so_do_chua_chay`",`"khung`":[[1995000,-1011000],[2025000,-989000]],`"cao_san`":4.2,`"cao_ong`":5,`"nhom`":`"$n`"}" })
+[void](ChayKb 'cckb2' ((CcMb 'cc_mm' 1) + (CcGoi 'cc_nha2') + (CcGoi 'cc_ca1') + (CcGoi 'cc_ca2') + (CcGoi 'cc_rieng') + (CcGoi 'cc_q1'))); [void](ChayKb 'cckb3' (CcMb 'cc_m' 0.001))
 $kCc = DocKq 'cc_nha2'; $ccD = @($kCc.doc)
 Kiem ($kCc.ok -and $ccD[0].bom -eq 'phien' -and $ccD[0].dau -eq 3 -and (CcBao $kCc 0 'S. li.u b.m.+khung kh.c') -eq 1 -and (CcBao $kCc 1 'khung kh.c.+n_tinh') -eq 1 -and (CcBao (DocKq 'cc_mm2') 1 'khung kh.c') -eq 0) "nha khac nha da tinh: so_do, bang dau_phun nhac so lieu bom, so dau tinh toan lay o khung khac $(CcLoi $kCc)"
 $kCc = DocKq 'cc_ca1'; $k2Cc = DocKq 'cc_ca2'
 Kiem ($kCc.ok -and $k2Cc.ok -and $kCc.xoa -eq 0 -and $k2Cc.xoa -eq 2 -and (CcBao $kCc 0 '..m c. b.n v.') -eq 1) "bang dau_phun goi le: nhac dem ca ban ve, goi lai dung p thi thay bang va tieu de cu (xoa $($kCc.xoa) / $($k2Cc.xoa)) $(CcLoi $kCc)"
 $kCc = DocKq 'cc_rieng'; Kiem ($kCc.ok -and (CcBao $kCc 1 'm.ch ri.ng') -eq 1) "so_do spr khi phien tinh khai hong nuoc mach rieng: nhac sua tay $(CcLoi $kCc)"
+$kCc = DocKq 'cc_q1'; Kiem ($kCc.ok -and (CcBao $kCc 0 'q1 = 0,95\d l/s r.i t.nh l.i') -eq 1 -and (CcBao $kCc 1 'TL_Q1') -eq 0) "dau chu dao duoi ap toi thieu: may nang q1, bao TL_Q1; lan sau du ap thi khong nang $(CcLoi $kCc)"
 function CcTrongMay($dg, $x, $y) { $r = $false; for ($i = 0; $i -lt $dg.Count; $i++) { $a = $dg[$i]; $b = $dg[($i + 1) % $dg.Count]; if (($a[1] -gt $y) -ne ($b[1] -gt $y) -and $x -lt ($b[0] - $a[0]) * ($y - $a[1]) / ($b[1] - $a[1]) + $a[0]) { $r = -not $r } }; $r }
 foreach ($m in @(, @('cc_mm', 1)) + @(, @('cc_m', 0.001))) {
   $ten = $m[0]; $k = $m[1]; $kCc = DocKq "${ten}1"; $k2Cc = DocKq "${ten}2"; $d1 = @($kCc.doc)[0]; $mb = CcTrong (CcDoc "${ten}_x1") (1990000 * $k) (-1020000 * $k) (2030000 * $k) (-980000 * $k); $mb2 = CcTrong (CcDoc "${ten}_x2") (1990000 * $k) (-1020000 * $k) (2030000 * $k) (-980000 * $k)
@@ -154,5 +157,5 @@ foreach ($m in @(, @('cc_mm', 1)) + @(, @('cc_m', 0.001))) {
   Kiem ($k2Cc.ok -and $mb.Count -gt 3 -and $mb2.Count -gt 3 -and $mb2.Count -le $mb.Count -and $k2Cc.dem.SPR_DAU_UP -eq 48 -and $k2Cc.dem.ONG_DN50 -eq $kCc.dem.ONG_DN50) "khoanh khu tinh ($ten) chay lai: thay hinh cu ($($mb.Count) / $($mb2.Count) doi tuong), khong vao khoi luong $(CcLoi $k2Cc)"
   $bop = @(CcDoc "${ten}_x1" | Where-Object { $_.n -match 'BOP|COP' } | ForEach-Object { $_.n } | Sort-Object -Unique); $bop2 = @(CcDoc "${ten}_x2" | Where-Object { $_.n -match 'BOP|COP' }).Count
   Kiem (@($bop | Where-Object { $_ -match '^DN100 BOP \+4\.94[0-9]$' }).Count -eq 1 -and $bop2 -eq 0) "cao do so do khong gian ($ten): BOP = cao tim ong so voi san tru nua duong kinh ngoai, tat thi khong ghi ($($bop -join ' / '); $bop2)"
-  $ph = @($k2Cc.doc)[1]; Kiem ($ph.bom -eq 'phien' -and $ph.dau -eq 48 -and (CcKhoi (CcTrong (CcDoc "${ten}_x2") (2400000 * $k) (-200000 * $k) (2700000 * $k) (100000 * $k)) 'BOM') -gt 0) "so_do spr sau so_do_chua_chay ($ten): lay so lieu bom cua phien ($($ph | ConvertTo-Json -Compress -Depth 4))"
+  $ph = @($k2Cc.doc)[1]; Kiem ($ph.bom -eq 'phien' -and $ph.dau -eq 48 -and (CcKhoi (CcTrong (CcDoc "${ten}_x2") (2400000 * $k) (-200000 * $k) (2700000 * $k) (100000 * $k)) 'BOM') -gt 0 -and (CcKhoi (CcDoc "${ten}_x2") 'BOM') -eq (CcKhoi (CcTrong (CcDoc "${ten}_x2") (2400000 * $k) (-200000 * $k) (2700000 * $k) (100000 * $k)) 'BOM')) "so_do spr sau so_do_chua_chay ($ten): lay so lieu bom cua phien, chi con mot so do bom ($($ph | ConvertTo-Json -Compress -Depth 4))"
 }

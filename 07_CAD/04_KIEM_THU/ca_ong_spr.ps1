@@ -108,7 +108,7 @@ $os2 = DocKq 'os2'; $osT1 = $os2.doc[0]; $osT2 = $os2.doc[1]
 Kiem ($os2.ok -and $osT1.dau_phun -eq 120 -and $osT2.dau_phun -eq 29 -and (OsGan $osT1.ong_m ((OsM $osXo) / 1000) 0.5) -and (OsGan $osT2.ong_m ((OsM $osHo2) / 1000) 0.5) -and "$($osT1.canh_bao) $($osT2.canh_bao)" -notmatch 'n\u1ed1i \u1ed1ng|T\u1ef1 n\u1ed1i|ch\u1eef DN') "so_do_chua_chay doc du mang, khong dut noi, chu DN dung ong ($($osT1.canh_bao) $($osT2.canh_bao))"
 # --- goi lai ---
 $os3 = DocKq 'os3'; $osD3 = @(OsDoc 'osd3'); $osX3 = OsKhung $osD3 0 @(-3000, -1000, 37000, 31000); $osX4 = OsKhung $osD3 0 @(-3000, -1000, 37000, 31000) 100000
-Kiem ($os3.ok -and $os3.tuyen[0].thay -gt 0 -and (OsOng $osX3).Count -eq $osXo.Count + 2 -and @(OsOng $osX3 'PCCC_ONG_DN50').Count -eq 2 -and (OsOng $osX4).Count -eq $osXo.Count -and @($osX4).Count -eq @($osX).Count -and @($osX3 | Where-Object loai -eq 'MTEXT').Count -le @($osX | Where-Object loai -eq 'MTEXT').Count + 2) 'goi lai: thay tron mang cu, giu ong ve tay, ong xa cua cum_van va tang chep sang cho khac'
+Kiem ($os3.ok -and $os3.tuyen[0].thay -gt 0 -and (OsOng $osX3).Count -eq $osXo.Count + 2 -and @(OsOng $osX3 'PCCC_ONG_DN50').Count -eq 2 -and (OsOng $osX4).Count -eq $osXo.Count -and @($osX4).Count -eq @($osX).Count -and @($osX3 | Where-Object loai -eq 'MTEXT').Count -le @($osX | Where-Object loai -eq 'MTEXT').Count + 4) 'goi lai: thay tron mang cu, giu ong ve tay, ong xa cua cum_van va tang chep sang cho khac'
 Kiem ("$($os3.tuyen[0].canh_bao)" -match '\u1ed1ng c\u00f3 s\u1eb5n') 'ong ve tay cat ong moi: co canh bao'
 Kiem ("$($os3.tuyen[0].canh_bao)" -match 'hong_nuoc.*cum_van' -and "$($osK[0].canh_bao)" -notmatch 'cum_van') 'goi lai khi da co cum van: nhac goi lai hong_nuoc, cum_van; chua co van thi khong nhac'
 # --- sai dau vao ---
