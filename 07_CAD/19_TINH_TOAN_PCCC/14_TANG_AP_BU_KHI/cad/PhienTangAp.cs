@@ -17,7 +17,7 @@ namespace TKPCCC.TinhToan.TangAp
         public static readonly List<HeTa> He = new List<HeTa>();
         public static string BanVe = "", DauBanVe = "", ThuMucKq;       // DauBanVe: dấu riêng của lần quét, lệnh đặt cả vào Document.UserData
         static readonly List<string> KhoaHe = new List<string>();       // khoá các hệ của lần quét gần nhất
-        const string KHOA_BU = "BuKhi|13|", BO_SO = "Đã bỏ số liệu gõ tay của ";
+        public const string KHOA_BU = "BuKhi|13|"; const string BO_SO = "Đã bỏ số liệu gõ tay của ";
         public static readonly List<string> LuuY = new List<string>();  // việc plugin tự làm ở lần quét gần nhất
         static readonly Dictionary<string, string> TenQuet = new Dictionary<string, string>(); // khoá ⇒ tên hệ lúc quét, LuuY gọi hệ bằng tên đó
         /// Hai hệ bù khí có thể là một: hệ thêm tay chưa gắn hệ hút khói bên cạnh hệ quét lập, hoặc cùng lấy số một hệ hút khói. "" = không.
@@ -50,6 +50,8 @@ namespace TKPCCC.TinhToan.TangAp
         public static bool KhacBanVe(string banVe) { return BanVe.Length > 0 && !string.Equals(BanVe, banVe ?? "", StringComparison.OrdinalIgnoreCase); }
 
         static string TenCua(CuaTa c) { return c.Ten.Trim().Length > 0 ? c.Ten.Trim() : "cửa chưa đặt tên"; }
+        /// Phiên có số người dùng gõ.
+        public static bool CoSoGo() { return He.Exists(SuaTay); }
         static bool SuaTay(HeTa h)
         {
             return h.Khoa.Length == 0 || h.Ts.Exists(delegate(ThamSo t) { return t.Nguon == NguonSo.Nhap; })
