@@ -12,7 +12,13 @@ Phần thói quen là ĐỀ XUẤT, người dùng chưa chốt: `07_CAD/01_TRI_
 - Chuông: nghe rõ ở mọi nơi (5.11.2.1), mức âm tính riêng ở phép tính 18.
 - Đèn báo phòng: liền kề cửa ra vào (5.8.2.4.3 b), một đèn dùng chung cho các đầu báo trong phòng (5.8.2.4.3 d). Không buộc khi tủ trung tâm hiện được vị trí đầu báo (5.8.2.4.3 e): máy xét từng phòng theo mã ĐẦU BÁO, không theo mã nút ấn.
   Đầu báo thường sau module ZM thì tủ chỉ biết tới zone, vẫn cần đèn; phòng chỉ có đầu báo `_DC` thì không. Phòng thông thẳng với lối đi, không vách, thì không đặt (5.8.2.4.3 a).
-- Chỗ đặt: đo từ CÁNH CỬA thật, không từ cả ô kính; ô rộng không đọc được cánh thì theo điểm `loi_ra` đã khai. Kính không gắn được thiết bị: máy tìm tường đặc, cột gần nhất (tường một nét phải nằm trên layer có chữ TUONG, WALL, VACH, COT), quá `sat_cua` thì kèm cảnh báo khoảng cách, quá `tim_cho_trong` thì không đặt và báo.
+- Chỗ đặt: đo từ CÁNH CỬA thật, không từ cả ô kính; ô rộng không đọc được cánh thì theo điểm `loi_ra` đã khai, kèm cảnh báo cánh thật có thể lệch bao nhiêu. Kính không gắn được thiết bị: máy tìm tường đặc, cột gần nhất, quá `sat_cua` thì kèm cảnh báo khoảng cách, quá `tim_cho_trong` thì không đặt và báo. Cái có sẵn cũng đo lại và cảnh báo như cái mới.
+- Máy nhận kính: layer có chữ KINH, GLASS, WINDOW, CUA SO; nét layer CUA, DOOR chạy dọc trong bề dày tường; nét liền bất kỳ nằm giữa hai mặt tường ở mảng không tô hatch (cửa sổ ba, bốn nét, khung hai nét có kính ở giữa). Còn sót: cửa sổ hai nét ở hai mặt tường trên layer khác trông y như tường không tô, phải soát ảnh.
+- Tường vẽ một nét: nét liền trên layer có chữ TUONG, WALL, VACH, COT. Nét đứt, nét trong block chèn trên layer đóng băng, layer trục, tim, lỗ mở, hatch, vạch sơn, kích thước thì không phải tường.
+- Cửa của phòng: cửa ra lối đi, ô thấy cánh trước ô không cánh. Phòng giáp lối đi mà chỉ đọc được cửa sang phòng khác: tường ra lối đi đặc thì vẫn đặt ở cửa đó và cảnh báo; có ô kính, ô trống ra lối đi, hoặc phòng bên kia cũng chỉ có đúng cửa này để ra, thì không đặt đèn, chỉ cảnh báo.
+- Nút, còi, đèn nằm cùng phía với cửa: giữa cửa và thiết bị không có tường, vách kính, kể cả khi một vùng gộp cả hai bên vách.
+- Bước 1, lối ra chưa chắc (`chac: false`): cánh lớn nhất hẹp hơn 0,65 m (có khi là cửa sổ mở quay), cửa mở ra chỗ vây kính.
+- Gian quá rộng, giữa gian xa tường hơn cự ly của 5.10.3: máy không đặt thêm nút cách nút cũ trong cùng phòng dưới `gop_loi_ra`, báo chỗ còn thiếu kèm khoảng cách.
 - Dây từ đầu báo ra đèn báo phòng được đi xiên, thẳng (`tuyen` `tia`, người dùng 19/11).
 
 ## Chưa tự làm

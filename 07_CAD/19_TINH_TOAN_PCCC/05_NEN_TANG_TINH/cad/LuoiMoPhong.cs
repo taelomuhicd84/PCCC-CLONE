@@ -94,6 +94,7 @@ namespace TKPCCC.TinhToan.MoPhong
     public class Vach
     {
         public LoaiVach Loai; public bool Kin;
+        public bool To;                                                 // tường, cột đọc từ hatch: chắc là khối đặc
         public List<List<double[]>> Vong = new List<List<double[]>>();
         public Vach() { }
         public Vach(LoaiVach loai, bool kin, params double[][] dinh) { Loai = loai; Kin = kin; Vong.Add(dinh.ToList()); }

@@ -172,7 +172,7 @@ namespace TKPCCC
         static void TT_MpVach(NenKhoi nk, List<Point2d[]> cat, MatBangMp mb, double[] g, string o)
         {
             double m = nk.M; List<Vach> ds = new List<Vach>(), mo = new List<Vach>();
-            Func<LoaiVach, KhoiRan, Vach> khoiVach = (l, k) => new Vach { Loai = l, Kin = true, Vong = k.Vong.ConvertAll(v => TT_HkCucBo(v, g, m)) }; Func<KhoiRan, Vach> vach = k => khoiVach(LoaiVach.Tuong, k);
+            Func<LoaiVach, KhoiRan, Vach> khoiVach = (l, k) => new Vach { Loai = l, Kin = true, To = k.Nguon == "hatch", Vong = k.Vong.ConvertAll(v => TT_HkCucBo(v, g, m)) }; Func<KhoiRan, Vach> vach = k => khoiVach(LoaiVach.Tuong, k);
             // Hình nhỏ không tô (polyline kín cỡ cột, cặp hai nét ngắn), đứng rời giữa phòng: trên bản vẽ thật là bàn ghế. Cột có tô thì khối hatch trùng chỗ vẫn chắn tia
             List<KhoiRan> ngo = new List<KhoiRan>(); HashSet<KhoiRan> bac = TT_MpBac(nk, ngo); bac.RemoveWhere(k => k.Nguon == "hatch" || TT_MpDocVe(nk, k) || TT_MpNganPhong(nk, k, mb, g, ngo.Contains(k))); // bậc thang là sàn; vách giữa hai vế, khối ngăn hai phòng vẫn là tường
             ngo = ngo.FindAll(bac.Contains);
