@@ -32,8 +32,8 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 │  ├─ 01_RAI_THIET_BI/    cad/ Rai.cs (rai, PCCC_RAI, lưới rải, dời vào vùng, phủ kín) · KhoangDam.cs (rải theo khoang dầm, m² khoang) · Tia.cs (BC_BEAM) · LoaiTru.cs (PCCC_LOAITRU, ống gió, xem trước)
 │  ├─ 02_BAO_CHAY/        cad/ DayBc.cs (PCCC_DAYBC hệ thường / địa chỉ) · DayTay.cs (PCCC_DAY) · ui/ BangBoTri.cs (trang Báo cháy 4 tab, PCCC_BOTRI) · BangTraCuu.cs (Tra cứu TCVN khoang dầm)
 │  ├─ 03_CHUA_CHAY/       cad/ Tuyen.cs (tuyen, PCCC_TUYEN, ống nhánh tự chọn DN) · VungBaoVe.cs (PCCC_VUNGBV)
-│  ├─ 04_SO_DO_NGUYEN_LY/ cad/ SoDo.cs (so_do spr / bc)
-│  ├─ 05_THONG_KE/        cad/ BocKhoiLuong.cs (PCCC_GAN, PCCC_BOC, PCCC_BANG) · BangMb.cs (PCCC_KYHIEU, PCCC_QUYDINH, PCCC_THUYETMINH, thao tác bang)
+│  ├─ 04_SO_DO_NGUYEN_LY/ cad/ SoDo.cs (so_do bc) · SoDoCcNuoc.cs (so_do spr) · SoDoDiaChi.cs (so_do bc_dc)
+│  ├─ 05_THONG_KE/        cad/ BocKhoiLuong.cs (PCCC_GAN, PCCC_BOC, PCCC_BANG) · BangMb.cs (PCCC_KYHIEU, PCCC_QUYDINH, PCCC_THUYETMINH, thao tác bang) · BangDauPhun.cs (bang dau_phun)
 │  ├─ 06_DAM/             cad/ Dam.cs (PCCC_DAM vẽ dầm b x h, PCCC_GANDAM gán cỡ, XData TKPCCC_DAM, thao tác spec dam; PCCC_RAI đọc qua DamThongSo)
 │  └─ 07_BOC_KHOI_LUONG/  bóc khối lượng đủ hệ (THIET_KE.md): cad/ Kl*.cs lõi thuần (nhận dạng, gộp, dây, ống gió, ống gió hai nét `KlOngGioNet`, tờ sơ đồ không đếm `KlTo`, phụ kiện, Excel) · QuetKl.cs (quét bản vẽ qua Duyet) · LenhKl.cs (PCCC_KHOILUONG, KL_EXCEL, KL_BANG, thao tác boc) · MauKl.cs (PCCC_KL_BLOCK) · LopKl.cs (PCCC_KL_LAYER)
 │                         ui/ CuaSoKhoiLuong.cs + 5 thẻ The*.cs · 04_KIEM_THU/ thu_kl_thuan, thu_kl, thu_kl_mau, thu_kl_trang (chay_thu.ps1 gọi cả bốn)
@@ -68,7 +68,7 @@ AI chỉ viết một gói thao tác ngắn (spec JSON), plugin sinh hình. Mộ
 | Đổi cách tự nhận diện tường / trục, dựng vùng phòng khi bấm điểm (`vung_tu_dong`, `PCCC_RAI` bấm điểm) | `07_KIEN_TRUC/cad/NhanVung.cs` (từ khoá layer `LOP_BO`, `LOP_TUONG`, khe cửa `HO_CUA_M`; khe có cửa / tường 2 nét tới `HO_CUA_MAX_M`, `GomCua`, `SongDoi`; ô X `TachOX`; gạch chéo hiện hữu `LaGachCheo`) |
 | Đổi câu hướng dẫn AI nhận lúc kết nối | phần đầu `01_TRI_THUC_VE/TU_VUNG.md`, trước dòng `---` (giữ dưới 1900 ký tự) |
 | Đổi tên, mô tả công cụ MCP | `06_VE_TU_DONG_AI/mcp/Mcp.cs`, hàm `CongCu` |
-| Đổi cách vẽ sơ đồ nguyên lý (`so_do`) | `09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs`; cách vẽ, nguồn ở `01_TRI_THUC_VE/ve/so-do-nguyen-ly.md` |
+| Đổi cách vẽ sơ đồ nguyên lý (`so_do`) | `09_PCCC/04_SO_DO_NGUYEN_LY/cad/`: `SoDo.cs` (`bc`), `SoDoDiaChi.cs` (`bc_dc`), `SoDoCcNuoc.cs` (`spr`, hình ở `19_TINH_TOAN_PCCC/10_THUY_LUC/cad/HinhTang.cs`, thử `-Chi so_do_cc`); cách vẽ, nguồn ở `01_TRI_THUC_VE/ve/so-do-nguyen-ly.md` |
 | Đổi cách in ảnh (`anh`, `cad_anh`): khổ, thiết bị in, chỗ lưu PNG | `06_VE_TU_DONG_AI/cad/Spec.cs`, hàm `InAnh` |
 | Đổi cách nhập PDF làm nền (`pdf`) | `06_VE_TU_DONG_AI/cad/Spec.cs`, hàm `NhapPdf` |
 | Đổi cách tính tỉ lệ trang PDF từ chuỗi kích thước | `.claude/skills/tkpccc-ve-cad/scripts/pdf_ti_le.py` (kiểm bằng `04_KIEM_THU/chay_thu.ps1`) |
@@ -111,7 +111,8 @@ AI chỉ viết một gói thao tác ngắn (spec JSON), plugin sinh hình. Mộ
 | Bản quyền: key, mã máy, chặn lệnh, cấp key qua Google Sheet | `11_BAN_QUYEN/cad/BanQuyen.cs`, `11_BAN_QUYEN/` (đọc `HUONG_DAN.md`); build khoá lệnh: `build.bat phat_hanh` |
 | Thêm một luật vẽ, nối tới quy chuẩn | 1 dòng trong `02_LUAT_VE/LUAT.md` |
 | Ghi bài học khi vẽ | luật -> đúng file `01_TRI_THUC_VE/nhan_dang/` hoặc `01_TRI_THUC_VE/ve/`; số đo bản mẫu -> `01_TRI_THUC_VE/mau/` (mục lục `01_TRI_THUC_VE/README.md`) |
-| Bảng KÝ HIỆU mặt bằng `PCCC_KYHIEU`, bảng quy định lắp đặt đầu báo `PCCC_QUYDINH`, thao tác spec `bang` | `09_PCCC/05_THONG_KE/cad/BangMb.cs` (trị số từ `03_DU_LIEU/khoang_cach_rai.json`) |
+| Bảng KÝ HIỆU mặt bằng `PCCC_KYHIEU`, bảng quy định lắp đặt đầu báo `PCCC_QUYDINH`, thao tác spec `bang` | `09_PCCC/05_THONG_KE/cad/BangMb.cs` (trị số từ `03_DU_LIEU/khoang_cach_rai.json`); loại `dau_phun`: `BangDauPhun.cs` |
+| Khoanh mây khu vực tính toán, chữ chỉ đầu phun chủ đạo lên mặt bằng (`so_do_chua_chay`, `PCCC_TT_SDNL`) | `19_TINH_TOAN_PCCC/10_THUY_LUC/cad/HinhMatBang.cs` (hình), `KhoanhMb.cs` (vẽ, xoá) |
 | Bóc khối lượng đủ hệ `PCCC_KHOILUONG`, `PCCC_KL_*`, thao tác spec `boc` | `09_PCCC/07_BOC_KHOI_LUONG/` (chia file ở `THIET_KE.md` mục 4; skill `tkpccc-boc-khoi-luong`); mục, quy ước, quy tắc suy ra, layer mẫu, từ điển nhận dạng: `03_DU_LIEU/khoi_luong.json` gốc repo; đếm và đo nét: `Duyet` ở `09_PCCC/05_THONG_KE/cad/BocKhoiLuong.cs` |
 | Hình block mẫu mặc định của thiết bị | `15_THU_VIEN_BLOCK/01_PCCC/hinh_bc.json`, sinh bằng `.claude/skills/tkpccc-cad-console/scripts/hinh_tu_pdf.py` (báo cháy, từ PDF) và `ve_hinh.py` (các hệ khác) |
 | Dầm có thông số: vẽ `PCCC_DAM`, gán cỡ `PCCC_GANDAM`, thao tác spec `dam`, cách `PCCC_RAI` chia khoang theo dầm đã gán | `09_PCCC/06_DAM/cad/Dam.cs` (`DamThongSo`); chỗ gọi trong `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs` (`RaiTay`, biến `coSo`) |

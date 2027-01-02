@@ -92,8 +92,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 b.Chu("GHI_CHU", 335, 38.5, "HỌNG TIẾP NƯỚC CHO XE CHỮA CHÁY", -1);
             }
 
-            // bảng ký hiệu: ký hiệu của trạm bơm (nếu vẽ) + ký hiệu có trên phần phân tầng
-            List<string> ds = new List<string>(s.Bom != null ? BANG_KY_HIEU : new string[0]);
+            // bảng ký hiệu: chỉ ký hiệu có trên hình, thứ tự của trạm bơm trước
+            List<string> ds = new List<string>(); foreach (string ten in BANG_KY_HIEU) if (b.h.Khoi.Exists(k => k.Ten == ten)) ds.Add(ten);
             foreach (KhoiPhang k in b.h.Khoi) if (TI_LE_TANG.ContainsKey(k.Ten) && !ds.Contains(k.Ten)) ds.Add(k.Ten);
             b.BangKyHieu(345, 30 - HANG * ds.Count - DAU, ds);
             b.Chu("TIEU_DE", s.Bom != null ? 215 : 347, b.h.Hop()[1] - 9, "SƠ ĐỒ NGUYÊN LÝ HỆ THỐNG CHỮA CHÁY BẰNG NƯỚC", 0).Cao = 5;

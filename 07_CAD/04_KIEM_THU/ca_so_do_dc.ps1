@@ -71,18 +71,16 @@ $dcSai = @(@('"tang":[{"dem":{"BC_KHOI_DCC":3}}]', 'BC_KHOI_DCC'), @('"tang":[{"
   @('"h":"3m","tang":[{"dem":{"BC_KHOI_DC":2}}]', '^"h" '), @('"tang":[{"dem":{"BC_KHOI_DC":2}},{"ten":["A","B"],"dem":{"BC_KHOI_DC":2}}]', ' 2 .*"ten" .*\["A","B"\]'),
   @('"phong_truc":["A"],"tang":[{"dem":{"BC_KHOI_DC":2}}]', '^"phong_truc" '), @('"tieu_de":{"a":1},"tang":[{"dem":{"BC_KHOI_DC":2}}]', '^"tieu_de" '), @('"ghi_chu":[["A"]],"tang":[{"dem":{"BC_KHOI_DC":2}}]', '^"ghi_chu" '))
 DcGhi 'dc_sai' ($dcSai | ForEach-Object { '{"op":"so_do","he":"bc_dc",' + $_[0] + '}' })
-# --- He cu: vi du so_do_bc.json, so_do.json. Block cua ban ve la hinh tron dinh nghia san nen van tay chi doi khi ma ve doi, khong doi theo lan ve lai thu vien.
-Copy-Item "$GOC\07_CAD\01_TRI_THUC_VE\vi_du\so_do_bc.json" "$T\dc_bc.json"; Copy-Item "$GOC\07_CAD\01_TRI_THUC_VE\vi_du\so_do.json" "$T\dc_spr.json"
+# --- He cu: vi du so_do_bc.json. Block cua ban ve la hinh tron dinh nghia san nen van tay chi doi khi ma ve doi, khong doi theo lan ve lai thu vien.
+Copy-Item "$GOC\07_CAD\01_TRI_THUC_VE\vi_du\so_do_bc.json" "$T\dc_bc.json"
 
 [void](ChayKb 'dckb1' ((DcSpec 'dc_1') + (DcXuat 'dc_1_x')))
 [void](ChayKb 'dckbm' (@('INSUNITS', '6') + (DcSpec 'dc_m') + (DcXuat 'dc_m_x')))
 $dcRa10 = ChayKb 'dckb10' ((DcSpec 'dc_10') + (DcXuat 'dc_10_x') + '(strcat "MAU_LOOP=" (itoa (cdr (assoc 62 (tblsearch "LAYER" "PCCC_SODO_DAY_LOOP")))))')
 [void](ChayKb 'dckbmoi' (@(DcKhoiGia 'BC_CM' '1000.0' '6000.0') + (DcSpec 'dc_moi') + (DcXuat 'dc_moi_x')))
 [void](ChayKb 'dckbsai' ((DcSpec 'dc_sai')))
-foreach ($he in 'bc', 'spr') {
-  $dcMa = @([regex]::Matches((Get-Content -Raw -Encoding UTF8 "$T\dc_$he.json"), '"((BC|SPR)_[A-Z0-9_]+)"') | ForEach-Object { $_.Groups[1].Value }) + 'BC_TT', 'BC_DTCD', 'BC_DIEN_THOAI', 'SPR_CTDC', 'SPR_VAN_XK', 'SPR_VAN_OSY_DN100' | Sort-Object -Unique
-  [void](ChayKb "dckb$he" (@(DcKhoiGia $dcMa '0.0' '0.0') + (DcSpec "dc_$he") + (DcXuat "dc_${he}_x")))
-}
+$dcMa = @([regex]::Matches((Get-Content -Raw -Encoding UTF8 "$T\dc_bc.json"), '"((BC|SPR)_[A-Z0-9_]+)"') | ForEach-Object { $_.Groups[1].Value }) + 'BC_TT', 'BC_DTCD', 'BC_DIEN_THOAI', 'SPR_CTDC', 'SPR_VAN_XK', 'SPR_VAN_OSY_DN100' | Sort-Object -Unique
+[void](ChayKb "dckbbc" (@(DcKhoiGia $dcMa '0.0' '0.0') + (DcSpec "dc_bc") + (DcXuat "dc_bc_x")))
 
 $dc1 = DocKq 'dc_1'; $dx1 = DcDoc 'dc_1_x'; $dq1 = @($dc1.doc)[0]
 Kiem ($dc1.ok -and $dq1.so_loop -eq 2 -and $dq1.dia_chi.'LOOP 1' -eq 24 -and $dq1.module.cm -eq 1 -and $dq1.module.zm -eq 1 -and $dq1.module.giam_sat -eq 1 -and $dq1.module.dieu_khien -eq 3 -and $dq1.thiet_bi.BC_NHIET -eq 19) `
@@ -189,8 +187,8 @@ Kiem ($dcg.ok -and $dqg.dia_chi.'LOOP 1' -eq 4 -and $dqg.module.cm -eq 1 -and $d
 $dcg2 = DocKq 'dc_ngoai2'; $dxg2 = DcDoc 'dc_ngoai2_x'; $dcGk = @(DcKhoi $dxg2 'BC_KHOI' | ForEach-Object { $_.p[0][1] }); $dcGy = @(DcKhoi $dxg2 'BC_CHI_THI_NGOAI' | ForEach-Object { $_.p[0][1] })
 Kiem ($dcg2.ok -and $dcGy.Count -ge 1 -and @($dcGy | Where-Object { $y0 = $_; @($dcGk | Where-Object { [Math]::Abs($_ - $y0) -lt 1 }).Count }).Count -ge 1) "so_do bc: den chi thi ngoai nha nam tren hang zone, khong nang xien nhu den bao phong (khoi $($dcGk -join ','); den $($dcGy -join ',')) $($dcg2.loi | ConvertTo-Json -Compress)"
 
-$dcb = DocKq 'dc_bc'; $dcp = DocKq 'dc_spr'
-$dxb = DcDoc 'dc_bc_x'; $dxp = DcDoc 'dc_spr_x'
+$dcb = DocKq 'dc_bc'
+$dxb = DcDoc 'dc_bc_x'
 # Ghi chu dai (soat cuoi 02/01): bang ky hieu lui sang phai, khong de len chu; ghi chu ngan thi bang dung cho cu.
 $dcGhiChu = { param($y, $ghi) '{"op":"so_do","he":"bc_dc","p":[0,' + $y + '],' + $ghi + '"tang":[{"ten":"T1","dem":{"BC_KHOI_DC":12,"BC_NUTAN_DC":2,"BC_COI_DEN":2}}]}' }
 DcGhi 'dc_ghi' @((& $dcGhiChu 0 ('"ghi_chu":"DAI ' + ('W ' * 75) + '",')), (& $dcGhiChu -100000 '"ghi_chu":"NGAN",'), (& $dcGhiChu -200000 ''))
@@ -200,10 +198,10 @@ $dcMepB = @(foreach ($yDc in 0, -100000, -200000) { DcMepBang @($dxg | Where-Obj
 Kiem ($dcMepGhi -gt $dcMepB[2] -and $dcMepB[0] -ge $dcMepGhi + 500 -and $dcMepB[1] -eq $dcMepB[2]) "so_do bc_dc ghi chu dai: bang ky hieu (trai $($dcMepB -join ' / ')) khong de len chu (phai $dcMepGhi)"
 
 # Van tay: loai, layer, chu hoac ten block, goc xoay, toa do lam tron 1 mm cua tung doi tuong theo thu tu ve (khong co handle, be rong chu do duoc). Lay tu ma truoc khi sua 02/01.
-# Doi khi co y sua so do bc / spr, sua vi du hoac ten vat tu: xem lai ban ve roi moi ghi van tay moi.
+# Doi khi co y sua so do bc, sua vi du hoac ten vat tu: xem lai ban ve roi moi ghi van tay moi.
 function DcVan($ds) {
   $dong = @($ds | ForEach-Object { "$($_.k)|$($_.l)|$($_.n)|$($_.goc)|" + (@($_.p | ForEach-Object { "$([long][Math]::Round($_[0])),$([long][Math]::Round($_[1]))" }) -join ';') }) -join "`n"
   (([Security.Cryptography.MD5]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($dong))) | ForEach-Object { $_.ToString('x2') }) -join ''
 }
-$dcCu = "$($dcb.ve) $($dxb.Count) $(DcVan $dxb) / $($dcp.ve) $($dxp.Count) $(DcVan $dxp)"
-Kiem ($dcCu -eq '376 376 54c541271131f9d8872107e1a607b7e6 / 48 48 e7a9f9bc3f7b5276631bce7ee9d82776') "so_do he bc, spr cu khong doi: ve, doi tuong, van tay noi dung ($dcCu)"
+$dcCu = "$($dcb.ve) $($dxb.Count) $(DcVan $dxb)"
+Kiem ($dcCu -eq '376 376 54c541271131f9d8872107e1a607b7e6') "so_do he bc cu khong doi: ve, doi tuong, van tay noi dung ($dcCu)"
